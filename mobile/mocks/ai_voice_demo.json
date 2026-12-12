@@ -1,0 +1,109 @@
+{
+  "is_demo": true,
+  "request_id": "7c000000-0000-4000-8000-000000000002",
+  "mode": "copilot",
+  "language": "ro",
+  "intent": "food_search",
+  "transcript": "Am 12 lei, ce pot mânca?",
+  "reply": "Cu 12 lei: Toast cu Halloumi la Veggie Lab East, 11,20 lei cu oferta de −20%. Coada e de 2 min, iar mâncarea e gata în 10 min. Am sărit Street Burger West: are acum coadă de 25 min.",
+  "constraints": {
+    "zone_id": "hydration_central",
+    "group_size": 1,
+    "dietary_all": [],
+    "special_diners": [],
+    "avoid_allergens": [],
+    "budget_bani": 1200,
+    "budget_source": "message",
+    "meal_type": "meal",
+    "deadline_minutes": null,
+    "destination_zone_id": null,
+    "destination_reason": null
+  },
+  "results": [
+    {
+      "type": "food_option",
+      "rank": 1,
+      "vendor_id": "veggie_lab_east",
+      "vendor_name": "Veggie Lab East",
+      "zone_id": "food_east",
+      "zone_name": "Food Corner East",
+      "picks": [
+        {"menu_item_id": "vle_halloumi_toast", "name": "Toast cu Halloumi", "quantity": 1, "unit_price_bani": 1400, "unit_price_final_bani": 1120, "dietary_tags": ["vegetarian"], "allergens": ["gluten", "milk"]}
+      ],
+      "subtotal_bani": 1400,
+      "discount_bani": 280,
+      "total_bani": 1120,
+      "budget_bani": 1200,
+      "budget_left_bani": 80,
+      "offer": {
+        "id": "f0000000-0000-4000-8000-000000000001",
+        "title": "-20% at Veggie Lab East",
+        "discount_percent": 20,
+        "ends_at": "2026-12-13T10:30:30Z"
+      },
+      "walking_minutes": 4,
+      "path_zone_ids": ["hydration_central", "food_east"],
+      "queue_minutes_now": 2,
+      "queue_minutes_projected": 2,
+      "queue_level": "short",
+      "queue_source": "baseline",
+      "prep_minutes": 4,
+      "time_to_food_minutes": 10,
+      "deadline": null,
+      "routed_people_10min": 0,
+      "load_level": "low",
+      "allergens_unverified": false,
+      "warnings": [],
+      "actions": [
+        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
+        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
+      ]
+    },
+    {
+      "type": "food_option",
+      "rank": 2,
+      "vendor_id": "langos_mare_east",
+      "vendor_name": "Langoș de la Mare East",
+      "zone_id": "food_east",
+      "zone_name": "Food Corner East",
+      "picks": [
+        {"menu_item_id": "lme_langos_simplu", "name": "Langoș Simplu cu Usturoi", "quantity": 1, "unit_price_bani": 1000, "unit_price_final_bani": 1000, "dietary_tags": ["vegan", "vegetarian"], "allergens": null}
+      ],
+      "subtotal_bani": 1000,
+      "discount_bani": 0,
+      "total_bani": 1000,
+      "budget_bani": 1200,
+      "budget_left_bani": 200,
+      "offer": null,
+      "walking_minutes": 4,
+      "path_zone_ids": ["hydration_central", "food_east"],
+      "queue_minutes_now": 9,
+      "queue_minutes_projected": 9,
+      "queue_level": "moderate",
+      "queue_source": "baseline",
+      "prep_minutes": 3,
+      "time_to_food_minutes": 16,
+      "deadline": null,
+      "routed_people_10min": 0,
+      "load_level": "low",
+      "allergens_unverified": true,
+      "warnings": ["allergens_unverified"],
+      "actions": [
+        {"type": "view_on_map", "label": "View on Map", "vendor_id": "langos_mare_east"},
+        {"type": "open_menu", "label": "Open Menu", "vendor_id": "langos_mare_east"}
+      ]
+    }
+  ],
+  "skipped_surging": [{"vendor_id": "street_burger_west", "vendor_name": "Street Burger West", "queue_minutes_projected": 25}],
+  "actions": [],
+  "meta": {
+    "llm_used": true,
+    "llm_model_role": "primary",
+    "intent_source": "llm",
+    "fallback_reason": null,
+    "latency_ms": 2310,
+    "recommendation_recorded": true
+  },
+  "festival_now": "2027-07-09T22:20:50Z",
+  "generated_at": "2026-12-13T10:00:50Z"
+}
