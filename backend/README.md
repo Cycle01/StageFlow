@@ -53,30 +53,22 @@ npm run dev:backend    # http://localhost:8000/api/v1/health  (Android emulator:
 npm test
 ```
 
-## Deploy to Railway (G6)
+## Deploy to Railway (G6) — live
 
-`backend/railway.json` holds the start command, the health check and **1 replica**. `backend/.python-version` pins Python 3.12.
+**Live URL:** `https://stageflow-production-82afcae4.up.railway.app` (health: `/api/v1/health`). Project `authentic-delight`, service `StageFlow`, region **EU West (Amsterdam)**, close to the Supabase project in eu-north-1. Every push to `main` redeploys automatically.
 
-1. Railway → **New Project** → **Deploy from GitHub repo** → `Cycle01/StageFlow`. (Allow the Railway GitHub app access to the repo when asked.)
-2. Service → **Settings**:
-   - **Root Directory:** `backend`
-   - **Branch:** `main`
-   - **Networking → Generate Domain** (gives `https://<name>.up.railway.app`)
-3. Service → **Variables** → **Raw Editor**: paste these lines with the values from `backend/.env`. Do **not** add `PORT`: Railway sets it.
-   ```
-   APP_ENV=demo
-   CORS_ALLOW_ORIGINS=*
-   SUPABASE_URL=
-   SUPABASE_SERVICE_ROLE_KEY=
-   ORGANIZER_KEY=
-   GEMINI_API_KEY=
-   GEMINI_MODEL=
-   GEMINI_MODEL_FALLBACK=
-   GEMINI_AUDIO_MIME=audio/mp4
-   LLM_TOTAL_BUDGET_SECONDS=6.0
-   ```
-4. **Deploy**. When it's green, check `https://<name>.up.railway.app/api/v1/health` shows `"status":"ok"` and `"db":"ok"`.
-5. Run `npm run smoke:api -- https://<name>.up.railway.app` from your laptop: everything must say PASS.
-6. Share the URL: Pana sets `EXPO_PUBLIC_API_URL`, the organizer panel uses it as `VITE_API_URL`, and David uses it for QA. Record it in `docs/DECISIONS.md` (G6).
+Settings used. Railway no longer applies `railway.json` to new services (config-as-code is deprecated), so these are set by hand in the service's **Settings**:
 
-Every push to `main` redeploys. If `"db":"fixture_fallback"` shows in `/health`, the Supabase variables are wrong (the server booted from the bundled fixture instead).
+| Setting | Value |
+|---|---|
+| Source → Root Directory | `/backend` |
+| Source → Branch | `main` |
+| Deploy → Custom Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1` |
+| Deploy → Healthcheck Path | `/api/v1/health` |
+| Deploy → Serverless | **off** (the clock and caches live in memory) |
+| Scale → Region / Replicas | EU West (Amsterdam), **1** replica |
+| Networking → Public domain | generated, target port `8080` |
+
+Variables: none needed. The committed `backend/.env` is inside the deployed folder and the app loads it. Variables set in Railway's **Variables** tab override it (e.g. to rotate a key without a commit).
+
+Check after any deploy: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` (everything PASS). If `/health` shows `"db":"fixture_fallback"`, the server couldn't reach Supabase and booted from the bundled fixture.

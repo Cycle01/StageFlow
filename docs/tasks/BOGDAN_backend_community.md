@@ -18,7 +18,7 @@ Darius was offline, so you built the core. He now works only on the food engine 
 - [x] G3: `backend/scripts/smoke_gemini.py` passes on both models (fallback slow: ~31 s with default thinking).
 - [x] 48 backend tests pass (`npm test`).
 - [x] Commit the core to `main` (the one allowed direct commit) and push it (`ee8c902`).
-- [ ] G6: deploy to Railway, following `backend/README.md` → "Deploy to Railway" (`railway.json` is ready), share `https://…/api/v1/health` with Pana. Set it as your panel's `VITE_API_URL`.
+- [x] G6: deployed on Railway: `https://stageflow-production-82afcae4.up.railway.app` (EU West, smoke test 11/11). Share it with Pana and David.
 - [ ] G4: run `npm run smoke:gemini -- clip.m4a` once Pana sends the clip; set `GEMINI_AUDIO_MIME`, or `VOICE_ENABLED=false`.
 - [ ] Review Darius's `feat/ai-engine` pushes, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
 

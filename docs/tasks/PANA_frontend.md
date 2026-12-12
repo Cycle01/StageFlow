@@ -7,7 +7,7 @@
 
 **Darius was offline.** Bogdan built the whole backend core and now owns the deploy. Darius works only on the AI (see [DARIUS_backend_core.md](DARIUS_backend_core.md)). For you this means:
 
-- **The backend URL comes from Bogdan.** Until he shares the deployed one, use mocks (`EXPO_PUBLIC_USE_MOCKS=true`) or his local backend: `npm run dev:backend` on the same machine, reached from the Android emulator at `http://10.0.2.2:8000` (§8.1.1).
+- **Backend URL (live):** `EXPO_PUBLIC_API_URL=https://stageflow-production-82afcae4.up.railway.app`. Before that you used mocks (`EXPO_PUBLIC_USE_MOCKS=true`) or his local backend: `npm run dev:backend` on the same machine, reached from the Android emulator at `http://10.0.2.2:8000` (§8.1.1).
 - **Ready now, tested on the real database:** `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`, plus `GET /locations/route` (parity check for your Dijkstra). Flip these to `live` as soon as you have a URL.
 - **Still on mocks:** `aiChat`, `aiVoice` (they answer `503 upstream_unavailable` until Darius's AI lands). `GET /food/search` is also 503; you don't call it (the Food Court is computed on the phone).
 - **Fixtures exist now** in `shared/fixtures/` (copied byte-for-byte from MAP.md): `bootstrap.json`, `live_state.json`, `live_state_surge.json`, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `wallet_demo.json`, `error_envelope.json`, and `walking_matrix.json` (`{zone_ids, minutes[from][to], reference_paths}`) for your Dijkstra parity test. Copy them into `mobile/mocks/` with `scripts/sync-fixtures.mjs` (§3), never hand-edit the copies.
