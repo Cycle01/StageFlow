@@ -63,7 +63,5 @@ update festival_meta set name = 'LITORAL NIGHTS (Demo Festival)', venue_label = 
 
 update news_items set id = 'e0000000-0000-4000-8000-000000000001' where is_seed = true and body like 'Synthetic demo festival.%';
 update news_items set id = 'e0000000-0000-4000-8000-000000000002', title = 'Demo notice', body = 'Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.' where is_seed = true and (id = 'e0000000-0000-4000-8000-000000000002' or body like 'Refill at %');
-update news_items set id = 'e0000000-0000-4000-8000-000000000001' where is_seed = true and body like 'Synthetic demo festival.%';
-update news_items set id = 'e0000000-0000-4000-8000-000000000002', title = 'Demo notice', body = 'Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.' where is_seed = true and (id = 'e0000000-0000-4000-8000-000000000002' or body like 'Refill at %');
 
 commit;
