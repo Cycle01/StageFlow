@@ -127,3 +127,21 @@ def get_offers_near(from_zone_id, now):
                           actions=[dict(type="open_menu", label="Open Menu", vendor_id=vid),
                                    dict(type="view_on_map", label="View on Map", vendor_id=vid)]))
     return sorted(cards, key=lambda card: card["walking_minutes"])
+
+
+def get_latest_news(limit=6):
+    """`news` card: organizer news and the curated social feed, newest first (read-only)."""
+    from app.modules.news.social import list_social
+
+    items = [dict(id=str(n.id), source="organizer", kind=n.kind, title=n.title, text=n.body, url=None, image_url=None,
+                  published_at=iso(n.created_at)) for n in contracts.services.news.get_latest_news(limit)]
+    try:
+        social = list_social(get_db(), limit)
+    except Exception:  # noqa: BLE001 — no DB (tests) or table missing
+        social = []
+    for post in social:
+        title = post.artist_name or (post.caption.split(". ")[0] if post.caption else post.account)
+        items.append(dict(id=str(post.id), source=post.source, kind=post.kind, title=title[:120], text=post.caption,
+                          url=post.url, image_url=post.image_url, published_at=iso(post.published_at)))
+    items.sort(key=lambda item: item["published_at"] or "", reverse=True)
+    return dict(type="news", items=items[:limit], actions=[dict(type="open_news", label="Open News")])

@@ -22,6 +22,7 @@ from app.core.db import get_db
 from app.core.pack import pack
 from app.core.utils import iso, parse_ts, rows, utc_now
 from app.modules.news.store import insert_news
+from app.modules.organizer import safety
 
 # A filter that matches every row: PostgREST refuses an unfiltered DELETE.
 NIL_UUID = "00000000-0000-0000-0000-000000000000"
@@ -188,6 +189,11 @@ class OfferService:
             for persona_id, label, category, amount, vendor_id, minutes_before in WALLET_BASELINE
         ]
         inserted = rows(db.table("wallet_expenses").insert(baseline).execute())
+        try:  # an emergency left on from a rehearsal ends with the reset (no-op before migration 0007)
+            if safety.get_emergency(db).active:
+                safety.set_emergency(db, False, "", "", reset_at)
+        except Exception:  # noqa: BLE001
+            pass
         return reset_at, deleted, len(inserted) or len(baseline)
 
 

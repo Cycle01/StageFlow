@@ -39,18 +39,24 @@ export function RouteCard({ model, compact }: { model: Model; compact?: boolean 
 }
 
 export function EmergencyPanel({ model, compact }: { model: Model; compact?: boolean }) {
-  const { emergency, pack } = model;
+  const { emergency, pack, live } = model;
   const { showToast, setEmergency } = useSession();
   if (!emergency) return null;
+  const broadcast = live.emergency?.active ? live.emergency : null;
+  const liveStaff = (live.staff ?? []).length > 0;
   const exit = emergency.exits[0];
   const number = pack.constants.emergency_number;
   const helpers = (['medic', 'police', 'fire', 'steward', 'help_desk'] as const)
     .map((kind) => emergency.staff.find((item) => item.kind === kind)).filter((item): item is NonNullable<typeof item> => !!item);
   return <Card tint={color.crimson} style={[styles.emergency, compact && styles.compact]}>
     <View style={ui.between}>
-      <Label variant="micro" tint={color.crimson}>Emergency mode</Label>
+      <Label variant="micro" tint={color.crimson}>{broadcast ? 'Organizer emergency broadcast' : 'Emergency mode'}</Label>
       <IconButton icon="x" label="Leave emergency mode" onPress={() => { setEmergency(false); void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }} />
     </View>
+    {broadcast && <View style={{ gap: 2 }}>
+      <Label variant="displayMd" tint={color.crimson}>{broadcast.title}</Label>
+      {!!broadcast.body && <Label variant="caption">{broadcast.body}</Label>}
+    </View>}
     {exit && <View style={{ gap: 4 }}>
       <Label variant="displayMd">Nearest exit: {exit.name}</Label>
       <Label variant="caption" tint={color.textMuted}>
@@ -68,7 +74,8 @@ export function EmergencyPanel({ model, compact }: { model: Model; compact?: boo
         onPress={() => model.ui.set({ focus: emergency.nearestMedic!.grid, pin: { kind: emergency.nearestMedic!.id.startsWith('fac_') || emergency.nearestMedic!.demo ? 'official' : 'poi', id: emergency.nearestMedic!.id } })} />}
     </View>
     {!compact && <Label variant="caption" tint={color.textMuted}>
-      Medical tents and police are from the official map. Fire crews and stewards are demo positions until the organizer panel shares live ones.
+      {liveStaff ? 'Medical tents and police are from the official map. Fire crews and stewards are live positions from the organizer.'
+        : 'Medical tents and police are from the official map. Fire crews and stewards are demo positions until the organizer panel shares live ones.'}
     </Label>}
   </Card>;
 }

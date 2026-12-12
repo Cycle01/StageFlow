@@ -33,7 +33,7 @@ class Intent(BaseModel):
     language: Language
     intent: Literal["food_search", "queue_status", "route", "poi", "lineup_now",
                     "lineup_artist", "transport", "offers", "plan_night", "wallet_status",
-                    "emergency", "smalltalk", "unknown"]
+                    "emergency", "news", "smalltalk", "unknown"]
     transcript: str | None = None
     group_size: int | None = Field(None, ge=1, le=20)
     budget_lei: float | None = Field(None, ge=0)

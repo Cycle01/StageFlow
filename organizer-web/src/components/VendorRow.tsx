@@ -22,6 +22,7 @@ export function VendorRow({
   nowMs,
   onSurge,
   onOffer,
+  flashPercent = 20,
 }: {
   index: number;
   live: LiveVendor;
@@ -31,6 +32,7 @@ export function VendorRow({
   nowMs: number;
   onSurge: () => void;
   onOffer: () => void;
+  flashPercent?: number;
 }) {
   const name = info?.name ?? prettyVendorId(live.vendor_id);
   const surging = live.source === "organizer_override";
@@ -89,7 +91,7 @@ export function VendorRow({
       />
 
       <SurgeToggle active={surging} busy={busy} vendorName={name} onToggle={onSurge} />
-      <FlashOfferButton offer={offer} busy={busy} nowMs={nowMs} vendorName={name} onToggle={onOffer} />
+      <FlashOfferButton offer={offer} busy={busy} nowMs={nowMs} vendorName={name} percent={flashPercent} onToggle={onOffer} />
       {offer && <span className="drain" style={{ width: `${offerRemaining(offer, nowMs) * 100}%` }} />}
     </div>
   );

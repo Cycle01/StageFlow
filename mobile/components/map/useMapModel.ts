@@ -33,7 +33,8 @@ export function useMapModel() {
   }, [pack, zoneId]);
   const route = useMemo(() => routeFor(ui.walkingTo), [routeFor, ui.walkingTo]);
   const pinRoute = useMemo(() => routeFor(ui.pin), [routeFor, ui.pin]);
-  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId) : null, [emergency, pack, zoneId]);
+  const staffKey = (live.staff ?? []).map((item) => `${item.id}:${item.px}:${item.py}:${item.kind}`).join('|');
+  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId, live.staff) : null, [emergency, pack, zoneId, staffKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pin = ui.pin;
   const point = pin && describeTarget(pack, pin);

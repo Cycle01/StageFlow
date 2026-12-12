@@ -1,0 +1,141 @@
+{
+  "_notes": [
+    "Organizer-curated starting posts for the social feed (social_posts, migration 0007), collected 12 Dec 2026 from the official sites nibiru.net and beach-please.ro.",
+    "Images are the festivals' own published posters and share images (cdn.nibiru.net, beachpleaseapp.b-cdn.net), linked rather than copied; every post links back to its source page.",
+    "Load or refresh with: npm run seed:social  (idempotent: matches on url)."
+  ],
+  "posts": [
+    {
+      "source": "website",
+      "account": "beach-please.ro",
+      "kind": "artist_announcement",
+      "artist_name": "Lil Uzi Vert · Yeat · Swae Lee · Trippie Redd · Ken Carson",
+      "caption": "Beach, Please! 2027 line-up: Lil Uzi Vert, Yeat, Swae Lee, Trippie Redd and Ken Carson, with more names to come. 7–11 July 2027 at NIBIRU, Costinești.",
+      "url": "https://beach-please.ro/line-up",
+      "image_url": "https://beachpleaseapp.b-cdn.net/site/share-2027.jpg",
+      "published_at": "2026-12-12T09:00:00Z",
+      "is_pinned": true
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "artist_announcement",
+      "artist_name": "Becky G · Lucenzo",
+      "caption": "Galaxia Festival 2027, 15–18 July: Becky G and Lucenzo are the first names. Four nights of summer music by the Black Sea.",
+      "url": "https://nibiru.net/event/galaxia-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/galaxia_web_24nov.jpg",
+      "published_at": "2026-12-11T18:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "artist_announcement",
+      "artist_name": "Europe · Phoenix · IRIS · Alternosfera · Cargo · Vița de Vie · Bosquito",
+      "caption": "Rock Days 2027, 31 July – 1 August at NIBIRU Arena: Europe, Alternosfera, Bosquito, Cargo, IRIS, Phoenix and Vița de Vie.",
+      "url": "https://nibiru.net/event/rock-days-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/rockdays_web_24nov.jpg",
+      "published_at": "2026-12-11T12:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "artist_announcement",
+      "artist_name": "2 Unlimited · ATC · C-Block · Haddaway · Nana",
+      "caption": "STARDUST 2027, 13–15 August: eurodance and pop legends 2 Unlimited, ATC, C-Block, Haddaway and Nana at NIBIRU Arena.",
+      "url": "https://nibiru.net/event/stardust-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/stardust_web_2nov.webp",
+      "published_at": "2026-12-10T18:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "artist_announcement",
+      "artist_name": "Robin Thicke",
+      "caption": "RETROGRADE 2027, 27–29 August: Robin Thicke headlines the summer closer of 2000s hits.",
+      "url": "https://nibiru.net/event/retrograde-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/retrograde_web_2nov.webp",
+      "published_at": "2026-12-10T12:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "Nebula X Festival 2027, 22–25 July: the biggest electronic music festival on the Romanian coast returns. Line-up coming soon.",
+      "url": "https://nibiru.net/event/nebulax-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/Nebula_2027.png",
+      "published_at": "2026-12-09T18:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "K-Pop Days 2027, 6–8 August: three days of K-Pop music and culture, for the first time at this scale in Romania. Line-up coming soon.",
+      "url": "https://nibiru.net/event/kpop-days-2027",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/nbr_kpop_kv_new.webp",
+      "published_at": "2026-12-09T12:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "nibiru.net",
+      "kind": "news",
+      "artist_name": "BDLP · Luis Gabriel · Iuly Neamțu · Tzancă Uraganu",
+      "caption": "Live nights at the NIBIRU Beer Garden from 24 June 2027: BDLP, Luis Gabriel, Iuly Neamțu and Tzancă Uraganu.",
+      "url": "https://nibiru.net/events",
+      "image_url": "https://cdn.nibiru.net/media/nibiru/events/bgposter_351.webp",
+      "published_at": "2026-12-08T18:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "beach-please.ro",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "The story of Beach, Please!, the world's biggest hip-hop festival, from its first edition to NIBIRU in Costinești.",
+      "url": "https://beach-please.ro/news/the-story-of-beach-please-biggest-hip-hop-festival",
+      "image_url": "https://beachpleaseapp.b-cdn.net/news/9186c778-3013-403f-af00-49c0f36b890f.webp",
+      "published_at": "2026-05-21T10:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "beach-please.ro",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "What global superstars really think about Beach, Please!: the world's biggest hip-hop artists keep coming back to the Black Sea coast.",
+      "url": "https://beach-please.ro/news/what-global-superstars-really-think-about-beach-please-festival",
+      "image_url": "https://beachpleaseapp.b-cdn.net/news/44837311-1496-4cbf-b6fb-de8d112a8e46.jpg",
+      "published_at": "2026-05-21T09:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "beach-please.ro",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "What people actually say about Beach, Please!: reviews from fans, travelers, journalists and first-timers.",
+      "url": "https://beach-please.ro/news/what-people-actually-say-about-beach-please-real-reviews-from-around-the-internet",
+      "image_url": "https://beachpleaseapp.b-cdn.net/news/dfc2fdab-b5d9-470a-9538-67a3ef869584.jpg",
+      "published_at": "2026-05-21T08:00:00Z",
+      "is_pinned": false
+    },
+    {
+      "source": "website",
+      "account": "beach-please.ro",
+      "kind": "news",
+      "artist_name": null,
+      "caption": "Beach, Please! vs Rolling Loud vs Wireless vs Splash! vs Openair Frauenfeld: how Europe's big urban festivals compare.",
+      "url": "https://beach-please.ro/news/beach-please-vs-rolling-loud-vs-wireless-vs-splash-vs-openair-frauenfeld",
+      "image_url": "https://beachpleaseapp.b-cdn.net/news/7a5d559d-ad48-4132-b0b7-2f02ae92ad56.webp",
+      "published_at": "2026-05-18T10:00:00Z",
+      "is_pinned": false
+    }
+  ]
+}

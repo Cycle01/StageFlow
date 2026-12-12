@@ -16,12 +16,14 @@ export function FlashOfferButton({
   busy,
   nowMs,
   vendorName,
+  percent = 20,
   onToggle,
 }: {
   offer: ActiveOffer | undefined;
   busy: boolean;
   nowMs: number;
   vendorName: string;
+  percent?: number;
   onToggle: () => void;
 }) {
   return (
@@ -39,7 +41,7 @@ export function FlashOfferButton({
       ) : (
         <>
           <BoltIcon className="bolt" />
-          Flash −20%
+          Flash −{percent}%
         </>
       )}
       <span className="sr-only"> at {vendorName}</span>

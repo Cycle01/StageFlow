@@ -44,6 +44,45 @@ export interface NewsItem {
   is_demo: boolean;
 }
 
+export type StaffKind = "medic" | "police" | "fire" | "steward" | "help_desk";
+
+export interface StaffPosition {
+  id: string;
+  kind: StaffKind;
+  name: string;
+  px: number; // pixels on the official 2026 map image (3840 x 2016)
+  py: number;
+  active: boolean;
+  updated_at?: string | null;
+}
+
+export interface EmergencyState {
+  active: boolean;
+  title: string;
+  body: string;
+  started_at: string | null;
+  ended_at: string | null;
+}
+
+export type SocialSource = "instagram" | "tiktok" | "facebook" | "website" | "organizer";
+export type SocialKind = "photo" | "video" | "artist_announcement" | "news";
+
+export interface SocialPost {
+  id: string;
+  source: SocialSource;
+  account: string;
+  kind: SocialKind;
+  caption: string;
+  artist_name: string | null;
+  url: string | null;
+  image_url: string | null;
+  published_at: string;
+  is_pinned: boolean;
+  is_hidden: boolean;
+}
+
+export type SocialPostInput = Omit<SocialPost, "id" | "is_hidden" | "published_at"> & { published_at?: string | null };
+
 export interface LiveState {
   is_demo: true;
   state_version: number;
@@ -51,6 +90,8 @@ export interface LiveState {
   vendors: LiveVendor[];
   offers: ActiveOffer[];
   news: NewsItem[];
+  emergency?: EmergencyState; // migration 0007
+  staff?: StaffPosition[];
 }
 
 export interface VendorInfo {

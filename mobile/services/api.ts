@@ -6,7 +6,7 @@ import surgeFixture from '../mocks/live_state_surge.json';
 import walletFixture from '../mocks/wallet_demo.json';
 import type {
   Bootstrap, ExpenseCreated, ExpenseInput, LiveState, NewsItem, QueueBucket, QueueReport,
-  VendorState, Wallet,
+  SocialPost, VendorState, Wallet,
 } from '../types/api';
 import { ApiError, request } from './http';
 
@@ -56,7 +56,7 @@ export async function aiVoice(context: ApiContext, input: ChatInput, uri: string
   form.append('zone_id', input.zone_id);
   form.append('wallet_access', String(input.wallet_access));
   form.append('language_hint', input.language_hint);
-  return request('/ai/voice', context.personaId, { method: 'POST', body: form }, 12000);
+  return request('/ai/voice', context.personaId, { method: 'POST', body: form }, 15000);
 }
 
 export async function savePlan(context: ApiContext, plan: SavedPlan) {
@@ -205,9 +205,11 @@ export async function addExpense(context: ApiContext, input: ExpenseInput): Prom
     spent_bani: updated.spent_bani, remaining_bani: updated.remaining_bani };
 }
 
-export async function getNews(context: ApiContext, cached: NewsItem[]) {
+export async function getNews(context: ApiContext, cached: NewsItem[]): Promise<{ is_demo: boolean; items: NewsItem[]; social?: SocialPost[] | null }> {
   if (context.offline) return { is_demo: true, items: cached };
-  if (!mockMode('news')) return request<{ is_demo: boolean; items: NewsItem[] }>('/news', context.personaId);
+  if (!mockMode('news')) {
+    return request<{ is_demo: boolean; items: NewsItem[]; social?: SocialPost[] | null }>('/news?include=social', context.personaId);
+  }
   await delay();
-  return { is_demo: true, items: currentMockLive().news };
+  return { is_demo: true, items: currentMockLive().news, social: [] };
 }

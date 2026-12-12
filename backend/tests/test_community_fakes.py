@@ -62,6 +62,10 @@ class _Query:
         self.op, self.payload = "update", payload
         return self
 
+    def upsert(self, payload: Any, **_kwargs: Any) -> "_Query":
+        self.op, self.payload = "upsert", payload
+        return self
+
     def delete(self, **_kwargs: Any) -> "_Query":
         self.op = "delete"
         return self
@@ -148,6 +152,19 @@ class _Query:
                         raise RuntimeError("duplicate key value violates organizer_overrides_one_active_idx")
                 table.append(row)
                 out.append(copy.deepcopy(row))
+            return SimpleNamespace(data=out)
+        if self.op == "upsert":
+            payload = self.payload if isinstance(self.payload, list) else [self.payload]
+            out = []
+            for item in payload:
+                existing = next((r for r in table if str(r.get("id")) == str(item.get("id"))), None)
+                if existing is not None:
+                    existing.update(copy.deepcopy(item))
+                    out.append(copy.deepcopy(existing))
+                else:
+                    row = {**DEFAULTS.get(self.table, {}), **copy.deepcopy(item)}
+                    table.append(row)
+                    out.append(copy.deepcopy(row))
             return SimpleNamespace(data=out)
         matched = [row for row in table if self._match(row)]
         if self.op == "update":

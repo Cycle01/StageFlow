@@ -117,3 +117,39 @@ class SimulateResponse(BaseModel):
     distribution: list[SimulateVendorRow]
     max_queue_minutes_projected: int | None
     state_version: int | None
+
+
+# ---------------------------------------------------------------- social feed (0007)
+
+
+class SocialPostCreate(BaseModel):
+    source: Literal["instagram", "tiktok", "facebook", "website", "organizer"] = "instagram"
+    account: str = Field(min_length=1, max_length=60)
+    kind: Literal["photo", "video", "artist_announcement", "news"] = "photo"
+    caption: str = Field(default="", max_length=600)
+    artist_name: str | None = Field(default=None, max_length=80)
+    url: str | None = Field(default=None, max_length=500)
+    image_url: str | None = Field(default=None, max_length=800)
+    published_at: datetime | None = None
+    is_pinned: bool = False
+
+
+class SocialPostUpdate(BaseModel):
+    caption: str | None = Field(default=None, max_length=600)
+    artist_name: str | None = Field(default=None, max_length=80)
+    is_pinned: bool | None = None
+    is_hidden: bool | None = None
+
+
+class UploadResponse(BaseModel):
+    is_demo: bool = True
+    image_url: str
+
+
+# ---------------------------------------------------------------- emergency (0007)
+
+
+class EmergencyRequest(BaseModel):
+    active: bool
+    title: str = Field(default="Emergency: follow the exits", max_length=80)
+    body: str = Field(default="Stay calm, follow the red route on your map to the nearest exit and listen to the stewards.", max_length=240)

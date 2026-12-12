@@ -3,7 +3,7 @@ import { DEMO_STAFF, type StaffPoint } from '../data/emergencyStaff';
 import { getRouteLocal } from '../services/offline/dijkstra';
 import { gridToPx, pxToGrid, walkPath, type WalkPath } from '../services/offline/walkRoute';
 import type { MapTarget } from '../stores/session';
-import type { Bootstrap, LiveState, Point } from '../types/api';
+import type { Bootstrap, LiveStaff, LiveState, Point } from '../types/api';
 import { activeOffers } from './live';
 
 export const MAP_FILTERS = ['All', 'Stages', 'Food', 'Drinks', 'Water', 'Toilets', 'Shuttles', 'First Aid'] as const;
@@ -59,10 +59,18 @@ export function describeTarget(pack: Bootstrap, target: MapTarget) {
   }
 }
 
+/** Live staff positions from the organizer panel (via /live-state); demo positions until it shares any. */
+let liveStaff: StaffPoint[] = [];
+export function setLiveStaff(staff: LiveStaff[] | undefined) {
+  liveStaff = (staff ?? []).filter((item) => item.active !== false)
+    .map((item) => ({ id: item.id, kind: item.kind, name: item.name, px: item.px, py: item.py, demo: false }));
+}
+const helpStaff = () => (liveStaff.length ? liveStaff : DEMO_STAFF);
+
 export function findOfficial(id: string): (OfficialPlace & { demo?: boolean }) | undefined {
   return officialLayer.places.find((item) => item.id === id) ?? officialLayer.partners.find((item) => item.id === id)
     ?? officialLayer.facilities.find((item) => item.id === id) ?? officialLayer.landmarks.find((item) => item.id === id)
-    ?? DEMO_STAFF.map((item) => ({ ...item, kind: item.kind as string })).find((item) => item.id === id);
+    ?? helpStaff().map((item) => ({ ...item, kind: item.kind as string })).find((item) => item.id === id);
 }
 
 /** Nearest pack zone to a grid point (official places carry no zone, so their minutes use the closest zone). */
@@ -122,7 +130,8 @@ export interface EmergencyVM {
 }
 
 /** Everything emergency mode draws: exit routes from where you are, and every help point by distance. */
-export function selectEmergency(pack: Bootstrap, zoneId: string): EmergencyVM {
+export function selectEmergency(pack: Bootstrap, zoneId: string, staffFromLive?: LiveStaff[]): EmergencyVM {
+  if (staffFromLive) setLiveStaff(staffFromLive);
   const origin = pack.zones.find((item) => item.id === zoneId) ?? pack.zones[0];
   const exits = EXIT_ZONES.flatMap((id) => {
     const zone = pack.zones.find((item) => item.id === id);
@@ -143,7 +152,7 @@ export function selectEmergency(pack: Bootstrap, zoneId: string): EmergencyVM {
     return { id: poi.id, kind: poi.category === 'first_aid' ? 'medic' : 'steward', name: poi.name, px: px.x, py: px.y, demo: false };
   });
   const here = gridToPx(origin.x, origin.y);
-  const staff = [...official, ...fromPack, ...DEMO_STAFF].map((item) => ({
+  const staff = [...official, ...fromPack, ...helpStaff()].map((item) => ({
     ...item, grid: pxToGrid(item.px, item.py),
     distanceMetres: Math.round(Math.hypot(item.px - here.x, item.py - here.y) * 0.289),
   })).sort((a, b) => a.distanceMetres - b.distanceMetres);
