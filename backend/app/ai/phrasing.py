@@ -79,7 +79,21 @@ def render(lang, kind, cards):
     if kind == "smalltalk":
         return t["smalltalk.hello"]
     if kind == "plan_night":
-        return "Planificatorul nu e disponibil încă." if ro else "The night planner is not available yet."
+        if not cards:
+            return "La ce artist te referi?" if ro else "Which artist do you mean?"
+        plan = cards[0]
+        stops = [item for item in plan["items"] if item["kind"] in {"meal", "performance"}]
+        if not stops:
+            return ("Nu mai sunt concerte preferate la care poți ajunge." if ro
+                    else "No favorite performances are still reachable.")
+        reply = t["plan.ready"].format(count=len(stops), first=stops[0]["title"])
+        for conflict in plan["skipped"]:
+            kept = next((s for s in stops if s["ref_id"] == conflict["conflicts_with_performance_id"]), None)
+            if kept:
+                reply += " " + t["plan.conflict"].format(skipped=conflict["artist_name"],
+                                                         kept=kept["title"].split(" la " if ro else " at ")[0])
+                break
+        return reply
     if not cards:
         if kind in {"route", "queue_status", "lineup_artist", "transport", "food_search"}:
             return ("Poți preciza numele locului sau al artistului?" if ro

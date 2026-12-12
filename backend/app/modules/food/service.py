@@ -66,6 +66,18 @@ def search_food(query: FoodConstraints, persona_id: UUID, *, profile_dietary=Non
     queues = contracts.get_effective_queues()
     offers = {o.vendor_id: o for o in contracts.get_active_offers()}
     load = contracts.services.routed_load.get_routed_load(exclude_actor_key=actor)
+    people = {vid: row.routed_people_10min for vid, row in load.items()}
+    result = rank_snapshot(query, diners, queues, offers, people, clock.server_now, persona_id, actor)
+    if query.record and result["results"]:
+        contracts.services.routed_load.record_recommendation(
+            result["results"][0]["vendor_id"], query.group_size, actor, persona_id, "smart_finder")
+        contracts.services.live_cache.invalidate()
+    return dict(is_demo=True, generated_at=iso(clock.server_now), festival_now=iso(clock.festival_now),
+                query=query.model_dump(), **result)
+
+
+def rank_snapshot(query, diners, queues, offers, routed_people, now, persona_id, actor):
+    """Run the same feasibility checks and ranking for real and simulated requests."""
     candidates, rejected, misses = [], [], []
     for vendor in pack.vendors:
         vid = vendor["id"]
@@ -74,7 +86,7 @@ def search_food(query: FoodConstraints, persona_id: UUID, *, profile_dietary=Non
         if not items:
             continue
         queue = queues[vid]
-        people = load[vid].routed_people_10min if vid in load else 0
+        people = routed_people.get(vid, 0)
         minutes = queue.estimated_minutes
         if minutes is None:
             minutes = config.UNKNOWN_QUEUE_ASSUMED_MINUTES
@@ -104,12 +116,7 @@ def search_food(query: FoodConstraints, persona_id: UUID, *, profile_dietary=Non
         rejected.append(dict(vendor_id=vid, vendor_name=vendor["name"],
                              reason=failure.reason, detail=failure.detail))
 
-    ranked = rank_food_options(candidates, query, persona_id, clock.server_now)
-    if query.record and ranked.results:
-        contracts.services.routed_load.record_recommendation(
-            ranked.results[0]["vendor_id"], query.group_size, actor, persona_id, "smart_finder")
-        contracts.services.live_cache.invalidate()
-    return dict(is_demo=True, generated_at=iso(clock.server_now), festival_now=iso(clock.festival_now),
-                query=query.model_dump(), results=ranked.results, rejected=rejected,
+    ranked = rank_food_options(candidates, query, persona_id, now, actor_key=actor)
+    return dict(results=ranked.results, rejected=rejected,
                 skipped_surging=ranked.skipped_surging,
                 near_misses=[] if ranked.results else solver.near_misses(misses))

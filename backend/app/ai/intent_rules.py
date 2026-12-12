@@ -25,7 +25,7 @@ ALLERGENS = {
     "molluscs": "molluscs|moluste",
 }
 INTENTS = [
-    ("emergency", "urgenta|ajutor|first aid|emergency|doctor|rau|dizzy|ametit[a]?|lesinat|ranit|hurt|pierdut|lost|unsafe|security|paza|overheated"),
+    ("emergency", "urgenta|ajutor|first aid|emergency|doctor|rau|dizzy|ametit[a]?|lesinat[a]?|ranit[a]?|hurt|pierdut[a]?|lost|unsafe|security|paza|overheated|faint|112|ambulanta|ambulance|medical help"),
     ("plan_night", "plan|planul|itinerar"),
     ("food_search", "manca|mancam|mananc|mancare|foame|eat|food|hungry|snack|drink|gustare|bautura"),
     ("transport", "shuttle|autobuz|bus|tren|gara|constanta|mamaia|costinesti|rideshare|taxi|uber|bolt"),
@@ -49,7 +49,7 @@ def parse(message: str, hint: str | None = None) -> Intent:
     def has(pattern):
         return re.search(r"\b(?:" + pattern + r")\b", text)
 
-    if has("ce|unde|suntem|avem|mananc|mancam|cand|pana|coada|vreau|cat|ultimul|cum|cine|salut|buna|ajutor|buget|mancare|urgent[a]|rau|ametit|pierdut|paza|sunt|oferte|foame"):
+    if has("ce|unde|suntem|avem|mananc|mancam|cand|pana|coada|vreau|cat|ultimul|cum|cine|salut|buna|ajutor|buget|mancare|urgenta|rau|ametit[a]?|pierdut[a]?|paza|sunt|oferte|foame|ranit[a]?|lesinat[a]?|ambulanta|planul"):
         lang = "ro"
     elif has("we|what|how|when|who|where|any|i|my|hello|hi|eat|food|hungry|help|please|dizzy|budget|queue|shuttle"):
         lang = "en"
@@ -60,9 +60,9 @@ def parse(message: str, hint: str | None = None) -> Intent:
         kind = "route"
     if kind == "emergency":
         topic = next((topic for topic, pattern in [
-            ("heat", "dizzy|overheated|ametit[a]?|lesinat|heat"),
-            ("lost_person", "lost|pierdut"), ("security", "security|unsafe|paza"),
-            ("medical", "doctor|hurt|ranit|rau|medical"),
+            ("heat", "dizzy|overheated|ametit[a]?|lesinat[a]?|heat|faint"),
+            ("lost_person", "lost|pierdut[a]?"), ("security", "security|unsafe|paza"),
+            ("medical", "doctor|hurt|ranit[a]?|rau|medical|112|ambulanta|ambulance"),
         ] if has(pattern)), "general")
         return Intent(language=lang, intent=kind, safety_topic=topic, poi_category="first_aid")
     group = has(rf"(?:suntem|we are|for|group of) ({NUMBER})|({NUMBER}) (?:persoane|of us|people)")
