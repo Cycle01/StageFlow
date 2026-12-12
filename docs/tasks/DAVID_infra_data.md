@@ -5,6 +5,70 @@
 
 You own the **database**: schema, seed data, the reset script, and proving it's correct. The backend's festival pack and the queue/offer/wallet endpoints (all Bogdan's now) read what you put in Supabase, so the database is the first thing that has to be right.
 
+> ## ⚠️ What's new since your last push (12 Dec 2026) — read this first, then do the list below in order
+>
+> 1. **The venue is now the real NIBIRU festival park in Costinești.** `MAP.md` §4.2–§4.4 and every §5 example changed:
+>    - Changed: zone and POI **names**, all **x/y coordinates**, the **16 zone_edges** (new pairs and walking minutes), the all-pairs matrix, the reference paths, `festival_meta.venue_label` and disclaimer, and the seed-news text.
+>    - **Unchanged:** every id (zones, vendors, POIs, items, personas), prices, menus, lineup, transport times, the schema.
+>    - Source of the numbers: `map3d/data/mapmd_spec.json`.
+>    - **Your seed SQL and the live DB still have the OLD layout.** That's your task 1 below.
+> 2. **The backend is deployed:** `https://stageflow-production-82afcae4.up.railway.app` (Railway, EU West). Every push to `main` redeploys it. It loads the static tables **once at startup**, so after any seed change Bogdan must restart the Railway service.
+> 3. **Fixtures:** Bogdan regenerated all of `shared/fixtures/` from the new `MAP.md` (they're byte copies of its examples again). Don't hand-edit them. If `MAP.md` examples change again, run `npm run fixtures:regen`, then `npm test`.
+> 4. **New commands** (run them from the repo root, after `npm run setup` once):
+>
+>    | Command | What it does |
+>    |---|---|
+>    | `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` | Your curl checklist in one go: health, bootstrap counts, live-state, wallet, news, plans, route and the error envelopes. Prints `WARN  DB layout differs from MAP.md` while the DB has the old venue. |
+>    | `npm run smoke:api -- <url> --write` | Adds reset → report → cooldown → surge → offer → voucher → reset. **Changes the shared DB:** only when nobody is rehearsing. |
+>    | `npm run fixtures:regen` | Rebuilds `shared/fixtures/*.json` from `MAP.md`. |
+>    | `npm test` | 48 backend tests, no DB needed. `test_core_dijkstra` checks the edges against `walking_matrix.json`. |
+>    | `npm run dev:backend` | Local backend on `http://127.0.0.1:8000`, against the shared Supabase. |
+> 5. **Branch:** `git checkout main && git pull`, then `git checkout -b feat/data` again (or `git checkout feat/data && git merge main`). Push to `feat/data` and tell Bogdan, who merges.
+>
+> ### Do now, in this order
+>
+> - [ ] **1. Re-seed the static tables with the NIBIRU layout.** Two files, so a fresh setup and the live DB end up identical:
+>   - Edit `supabase/seed/0002_seed_static.sql` so it matches the new `MAP.md` exactly. This file is for fresh installs.
+>     - **zones:** new `name`, `x`, `y` (§4.2).
+>     - **zone_edges:** the 16 new rows of §4.3. **e16** is now a different pair with different minutes, and every note changed.
+>     - **pois:** new `name`, `x`, `y`, `zone_id` (§4.4).
+>     - **vendors:** new `x`, `y`, `zone_id` (§4.4 SQL).
+>     - **festival_meta:** `venue_label` = `NIBIRU festival park, Costinești (real venue layout)`. Use the disclaimer exactly as in `MAP.md`, which ends with the OpenStreetMap credit.
+>     - **seed news #2 body:** `Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.`
+>   - Create `supabase/seed/0004_nibiru_layout.sql` for the **live** DB, in `begin; … commit;`:
+>     - `update zones set name=…, x=…, y=… where id=…` for all 10 zones.
+>     - `delete from zone_edges;` then insert the 16 new edges.
+>     - `update pois …` for all 14 POIs.
+>     - `update vendors set x=…, y=…, zone_id=… where id=…` for all 12 vendors.
+>     - `update festival_meta …`.
+>     - `update news_items set body=… where id='e0000000-0000-4000-8000-000000000002';`
+>     - **Don't touch** the dynamic tables, ids, menus, prices or lineup.
+>   - Run `0004` in the Supabase SQL Editor, then check:
+>     - `select id,name,x,y from zones order by sort_order;` equals the §4.2 table.
+>     - `select * from zone_edges order by id;` equals the §4.3 table (16 rows).
+>     - The G5 counts still hold (zones 10, edges 16, POIs 14, vendors 12, …).
+>   - Tell Bogdan **"re-seeded, restart Railway"**. After his restart, `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` must show **no WARN line** and **11/11 PASS**.
+> - [ ] **2. Prompts** (`backend/app/ai/prompts/`):
+>   - `phrasing_en.json` / `phrasing_ro.json` → `transport.rideshare` still says "Gate B". Change it to the new display name, `Gate B · Beach Entrance`.
+>   - Search all prompt files for old zone names (Hydration Central, Main Stage, Trap Stage, Electronic Tent, Food Court West/East, First Aid North, Shuttle Hub) and replace them with the new names from §4.2.
+>   - In `intent_system.md`, add one line: users may still say the old or generic names ("main stage", "trap stage", "the tent", "food court"). The model writes them as heard in `zone_query`; Python maps them (Darius adds the aliases).
+> - [ ] **3. QA docs**:
+>   - `docs/QA_CHECKLIST.md` §3 and `docs/DEMO_RUNBOOK.md`: copy the expected values from the **new** `MAP.md` §8.5, for example:
+>     - Andrei's zone is **Central Plaza**
+>     - step 1: Street Burger West, `2 min walk`, `11 min total`
+>     - step 2: Veggie Lab East, `10 min total`
+>     - step 3: `46.40 RON`, `10 min total`, at Nibiru Arena with 1 min to spare. It's a **near-tie**: Veggie Lab East or Wrap & Roll West are both accepted.
+>   - In the 20-utterance list, change `Cum ajung la Main Stage?` to `Cum ajung la Nibiru Arena?` and add `How do I get to the main stage?`, which tests the old-name alias.
+> - [ ] **4. `docs/DECISIONS.md`**:
+>   - **G6 PASSED** 12 Dec 2026: `https://stageflow-production-82afcae4.up.railway.app` (Railway EU West), `smoke:api` 11/11.
+>   - Add **D-04**: venue switched to the real NIBIRU layout. The source is OpenStreetMap (ODbL) plus the official 2D map, and ids are unchanged.
+>   - Leave G4 (audio) pending: it's waiting for Pana's `.m4a` clip.
+> - [ ] **5. QA pass 1** (from Track 3, now unblocked):
+>   - Run `npm run smoke:api` against the Railway URL.
+>   - `/ai/chat` and `/ai/voice` answer `503` until Darius's AI is merged. That's expected, so run the 20 utterances once Bogdan says the AI is live.
+>
+> Don't publish the images in `map3d/reference/` (official festival map): the repo is private, keep it that way.
+
 ## Your fence
 
 - ✅ You may edit: `supabase/**`, `shared/fixtures/**`, `backend/app/ai/prompts/**`, `docs/**` (not `ARCHITECTURE.md` / `tasks/` without the Lead), `README.md`.
@@ -13,7 +77,7 @@ You own the **database**: schema, seed data, the reset script, and proving it's 
   ```bash
   git diff --name-only origin/main...HEAD | grep -vE '^(supabase/|shared/fixtures/|backend/app/ai/prompts/|docs/|README\.md)'
   ```
-- Local smoke: re-run both SQL files on a fresh schema; `python -m json.tool` on every fixture.
+- Local smoke: re-run the SQL files on a fresh schema; `npm run fixtures:regen` gives no diff; `npm test` passes; `npm run smoke:api -- <url>` passes.
 
 ## Already done
 
@@ -115,7 +179,7 @@ The manual "panic button" if the Reset endpoint ever fails on stage. Same steps 
 
 - [x] **By ~H1:** `bootstrap.json` (exactly §5.2, every seed row, consistent with your seed SQL) and `live_state.json` (§5.3 baseline).
 - [x] **H1–H6:** `live_state_surge.json`, `food_search_demo.json` (§5.4), `ai_chat_demo.json` (§5.5), `ai_voice_demo.json` (§5.6), `wallet_demo.json` (§5.9), `walking_matrix.json` (§4.3 table), `error_envelope.json` (§5.8). Nothing abbreviated.
-- [x] Every fixture passes `python -m json.tool`. When a contract change lands, update fixtures in the same hour.
+- [x] Every fixture passes `python -m json.tool`. When a contract change lands, run `npm run fixtures:regen` in the same hour (done by Bogdan for the NIBIRU change).
 
 ## Track 3 — Prompts, docs & QA (after Tracks 1–2)
 
@@ -127,7 +191,7 @@ The manual "panic button" if the Reset endpoint ever fails on stage. Same steps 
 
 ## Must-not-break rules
 
-- §4.1 DDL verbatim; ids, coordinates, prices, dietary tags, throughput values and persona UUIDs are frozen.
+- §4.1 DDL verbatim; ids, prices, dietary tags, throughput values and persona UUIDs are frozen. Coordinates and names follow the current `MAP.md` §4 (NIBIRU layout).
 - Unknown allergens are SQL `NULL` / JSON `null`, never `[]`.
 - RLS stays on with no policies; only the backend's secret key reads data. Never put the secret key in the mobile app or the organizer web.
 - Never edit a migration that has already run: add a new one.

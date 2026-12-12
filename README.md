@@ -2,7 +2,7 @@
 
 > **Own the night. Skip the chaos.** / *Trăiește festivalul. Sari peste cozi.*
 >
-> All festival data (LITORAL NIGHTS, artists, vendors, prices, timetables, and queues) is synthetic (`is_demo: true`). StageFlow is not affiliated with any real festival.
+> All festival data (LITORAL NIGHTS, artists, vendors, prices, timetables, and queues) is synthetic (`is_demo: true`). StageFlow is not affiliated with any real festival. The venue layout follows the real NIBIRU park in Costinești (public map data, © OpenStreetMap contributors, ODbL).
 
 ## Architecture at a Glance
 - **`mobile/`** — Expo SDK 58 (Expo Go) + TypeScript strict + Zustand + offline Dijkstra & Smart Finder.

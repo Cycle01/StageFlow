@@ -8,6 +8,17 @@
 
 ---
 
+## 0. Current state (12 Dec 2026)
+
+| Area | State |
+|---|---|
+| Backend | **Live:** `https://stageflow-production-82afcae4.up.railway.app` (Railway, EU West, auto-deploys `main`). Core, live, locations, queues, wallet, news, plans, organizer done; `/food/search`, `/ai/chat`, `/ai/voice` answer `503` until Darius's `feat/ai-engine` is merged. 48 tests. |
+| Venue | **Real NIBIRU festival park, Costinești** (`MAP.md` §4): names, coordinates, edges and walking times changed on 12 Dec; **ids did not**. The source is `map3d/data/mapmd_spec.json` (OpenStreetMap ODbL + official 2D map). The live DB still has the old layout until David's re-seed (`supabase/seed/0004_nibiru_layout.sql`). |
+| Fixtures | `shared/fixtures/` regenerated from the new `MAP.md` (`npm run fixtures:regen`). |
+| Organizer panel | Nibiru redesign done (own palette, ticker, daylight theme). Fits a 1080p projector. Vercel deploy pending. |
+| 3D map | `map3d/beach_map.glb` (full) and `map3d/beach_map_lite.glb` (phones), NIBIRU layout. Optional skin over the 2D map (see `docs/frontend/MAP_TAB.md` §11). |
+| Mobile | Pana: specs per tab in `docs/frontend/`; switch the ready endpoints to the live URL. |
+
 ## 1. The big picture
 
 StageFlow has **three runtime pieces** and **two external services**:
@@ -150,12 +161,12 @@ A single page projected during the demo, readable from the back of the room.
 
 | Part | Detail |
 |---|---|
-| Stack | React + Vite + Tailwind + TypeScript; design tokens are the `--sf-*` CSS variables of §2.2 in `src/index.css` (never Tailwind's default palette). Same fonts and tabular-number rule as mobile. |
+| Stack | React + Vite + Tailwind + TypeScript. Components read the `--sf-*` CSS variables in `src/index.css` (never Tailwind's default palette); since the Nibiru redesign the panel has **its own palette** (dark/magenta + a daylight theme), separate from the mobile mockup. Tabular-number rule as mobile. |
 | Data | `src/api.ts` fetch wrapper that always sends `X-Organizer-Key`. Polls `/live-state` every `VITE_POLL_MS` (2000) and refetches right after each action. |
 | Vendor row (one per vendor) | Name · queue pill (level color) · AI-routed load bar (low/moderate/high) · Surge toggle · Flash offer button. |
 | Global controls | Clock pin / live · Broadcast form · **Reset Demo State** · (P1) **Simulate 40 groups asking** with distribution readout. |
-| Components | `VendorRow`, `SurgeToggle`, `FlashOfferButton`, `ClockControl`, `BroadcastForm`, `ResetButton`, `SimulateButton`, `LoadBar`. |
-| Hosting | Vercel or Netlify. |
+| Components | `VendorRow`, `SurgeToggle`, `FlashOfferButton`, `ClockControl`, `BroadcastForm`, `ResetButton`, `SimulateButton`, `LoadBar`, `News` (on-every-phone ticker + latest news), `Toast`, `ui` (shared primitives). |
+| Hosting | Vercel (steps in `organizer-web/README.md`): root `organizer-web`, `VITE_API_URL` = the Railway URL. |
 
 ---
 
@@ -164,7 +175,7 @@ A single page projected during the demo, readable from the back of the room.
 ### 3.1 Shape of the service
 
 - **One FastAPI app, exactly one Uvicorn worker** (`--workers 1` is mandatory: the festival pack and live cache live in process memory).
-- Hosted on **Railway** (preferred) or Render: `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1`.
+- Hosted on **Railway**: `https://stageflow-production-82afcae4.up.railway.app`, region EU West (close to Supabase eu-north-1), 1 replica, serverless **off**, health check `/api/v1/health`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1`, root directory `/backend`. Settings are set in the Railway UI (Railway ignores `railway.json` for new services); full list in `backend/README.md`. The static pack loads **once at startup**: restart the service after any seed change.
 - Every module has exactly `router.py`, `schemas.py`, `service.py`.
 
 ```text
@@ -325,7 +336,7 @@ New dependencies, config constants and `contracts.py` changes go through Bogdan.
 |---|---|
 | `feat/mobile` | `npx tsc --noEmit` and `npx expo-doctor` in `mobile/` |
 | `feat/ai-engine`, `feat/organizer` | `pytest backend/tests -q` and `python -c "import app.main"` in `backend/`; plus `npm run build` in `organizer-web/` for Bogdan |
-| `feat/data` | `python -m json.tool` on every fixture; re-run both SQL files on a scratch schema |
+| `feat/data` | `npm run fixtures:regen` gives no diff; `npm test`; re-run the SQL files on a scratch schema; `npm run smoke:api -- <url>` |
 
 **Contract changes** (`MAP.md`, `contracts.py`): proposed in team chat with the exact diff, acknowledged by all four, committed by the Lead as a PR titled `contract: <summary>`. After Hour 6 only additive optional fields.
 
@@ -355,6 +366,8 @@ The same backend values go into the Railway/Render environment.
 | Organizer only | `npm run dev:organizer` (port 5173) |
 | Mobile | `npm run dev:mobile` (or `npm run dev:mobile:tunnel` on isolated Wi-Fi), then press `a` for the Android emulator |
 | Tests | `npm run test` |
-| Gemini smoke | `npm run smoke:gemini` |
+| Gemini smoke | `npm run smoke:gemini` (add `-- clip.m4a` for the audio gate G4) |
+| API smoke (any backend) | `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` (add `--write` for the organizer flow; changes the shared DB) |
+| Rebuild fixtures from `MAP.md` | `npm run fixtures:regen`, then `npm test` |
 
 **Phone preview on Windows (§8.1.1):** Android Studio emulator (Pixel AVD) beside VS Code, optionally embedded with the EmbeDroid extension. Use mock mode for UI work; for a local backend set `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000` (the emulator's address for the PC). Mic, haptics and offline still have to be checked on physical phones.

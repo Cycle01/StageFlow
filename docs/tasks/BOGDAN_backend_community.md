@@ -19,6 +19,8 @@ Darius was offline, so you built the core. He now works only on the food engine 
 - [x] 48 backend tests pass (`npm test`).
 - [x] Commit the core to `main` (the one allowed direct commit) and push it (`ee8c902`).
 - [x] G6: deployed on Railway: `https://stageflow-production-82afcae4.up.railway.app` (EU West, smoke test 11/11). Share it with Pana and David.
+- [x] NIBIRU venue: `MAP.md` updated (3D map session + Gemini), fixtures regenerated (`npm run fixtures:regen`), David and Darius briefed.
+- [ ] Restart Railway after David re-seeds (`0004_nibiru_layout.sql`); `npm run smoke:api` must show no WARN.
 - [ ] G4: run `npm run smoke:gemini -- clip.m4a` once Pana sends the clip; set `GEMINI_AUDIO_MIME`, or `VOICE_ENABLED=false`.
 - [ ] Review Darius's `feat/ai-engine` pushes, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
 
@@ -75,7 +77,8 @@ Extended fence (now permanent unless the team decides otherwise): `backend/app/m
 
 - [x] `[P0]` `GET /wallet`, `POST /wallet/expenses` (matches `wallet_demo.json`), `NewsService`, `POST /organizer/broadcast`.
 - [x] `[P0]` Organizer: AI-routed load bar per vendor (thresholds §2.5), clock control, broadcast form.
-- [ ] `[P0]` **Deploy the panel** on Vercel once the backend URL exists (steps in `organizer-web/README.md`).
+- [x] `[P0]` Organizer Nibiru redesign (own palette, ticker, daylight theme), committed 12 Dec.
+- [ ] `[P0]` **Deploy the panel** on Vercel (steps in `organizer-web/README.md`, `VITE_API_URL` = the Railway URL).
 - [x] `[P1]` `POST /plans`, `GET /plans/current`, `GET /news`.
 
 ## Wave 3 — H12–H18

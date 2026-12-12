@@ -3,6 +3,18 @@
 **MAP.md role:** Agent 1 — Mobile & Design System · **Branch:** `feat/mobile`
 **Read first:** `MAP.md` §2 (design system, stack, voice rules), §3.1 (mobile tree), §5 (API), §6.6 (cards), §7 (offline/adapter), §8.1.1 (Android emulator preview in VS Code), §8.3, boot prompt §9.1. Overview: [ARCHITECTURE.md §2.1](../ARCHITECTURE.md#21-mobile-app-pana--mobile).
 
+## 🆕 Evening update — 12 Dec 2026 (read first)
+
+1. **Real venue (NIBIRU, Costinești).** `MAP.md` §4 changed: zone/POI **names**, all **coordinates**, the 16 **edges**, walking minutes, the matrix, the reference paths and every demo number. **Ids did not change.** For example `hydration_central` is now "Central Plaza" and `main_stage` "Nibiru Arena"; the full list is in `NEED.md`.
+   - Your 4 page specs in `docs/frontend/` are **updated** to the new names and numbers. Re-read their Acceptance sections.
+   - **Re-copy the fixtures** into `mobile/mocks/` (`scripts/sync-fixtures.mjs`); they changed today. Your Dijkstra parity test must pass against the new `walking_matrix.json`.
+   - **Map drawing:** the old rectangle fence, beach strip and straight walkways are gone. Draw the layers of `MAP.md` §4.2: sea polygon, beach polygons, camping polygon, venue outline (closed polyline), real walkways (polylines), railway. Coordinates are in the §4.2 JSON block and `map3d/data/mapmd_spec.json`. Same 0..1000 grid.
+   - Optional 3D skin: `map3d/beach_map_lite.glb` (see `MAP_TAB.md` §11). Keep 2D as the default.
+2. **Live backend now:** set `EXPO_PUBLIC_API_URL=https://stageflow-production-82afcae4.up.railway.app` and switch `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news` to `live`. `aiChat` / `aiVoice` stay on mocks until Bogdan says the AI is merged.
+   - **Temporary difference:** the live DB still has the **old** names/coordinates until David re-seeds (today/tomorrow). Everything else (queues, offers, wallet, ids) already matches. Don't "fix" the app for the old names.
+3. **Send Bogdan a 3–5 s `.m4a` clip** recorded on the phone (gate G4, voice).
+4. Branch: `feat/mobile` from the latest `main`; `git fetch && git rebase origin/main` before each push; tell Bogdan to merge.
+
 ## ⚠️ Update — 12 Dec 2026: page specs + backend status
 
 **Darius was offline.** Bogdan built the whole backend core and now owns the deploy. Darius works only on the AI (see [DARIUS_backend_core.md](DARIUS_backend_core.md)). For you this means:
@@ -11,7 +23,7 @@
 - **Ready now, tested on the real database:** `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`, plus `GET /locations/route` (parity check for your Dijkstra). Flip these to `live` as soon as you have a URL.
 - **Still on mocks:** `aiChat`, `aiVoice` (they answer `503 upstream_unavailable` until Darius's AI lands). `GET /food/search` is also 503; you don't call it (the Food Court is computed on the phone).
 - **Fixtures exist now** in `shared/fixtures/` (copied byte-for-byte from MAP.md): `bootstrap.json`, `live_state.json`, `live_state_surge.json`, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `wallet_demo.json`, `error_envelope.json`, and `walking_matrix.json` (`{zone_ids, minutes[from][to], reference_paths}`) for your Dijkstra parity test. Copy them into `mobile/mocks/` with `scripts/sync-fixtures.mjs` (§3), never hand-edit the copies.
-- **Real `/bootstrap` = `bootstrap.json`.** The static part is identical field for field, so a screen that works on the mock works on live data.
+- **Real `/bootstrap` = `bootstrap.json`.** The static part is identical field for field (after David's NIBIRU re-seed), so a screen that works on the mock works on live data.
 
 ### Page specs — one per tab (build mockups from these, then plug in real data)
 
