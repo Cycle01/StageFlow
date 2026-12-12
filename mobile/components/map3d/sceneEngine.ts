@@ -118,7 +118,10 @@ function loadVenueModelCached(): Promise<THREE.Group> {
 type LabelKind = 'vendor' | 'chip' | 'stage' | 'poi' | 'here' | 'exit' | 'place';
 interface LabelEntry { full: THREE.Sprite; compact?: THREE.Sprite; pinned?: boolean; priority: number }
 // Same label code as the phone WebView (labelTextures.ts), evaluated once here.
-const labelApi = new Function(`${LABEL_JS}; return { sfLabel, sfDeclutter, sfFade, sfYouMarker, sfYouAnimate };`)() as {
+// typeof guards: during a live reload this file can run against an older LABEL_JS that lacks a newer helper;
+// the map then skips that helper instead of crashing.
+const labelApi = new Function(`${LABEL_JS}; const pick = (name) => { try { return eval(name); } catch { return () => {}; } };
+  return { sfLabel, sfDeclutter, sfFade, sfYouMarker: pick('sfYouMarker'), sfYouAnimate: pick('sfYouAnimate') };`)() as {
   sfLabel: (kind: LabelKind, options: Record<string, unknown>) => { canvas: HTMLCanvasElement; aspect: number };
   sfDeclutter: (entries: LabelEntry[], camera: THREE.Camera, w: number, h: number, three: typeof THREE, far: boolean) => void;
   sfFade: (entries: LabelEntry[], dt: number) => void;
