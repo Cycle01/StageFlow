@@ -46,7 +46,7 @@ Extended fence (now permanent unless the team decides otherwise): `backend/app/m
 
 ## Lead duties
 
-- [ ] H0: `MAP.md` committed (done with this commit), make sure everyone has repo access.
+- [x] H0: `MAP.md` committed (done with this commit), make sure everyone has repo access.
 - [ ] H0: confirm David has created Supabase + Gemini key and env values reached Darius privately.
 - [ ] Own contract changes: proposals in chat with exact diff → all four ack → you commit a `contract: <summary>` PR.
 - [ ] Run the checkpoint merges (C0–C6) and check M1 (H6) and M2 (H12).
@@ -56,31 +56,33 @@ Extended fence (now permanent unless the team decides otherwise): `backend/app/m
 
 ## Wave 0 — H0–H1 `[P0]`
 
-- [ ] Organizer scaffold: React + Vite + Tailwind + TypeScript in `organizer-web/`, `src/index.css` with every `--sf-*` variable of §2.2, Barlow Condensed + Inter.
-- [ ] `organizer-web/.env.example` exactly as §2.10.
-- [ ] After Darius's bootstrap commit: create `feat/organizer` from `main`.
+- [x] Organizer scaffold: React + Vite + Tailwind + TypeScript in `organizer-web/`, `src/index.css` with every `--sf-*` variable of §2.2, Barlow Condensed + Inter.
+- [x] `organizer-web/.env.example` exactly as §2.10.
+- [x] Branch setup (superseded: the core and modules went straight to `main` during the takeover; use `feat/organizer` for further changes).
 
 ## Wave 1 — H1–H6 `[P0]`
 
-- [ ] `QueueService` (`modules/queues/service.py`) — effective queue per vendor, first match wins (§6.1): organizer override (high) → crowd median of each reporter's latest report in the last 15 real minutes (≥5 high, 3–4 medium, 1–2 low) → baseline (low) → unknown (`null`, none).
-- [ ] `POST /queues/report` with the 10-minute cooldown per persona per vendor (§5.7); ends with `live_cache.invalidate()`.
-- [ ] `OfferService` (`modules/organizer/service.py`) — active offers by real UTC.
-- [ ] `POST /organizer/surge`, `/organizer/flash-offer`, `/organizer/clock` (calls `contracts.services.clock.set_clock`), `/organizer/reset` (exact steps of §5.9, including the six wallet baseline rows). Each ends with `invalidate()`.
-- [ ] `test_community_queues.py`, `test_community_organizer.py`.
-- [ ] Organizer page v1: one row per vendor with queue pill, Surge toggle, Flash offer button; Reset button; polls `/live-state` every 2 s, refetches after each action, always sends `X-Organizer-Key`.
+- [x] `QueueService` (`modules/queues/service.py`) — effective queue per vendor, first match wins (§6.1): organizer override (high) → crowd median of each reporter's latest report in the last 15 real minutes (≥5 high, 3–4 medium, 1–2 low) → baseline (low) → unknown (`null`, none).
+- [x] `POST /queues/report` with the 10-minute cooldown per persona per vendor (§5.7); ends with `live_cache.invalidate()`.
+- [x] `OfferService` (`modules/organizer/service.py`) — active offers by real UTC.
+- [x] `POST /organizer/surge`, `/organizer/flash-offer`, `/organizer/clock` (calls `contracts.services.clock.set_clock`), `/organizer/reset` (exact steps of §5.9, including the six wallet baseline rows). Each ends with `invalidate()`.
+- [x] `test_community_queues.py`, `test_community_organizer.py`.
+- [x] Organizer page v1: one row per vendor with queue pill, Surge toggle, Flash offer button; Reset button; polls `/live-state` every 2 s, refetches after each action, always sends `X-Organizer-Key`.
 
 **M1 (H6):** a curl surge changes the deployed `/live-state`.
 
 ## Wave 2 — H6–H12
 
-- [ ] `[P0]` `GET /wallet`, `POST /wallet/expenses` (matches `wallet_demo.json`), `NewsService`, `POST /organizer/broadcast`.
-- [ ] `[P0]` Organizer: AI-routed load bar per vendor (thresholds §2.5), clock control, broadcast form; **deploy the panel** (Vercel/Netlify).
-- [ ] `[P1]` `POST /plans`, `GET /plans/current`, `GET /news`.
+- [x] `[P0]` `GET /wallet`, `POST /wallet/expenses` (matches `wallet_demo.json`), `NewsService`, `POST /organizer/broadcast`.
+- [x] `[P0]` Organizer: AI-routed load bar per vendor (thresholds §2.5), clock control, broadcast form.
+- [ ] `[P0]` **Deploy the panel** (Vercel/Netlify) once the backend URL exists.
+- [x] `[P1]` `POST /plans`, `GET /plans/current`, `GET /news`.
 
 ## Wave 3 — H12–H18
 
-- [ ] `[P0]` Wallet vouchers; organizer projector polish (large type, readable in 1 second from the back of the room).
-- [ ] `[P1]` "Simulate 40 groups asking" button (calls `contracts.services.routed_load.simulate_groups`) with distribution readout.
+- [x] `[P0]` Wallet vouchers.
+- [ ] `[P0]` Organizer projector polish (large type, readable in 1 second from the back of the room).
+- [x] `[P1]` "Simulate 40 groups asking" button + readout (works once Darius adds `ai/simulation.py`; until then it shows the 503 message).
 
 ## Wave 4 — H18–H24
 
