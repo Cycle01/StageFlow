@@ -78,6 +78,9 @@ def render(lang, kind, cards):
         return t["offers.active"].format(lines=", ".join(lines)) if lines else t["offers.none"]
     if kind == "smalltalk":
         return t["smalltalk.hello"]
+    if kind == "news":
+        items = cards[0]["items"] if cards else []
+        return t["news.latest"].format(headline=items[0]["title"].rstrip(". ")) if items else t["news.none"]
     if kind == "plan_night":
         if not cards:
             return "La ce artist te referi?" if ro else "Which artist do you mean?"

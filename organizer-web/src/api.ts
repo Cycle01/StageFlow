@@ -1,5 +1,8 @@
 // Fetch wrapper. Every organizer request sends X-Organizer-Key (MAP.md §5, §9.3).
-import type { ErrorEnvelope, FestivalClock, LiveState, NewsItem, SimulateResult, VendorInfo } from "./types";
+import type {
+  EmergencyState, ErrorEnvelope, FestivalClock, LiveState, NewsItem, SimulateResult, SocialPost, SocialPostInput,
+  StaffPosition, VendorInfo,
+} from "./types";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const ORGANIZER_KEY = import.meta.env.VITE_ORGANIZER_KEY ?? "stageflow-organizer-demo";
@@ -21,12 +24,12 @@ export class ApiError extends Error {
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 6000, persona = false): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = init.body instanceof FormData ? {} : { "Content-Type": "application/json" };
   if (persona) headers["X-Demo-Persona"] = DEFAULT_PERSONA_ID;
   else headers["X-Organizer-Key"] = ORGANIZER_KEY;
   try {
     const res = await fetch(`${API_URL}/api/v1${path}`, { ...init, headers, signal: controller.signal });
-    const body = await res.json().catch(() => null);
+    const body = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
       const envelope = (body as ErrorEnvelope | null)?.error ?? (body as { detail?: ErrorEnvelope } | null)?.detail?.error;
       throw new ApiError(envelope?.code ?? "internal_error", envelope?.message ?? `Request failed (${res.status}).`, res.status);
@@ -41,6 +44,8 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 6000
 }
 
 const post = <T>(path: string, body: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(body) });
+const send = <T>(method: "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) =>
+  request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export const api = {
   liveState: () => request<LiveState>("/live-state", {}, 3000),
@@ -50,13 +55,19 @@ export const api = {
   },
   surge: (vendor_id: string, active: boolean, queue_minutes: number | null = null) =>
     post<{ state_version: number | null }>("/organizer/surge", { vendor_id, active, queue_minutes }),
-  flashOffer: (vendor_id: string, active: boolean, discount_percent: number | null = null, duration_minutes: number | null = null) =>
+  flashOffer: (
+    vendor_id: string,
+    active: boolean,
+    discount_percent: number | null = null,
+    duration_minutes: number | null = null,
+    title: string | null = null,
+  ) =>
     post<{ state_version: number | null }>("/organizer/flash-offer", {
       vendor_id,
       active,
       discount_percent,
       duration_minutes,
-      title: null,
+      title: title?.trim() || null,
     }),
   clock: (mode: "live" | "pinned", pinned_festival_time: string | null = null) =>
     post<{ clock: FestivalClock }>("/organizer/clock", { mode, pinned_festival_time }),
@@ -64,6 +75,22 @@ export const api = {
     post<{ news_item: NewsItem }>("/organizer/broadcast", { kind, title, body }),
   reset: () => post<{ state_version: number | null }>("/organizer/reset", {}),
   simulate: (groups = 40) => post<SimulateResult>("/organizer/simulate-groups", { groups }),
+  // Migration 0007: emergency broadcast, staff positions, curated social feed.
+  emergency: (active: boolean, title?: string, body?: string) =>
+    post<EmergencyState>("/organizer/emergency", { active, ...(title ? { title } : {}), ...(body ? { body } : {}) }),
+  staff: () => request<StaffPosition[]>("/organizer/staff"),
+  saveStaff: (staff: StaffPosition[]) => send<StaffPosition[]>("PUT", "/organizer/staff", staff),
+  deleteStaff: (id: string) => send<null>("DELETE", `/organizer/staff/${encodeURIComponent(id)}`),
+  social: () => request<SocialPost[]>("/organizer/social"),
+  createSocial: (input: SocialPostInput) => post<SocialPost>("/organizer/social", input),
+  updateSocial: (id: string, values: Partial<Pick<SocialPost, "caption" | "artist_name" | "is_pinned" | "is_hidden">>) =>
+    send<SocialPost>("PATCH", `/organizer/social/${id}`, values),
+  deleteSocial: (id: string) => send<null>("DELETE", `/organizer/social/${id}`),
+  upload: (file: File) => {
+    const form = new FormData();
+    form.append("image", file);
+    return request<{ image_url: string }>("/organizer/upload", { method: "POST", body: form }, 30000);
+  },
 };
 
 export const apiUrl = API_URL;

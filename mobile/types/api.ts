@@ -118,6 +118,24 @@ export interface Offer {
   ends_at: string;
   is_demo: boolean;
 }
+export type StaffKind = 'medic' | 'police' | 'fire' | 'steward' | 'help_desk';
+/** Live emergency staff position (organizer panel), pixels on the official 2026 map image (3840 x 2016). */
+export interface LiveStaff { id: string; kind: StaffKind; name: string; px: number; py: number; active: boolean }
+/** Organizer emergency broadcast: while active, every phone shows the emergency map. */
+export interface EmergencyBroadcast { active: boolean; title: string; body: string; started_at: string | null; ended_at: string | null }
+/** Organizer-curated post from the official social accounts or website (GET /news?include=social). */
+export interface SocialPost {
+  id: string;
+  source: 'instagram' | 'tiktok' | 'facebook' | 'website' | 'organizer';
+  account: string;
+  kind: 'photo' | 'video' | 'artist_announcement' | 'news';
+  caption: string;
+  artist_name: string | null;
+  url: string | null;
+  image_url: string | null;
+  published_at: string;
+  is_pinned: boolean;
+}
 export interface LiveState {
   is_demo: boolean;
   state_version: number;
@@ -125,6 +143,9 @@ export interface LiveState {
   vendors: VendorState[];
   offers: Offer[];
   news: NewsItem[];
+  /** Additive (migration 0007); absent on older backends and in bundled fixtures. */
+  emergency?: EmergencyBroadcast;
+  staff?: LiveStaff[];
 }
 export interface Bootstrap {
   is_demo: boolean;

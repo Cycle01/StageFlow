@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+import { openEmergencyMap } from './navigation';
 import { AppState } from 'react-native';
 import { useEffect } from 'react';
 import { currentMockLive, getBootstrap, getLiveState, mockMode, toggleMockSurge } from './api';
@@ -11,9 +13,32 @@ import type { LiveState } from '../types/api';
 let inFlight: Promise<void> | null = null;
 let failures = 0;
 
+/** Organizer actions that must reach the user right away: emergency broadcast and new flash sales. */
+function announceChanges(previous: LiveState | null, data: LiveState) {
+  const session = useSession.getState();
+  const wasEmergency = Boolean(previous?.emergency?.active);
+  const isEmergency = Boolean(data.emergency?.active);
+  if (isEmergency && !wasEmergency) {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+    try { openEmergencyMap(); } catch { session.setEmergency(true); }
+    session.showToast(`🚨 ${data.emergency?.title || 'Emergency: follow the exits'}`);
+  } else if (!isEmergency && wasEmergency) {
+    session.setEmergency(false);
+    session.showToast('All clear. The emergency is over.');
+  }
+  if (!previous) return;
+  const known = new Set(previous.offers.map((offer) => offer.id));
+  const fresh = data.offers.filter((offer) => !known.has(offer.id));
+  if (fresh.length && !isEmergency) {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    session.showToast(`⚡ ${fresh[0].title}`);
+  }
+}
+
 function acceptLive(data: LiveState) {
   const now = Date.now();
   const previous = useLive.getState();
+  announceChanges(previous.savedAt ? previous.data : null, data);
   const savedAt = new Date(now).toISOString();
   const clockOffset = festivalOffset(data.clock, now);
   const changed = !previous.savedAt || previous.data.state_version !== data.state_version;

@@ -39,7 +39,8 @@ async def race_models(message, audio):
     if not config.GEMINI_API_KEY:
         return None, "none", "llm_error"
     start = asyncio.get_running_loop().time()
-    deadline = start + config.LLM_TOTAL_BUDGET_SECONDS
+    # Audio takes Gemini longer than text; the phone waits up to 15 s for /ai/voice.
+    deadline = start + (config.VOICE_BUDGET_SECONDS if audio is not None else config.LLM_TOTAL_BUDGET_SECONDS)
     pending = {}
     fallback = config.GEMINI_MODEL_FALLBACK
     reason = "llm_error"
@@ -206,6 +207,8 @@ def lookup(req, intent, persona_id, profile, clock):
         return cards
     if kind == "offers":
         return tools.get_offers_near(origin, clock.server_now)
+    if kind == "news":
+        return [tools.get_latest_news()]
     if kind == "wallet_status":
         return [tools.get_wallet_remaining(persona_id)]
     if kind == "poi":

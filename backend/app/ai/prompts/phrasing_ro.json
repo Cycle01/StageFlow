@@ -36,5 +36,7 @@
   "emergency.pinned": "Pentru orice urgență gravă sună acum la 112. Cel mai apropiat punct de prim ajutor: {name}, la {minutes} min de mers.",
   "fallback.unknown": "N-am înțeles. Încearcă una dintre sugestii.",
   "fallback.stt_failed": "Nu te-am auzit din cauza muzicii. Scrie sau apasă o sugestie.",
-  "smalltalk.hello": "Salut! Întreabă-mă despre mâncare, cozi, program sau shuttle-uri."
+  "smalltalk.hello": "Salut! Întreabă-mă despre mâncare, cozi, program sau shuttle-uri.",
+  "news.latest": "Ce e nou: {headline}.",
+  "news.none": "Încă nu sunt noutăți. Verifică tab-ul News mai târziu."
 }

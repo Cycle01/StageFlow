@@ -7,6 +7,21 @@ from typing import Any
 from app.core import config, contracts
 from app.core.pack import pack
 from app.core.utils import iso, utc_now, z_suffix
+from app.modules.organizer import safety
+
+
+def _safety_json() -> dict[str, Any]:
+    """Emergency state + staff, never failing /live-state (empty before migration 0007 or without a DB)."""
+    try:
+        from app.core.db import get_db
+
+        db = get_db()
+        return {
+            "emergency": _dump(safety.get_emergency(db)),
+            "staff": [_dump(s) for s in safety.list_staff(db)],
+        }
+    except Exception:  # noqa: BLE001
+        return {"emergency": _dump(safety.EmergencyState()), "staff": []}
 
 
 def _dump(model: Any) -> dict[str, Any]:
@@ -48,6 +63,8 @@ def build_live_state(state_version: int) -> dict[str, Any]:
         "vendors": vendors,
         "offers": [_dump(o) for o in svc.offers.get_active_offers()],
         "news": [_dump(n) for n in svc.news.get_latest_news(5)],
+        # Additive (migration 0007): emergency broadcast + live staff positions for the emergency map.
+        **_safety_json(),
     }
 
 

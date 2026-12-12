@@ -29,6 +29,7 @@ INTENTS = [
     ("plan_night", "plan|planul|itinerar"),
     ("food_search", "manca|mancam|mananc|mancare|foame|eat|food|hungry|snack|drink|gustare|bautura"),
     ("transport", "shuttle|autobuz|bus|tren|gara|constanta|mamaia|costinesti|rideshare|taxi|uber|bolt"),
+    ("news", "news|noutati|noutate|ce e nou|ce mai e nou|ce s-a mai anuntat|anything new|what'?s new|whats new|anunt|anunturi|announcements?|announced|line ?-?up 2027|instagram|tiktok"),
     ("queue_status", "coada|queue|line|wait"),
     ("lineup_now", "cine canta|who is playing|who'?s on"),
     ("lineup_artist", "cand canta|when does|what time"),
@@ -49,7 +50,7 @@ def parse(message: str, hint: str | None = None) -> Intent:
     def has(pattern):
         return re.search(r"\b(?:" + pattern + r")\b", text)
 
-    if has("ce|unde|suntem|avem|mananc|mancam|cand|pana|coada|vreau|cat|ultimul|cum|cine|salut|buna|ajutor|buget|mancare|urgenta|rau|ametit[a]?|pierdut[a]?|paza|sunt|oferte|foame|ranit[a]?|lesinat[a]?|ambulanta|planul"):
+    if has("ce|unde|suntem|avem|mananc|mancam|cand|pana|coada|vreau|cat|ultimul|cum|cine|salut|buna|ajutor|buget|mancare|urgenta|rau|ametit[a]?|pierdut[a]?|paza|sunt|oferte|foame|ranit[a]?|lesinat[a]?|ambulanta|planul|noutati|anunturi"):
         lang = "ro"
     elif has("we|what|how|when|who|where|any|i|my|hello|hi|eat|food|hungry|help|please|dizzy|budget|queue|shuttle"):
         lang = "en"

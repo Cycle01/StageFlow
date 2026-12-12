@@ -3,15 +3,20 @@ import { flushSync } from "react-dom";
 import { ApiError, POLL_MS, api, apiUrl } from "./api";
 import { BroadcastForm } from "./components/BroadcastForm";
 import { ClockControl } from "./components/ClockControl";
+import { EmergencyPanel } from "./components/EmergencyPanel";
+import { FlashSettings, type FlashConfig } from "./components/FlashSettings";
 import { NewsList, NewsTicker } from "./components/News";
 import { ResetButton } from "./components/ResetButton";
 import { SimulateButton } from "./components/SimulateButton";
+import { SocialPanel } from "./components/SocialPanel";
+import { StaffPanel } from "./components/StaffPanel";
 import { Toast, type ToastMessage } from "./components/Toast";
-import { MoonIcon, Roll, SunIcon } from "./components/ui";
+import { MoonIcon, Roll, SunIcon, WarningIcon } from "./components/ui";
 import { VendorRow } from "./components/VendorRow";
 import type { LiveState, SimulateResult, VendorInfo } from "./types";
 
 type Theme = "night" | "day";
+type View = "live" | "social" | "staff";
 const THEME_COLOR: Record<Theme, string> = { night: "#12040F", day: "#FFF3F9" };
 
 function useTheme(): [Theme, (next: Theme, from?: HTMLElement | null) => void] {
@@ -71,6 +76,8 @@ export default function App() {
   const [simulation, setSimulation] = useState<SimulateResult | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [theme, setTheme] = useTheme();
+  const [view, setView] = useState<View>("live");
+  const [flash, setFlash] = useState<FlashConfig>({ percent: 20, minutes: 30, title: "" });
   const themeBtn = useRef<HTMLButtonElement>(null);
   const lastVersion = useRef<number | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -130,6 +137,9 @@ export default function App() {
     },
     [notify, refresh],
   );
+
+  const emergencyActive = Boolean(live?.emergency?.active);
+  const panelNotify = useCallback((kind: "ok" | "error", text: string) => notify({ kind, text }), [notify]);
 
   const offersByVendor = useMemo(() => new Map((live?.offers ?? []).map((o) => [o.vendor_id, o])), [live]);
   const name = (id: string) => vendors.get(id)?.name ?? id;
@@ -200,9 +210,32 @@ export default function App() {
           </div>
         </header>
 
+        {emergencyActive && (
+          <div className="em-banner" role="alert">
+            <WarningIcon /> EMERGENCY BROADCAST LIVE · every phone shows the emergency map · {live?.emergency?.title}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <nav className="tabs" aria-label="Panel sections">
+            <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
+              Live ops
+            </button>
+            <button type="button" aria-pressed={view === "social"} onClick={() => setView("social")}>
+              Social feed
+            </button>
+            <button type="button" aria-pressed={view === "staff"} onClick={() => setView("staff")}>
+              Emergency staff{emergencyActive && <span className="dot" />}
+            </button>
+          </nav>
+        </div>
+
         <NewsTicker news={live?.news ?? []} />
 
-        <div className="grid grid-cols-[minmax(0,1fr)_25rem] gap-5 items-start">
+        {view === "social" && <SocialPanel notify={panelNotify} />}
+        {view === "staff" && <StaffPanel notify={panelNotify} />}
+
+        <div className={`grid grid-cols-[minmax(0,1fr)_25rem] gap-5 items-start${view === "live" ? "" : " hidden"}`}>
           <main className="flex flex-col gap-2">
             <div className="vgrid label pl-[1.4rem] pr-[1.1rem]">
               <span>Stand</span>
@@ -225,15 +258,28 @@ export default function App() {
                   const active = v.source !== "organizer_override";
                   run(v.vendor_id, () => api.surge(v.vendor_id, active, active ? 25 : null), active ? `${name(v.vendor_id)} surged to 25 min.` : `${name(v.vendor_id)} surge cleared.`);
                 }}
+                flashPercent={flash.percent}
                 onOffer={() => {
                   const active = !offersByVendor.has(v.vendor_id);
-                  run(v.vendor_id, () => api.flashOffer(v.vendor_id, active, active ? 20 : null, active ? 30 : null), active ? `-20% live at ${name(v.vendor_id)}.` : `Offer at ${name(v.vendor_id)} ended.`);
+                  run(
+                    v.vendor_id,
+                    () => api.flashOffer(v.vendor_id, active, active ? flash.percent : null, active ? flash.minutes : null, active ? flash.title : null),
+                    active ? `−${flash.percent}% live at ${name(v.vendor_id)} for ${flash.minutes} min.` : `Offer at ${name(v.vendor_id)} ended.`,
+                  );
                 }}
               />
             ))}
           </main>
 
           <aside className="flex flex-col gap-4 sticky top-3 max-h-[calc(100vh-11.5rem)] overflow-y-auto [scrollbar-width:thin] pr-1">
+            <EmergencyPanel
+              state={live?.emergency}
+              busy={busy !== null}
+              onSet={(active, title, body) =>
+                run("emergency", () => api.emergency(active, title, body), active ? "Emergency broadcast sent to every phone." : "All clear sent.")
+              }
+            />
+            <FlashSettings value={flash} onChange={setFlash} />
             <ClockControl
               clock={live?.clock}
               busy={busy !== null}

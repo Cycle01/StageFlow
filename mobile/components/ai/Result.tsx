@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { localTime } from '../../services/clock';
 import { openEmergencyMap, openMap, openMenu } from '../../services/navigation';
 import { formatRon } from '../../services/offline/foodFilter';
@@ -104,6 +104,19 @@ function Details({ data }: { data: ResultCard }) {
       <Label variant="displayMd">{data.title}</Label><Label>{data.body}</Label>
       {data.type === 'safety' && <Label variant="caption" tint={color.textMuted}>{data.disclaimer}</Label>}
     </>;
+    case 'news': return <>
+      <Label variant="micro" tint={color.textMuted}>Latest from the festival</Label>
+      {data.items.slice(0, 4).map((item) => <Pressable key={item.id} disabled={!item.url} accessibilityRole={item.url ? 'link' : undefined}
+        onPress={() => { if (item.url) void Linking.openURL(item.url).catch(() => {}); }} style={[ui.row, { gap: 10, alignItems: 'flex-start' }]}>
+        {item.image_url && <Image source={{ uri: item.image_url }} style={{ width: 52, height: 64, borderRadius: 6, backgroundColor: color.surface }} />}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label variant="caption" tint={item.source === 'organizer' ? color.cyan : color.accent}>
+            {item.source === 'organizer' ? 'Organizer' : item.source === 'website' ? 'Official site' : item.source}
+          </Label>
+          <Label numberOfLines={2} style={{ fontFamily: 'Inter_600' }}>{item.title}</Label>
+        </View>
+      </Pressable>)}
+    </>;
   }
 }
 
@@ -128,6 +141,7 @@ export function Actions({ actions, plan, onMode, onSave }: Controls & { actions:
       case 'open_transport': return () => router.push({ pathname: '/transport', params: { routeId: action.route_id } });
       // Emergency answers open the map in emergency mode: exit routes, medics, police, fire crews, stewards.
       case 'open_emergency': return openEmergencyMap;
+      case 'open_news': return () => router.push('/news');
       case 'call_112': return confirmCall;
       case 'set_mode': return () => onMode?.(action.mode);
       case 'save_plan': if (plan && onSave) return async () => {

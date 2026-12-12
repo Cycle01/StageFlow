@@ -4,9 +4,9 @@
 
 - [x] Your `feat/ai-frontend` is integrated in Pana's working copy. `open_emergency` now opens the **emergency map**; safety cards also show "Exits & help on the map".
 
-- [ ] **Transport intent:** "how do I get to Constanța after Kronos" → use `transport` routes/departures + the set end time; reply with a `transport` card `{ route_id, departure_local, from_zone_id: "shuttle_hub", walking_minutes, alternatives[] }`.
-- [ ] **News intent:** "anything new?" → latest `/news` items (and later the social feed) → `news` card `{ items: [{ id, source: "organizer"|"instagram"|"tiktok", text, url?, published_at }] }`.
-- [ ] **Emergency intent:** any medical/safety message → `emergency` card with nearest first aid (already in the contract) **plus** `action: "open_emergency_map"`. The app then calls `openEmergencyMap()` (exits, medics, police, fire crews, stewards on the map). Never let the LLM invent locations: positions come from the pack.
+- [x] *(12 dec, Bogdan: already covered by the `transport_departures` card)* **Transport intent:** "how do I get to Constanța after Kronos" → use `transport` routes/departures + the set end time; reply with a `transport` card `{ route_id, departure_local, from_zone_id: "shuttle_hub", walking_minutes, alternatives[] }`.
+- [x] *(12 dec, Bogdan: intent `news` + `news` card + `open_news`, MAP.md §6.6)* **News intent:** "anything new?" → latest `/news` items (and later the social feed) → `news` card `{ items: [{ id, source: "organizer"|"instagram"|"tiktok", text, url?, published_at }] }`.
+- [x] *(12 dec, Bogdan: the safety card's `open_emergency` opens the emergency map; staff positions are live from `/live-state.staff`)* **Emergency intent:** any medical/safety message → `emergency` card with nearest first aid (already in the contract) **plus** `action: "open_emergency_map"`. The app then calls `openEmergencyMap()` (exits, medics, police, fire crews, stewards on the map). Never let the LLM invent locations: positions come from the pack.
 - [ ] Keep walking minutes from the zone graph (the app's drawn walkway route only adds metres).
 
 

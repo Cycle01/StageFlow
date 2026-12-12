@@ -36,7 +36,7 @@ async def generate(model: str, message: str, audio: bytes | None) -> Intent:
         response_json_schema=SCHEMA, thinking_config=types.ThinkingConfig(thinking_level=level),
     )
     # Gemini requires a 10s HTTP deadline. The caller cancels at the shorter app budget.
-    http = types.HttpOptions(timeout=10_000,
+    http = types.HttpOptions(timeout=14_000 if audio is not None else 10_000,
                              retry_options=types.HttpRetryOptions(attempts=1))
     async with genai.Client(api_key=config.GEMINI_API_KEY, http_options=http).aio as client:
         response = await client.models.generate_content(model=model, contents=contents, config=options)

@@ -16,7 +16,7 @@ export type SafeAction = { label: string } & (
   | { type: 'open_menu' | 'report_queue'; vendor_id: string }
   | { type: 'open_transport'; route_id: string }
   | { type: 'set_mode'; mode: Mode }
-  | { type: 'save_plan' | 'open_wallet' | 'open_emergency' | 'call_112' }
+  | { type: 'save_plan' | 'open_wallet' | 'open_emergency' | 'call_112' | 'open_news' }
 );
 
 export interface PlanItem {
@@ -57,7 +57,14 @@ export type ResultCard = FoodCard | PlanCard | ({ actions: SafeAction[] } & (
   | { type: 'safety'; title: string; body: string; disclaimer: string; nearest_first_aid: Walk & { name: string } }
   | { type: 'wallet_summary'; remaining_bani: number; initial_budget_bani: number; spent_bani: number }
   | { type: 'notice'; title: string; body: string }
+  | { type: 'news'; items: NewsCardItem[] }
 ));
+
+/** One line of the `news` card: organizer news or a curated social post (MAP.md §6.6). */
+export interface NewsCardItem {
+  id: string; source: 'organizer' | 'instagram' | 'tiktok' | 'facebook' | 'website';
+  kind: string; title: string; text: string; url: string | null; image_url: string | null; published_at: string | null;
+}
 
 export interface AiResponse {
   request_id: string; reply: string; transcript: string | null;

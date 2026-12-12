@@ -240,6 +240,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_MODEL_FALLBACK=gemini-3.8-flash
 GEMINI_AUDIO_MIME=audio/mp4
 LLM_TOTAL_BUDGET_SECONDS=6.0
+VOICE_BUDGET_SECONDS=13.0
 ```
 
 `organizer-web/.env.example`
@@ -1178,6 +1179,11 @@ Base URL = `EXPO_PUBLIC_API_URL` / `VITE_API_URL`. All bodies are JSON (`Content
 | 17 | POST | `/api/v1/organizer/broadcast` | Agent 3 | Organizer | P0 | Push a news announcement. |
 | 18 | POST | `/api/v1/organizer/reset` | Agent 3 | Organizer | P0 | Restore the demo baseline. |
 | 19 | POST | `/api/v1/organizer/simulate-groups` | Agent 3 | Organizer | P1 | Fire 40 synthetic group requests through the ranker. |
+| 20 | GET | `/api/v1/social` | Agent 3 | Persona | P1 | Curated social feed (§5.10). `GET /news?include=social` returns the same list as `social`. |
+| 21 | GET · POST · PATCH · DELETE | `/api/v1/organizer/social[/{id}]` | Agent 3 | Organizer | P1 | Organizer curates posts from the official accounts and sites (§5.10). |
+| 22 | POST | `/api/v1/organizer/upload` | Agent 3 | Organizer | P1 | Multipart `image` → public URL in the Supabase Storage bucket `social`. |
+| 23 | GET · PUT · DELETE | `/api/v1/organizer/staff[/{id}]` | Agent 3 | Organizer | P0 | Live emergency staff positions (fire crews, stewards, help desks) → `/live-state.staff`. |
+| 24 | POST | `/api/v1/organizer/emergency` | Agent 3 | Organizer | P0 | Emergency broadcast on/off → `/live-state.emergency`; every phone opens the emergency map. |
 
 The `lineup` and `transport` modules have no HTTP routes: now-playing, countdowns and next departures are computed on the phone from the pack and the festival clock (so they work offline), and the same logic exists on the backend only as AI tools (§6.2). Their `router.py` declares an empty router so the wiring in `main.py` stays uniform.
 
@@ -1479,6 +1485,15 @@ Response `200` — the state 40 seconds into the demo: one solo request was rout
 ```
 
 Field rules: `vendors` has exactly one entry per vendor, in seed order. `estimated_minutes` is the effective queue (§6.1 priority: active override → crowd median → baseline → unknown); map pins show it. `queue_minutes_projected` adds routed load (§6.4); food ranking uses it. `updated_at` is `null` for `baseline` and `unknown`. `offers` contains only active offers. `news` is the latest 5, newest first.
+
+**Additive fields (contract change 12 Dec 2026, migration 0007; see §5.10).** Clients must treat both as optional (fixtures and older builds omit them):
+
+```json
+  "emergency": {"active": false, "title": "", "body": "", "started_at": null, "ended_at": null},
+  "staff": [{"id": "fire_arena", "kind": "fire", "name": "Fire crew · Arena side", "px": 2330, "py": 1700, "active": true, "updated_at": "2026-12-12T15:30:39Z"}]
+```
+
+`staff` lists only active positions; `kind` ∈ `medic | police | fire | steward | help_desk`; `px`/`py` are pixels on the official 2026 map image (3840 × 2016, the space of `mobile/components/map/FestivalMap.tsx`). When `emergency.active` turns `true` the phone vibrates, opens the map in emergency mode and shows `title`/`body`; when it turns `false` it leaves emergency mode and shows "All clear". A new `offers[].id` shows a ⚡ toast.
 
 ### 5.4 `GET /api/v1/food/search`
 
@@ -2197,6 +2212,21 @@ Reset does, in order: delete all rows of `queue_reports`, `organizer_overrides`,
 }
 ```
 
+### 5.10 Social feed, staff positions, emergency broadcast (contract change, 12 Dec 2026)
+
+Tables (migration `supabase/migrations/0007_social_staff_emergency.sql`, additive): `social_posts`, `staff_positions`, `emergency_state` (one row, `id = 1`). Reads are defensive: before 0007 runs, `social` is empty, `staff` is `[]` and `emergency.active` is `false`.
+
+**Social posts are curated, never scraped.** The organizer adds them in the panel (Social feed tab) from the official accounts and sites (NIBIRU: @nibiru.universe, nibiru.net; Beach, Please!: beach-please.ro), uploading an image or pasting the post's own share image. Starting set: `shared/data/social_seed.json`, loaded with `npm run seed:social` (idempotent on `url`).
+
+```json
+{"id": "uuid", "source": "instagram|tiktok|facebook|website|organizer", "account": "nibiru.net",
+ "kind": "photo|video|artist_announcement|news", "caption": "…", "artist_name": "Becky G · Lucenzo",
+ "url": "https://nibiru.net/event/galaxia-2027", "image_url": "https://…", "published_at": "2026-12-11T18:00:00Z",
+ "is_pinned": false, "is_hidden": false}
+```
+
+`GET /news?include=social` → `{is_demo, items: NewsItem[], social: SocialPost[]}` (pinned first, then newest; hidden posts excluded). Without `include`, `social` is `null` and the payload is unchanged. `POST /organizer/social` body = the object above without `id`/`is_hidden` (`published_at` defaults to now). `PATCH` accepts `caption`, `artist_name`, `is_pinned`, `is_hidden`. `PUT /organizer/staff` upserts a list of `{id, kind, name, px, py, active}` (`id` = `[a-z0-9_]+`). `POST /organizer/emergency` `{active, title?, body?}` also writes a `safety` news item ("🚨 title" or "All clear"). `POST /organizer/reset` ends an active emergency; it does not touch social posts or staff.
+
 ---
 
 ## 6. Deterministic AI Tools, Solver, Ranker and Card Schemas
@@ -2223,7 +2253,8 @@ Reset does, in order: delete all rows of `queue_reports`, `organizer_overrides`,
 | `DEADLINE_MATCH_WINDOW_MINUTES` | `5` | Tolerance when matching a deadline to a performance start. |
 | `PLAN_ARRIVE_EARLY_MINUTES` | `5` | Planner arrives this early. |
 | `PLAN_MIN_PARTIAL_MINUTES` | `30` | Minimum remaining set time to join a performance late. |
-| `LLM_TOTAL_BUDGET_SECONDS` | `6.0` | Hard wall for all LLM work in one request. |
+| `LLM_TOTAL_BUDGET_SECONDS` | `6.0` | Hard wall for all LLM work in one text request. |
+| `VOICE_BUDGET_SECONDS` | `13.0` | Same wall for `/ai/voice` (Gemini audio is slower; the phone waits 15 s). |
 | `LLM_HEDGE_DELAY_SECONDS` | `2.0` | When the fallback model is started in parallel. |
 | `LIVE_CACHE_TTL_SECONDS` | `1.0` | `/live-state` cache. |
 | `DEFAULT_SURGE_MINUTES` | `25` | Organizer surge default. |
@@ -2405,6 +2436,10 @@ A startup flag `voice_enabled` (from the smoke test, exposed in `/health` and `b
   {"type": "queue_status", "vendor_id": "street_burger_west", "vendor_name": "Street Burger West", "estimated_minutes": 25, "level": "surge", "source": "organizer_override", "sample_size": 0, "confidence": "high", "updated_at": "2026-12-13T10:00:20Z", "queue_minutes_projected": 25, "load_level": "high", "walking_minutes": 2, "actions": [{"type": "report_queue", "label": "Report Queue", "vendor_id": "street_burger_west"}, {"type": "view_on_map", "label": "View on Map", "vendor_id": "street_burger_west"}]},
   {"type": "poi", "poi_id": "fa_north_tent", "name": "Medical Tent North-West", "category": "first_aid", "zone_id": "first_aid_north", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"], "actions": [{"type": "show_path", "label": "Show Walking Path", "from_zone_id": "hydration_central", "to_zone_id": "first_aid_north", "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"]}]},
   {"type": "safety", "guidance_id": "heat", "title": "Dizzy, overheated or faint", "body": "Move out of the crowd, sit down somewhere cooler and sip water. Ask for First Aid, and call 112 if the person does not respond normally.", "source": "general_guidance", "disclaimer": "General guidance, not medical advice. StageFlow does not contact emergency services for you.", "nearest_first_aid": {"poi_id": "fa_north_tent", "name": "Medical Tent North-West", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"]}, "actions": [{"type": "call_112", "label": "Call 112"}, {"type": "open_emergency", "label": "Emergency Guidance"}]},
+  {"type": "news", "items": [
+    {"id": "4b0c…", "source": "website", "kind": "artist_announcement", "title": "Becky G · Lucenzo", "text": "Galaxia Festival 2027, 15–18 July: …", "url": "https://nibiru.net/event/galaxia-2027", "image_url": "https://cdn.nibiru.net/media/nibiru/events/galaxia_web_24nov.jpg", "published_at": "2026-12-11T18:00:00Z"},
+    {"id": "e0000000-0000-4000-8000-000000000002", "source": "organizer", "kind": "safety", "title": "Free water at 3 points", "text": "Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.", "url": null, "image_url": null, "published_at": "2026-12-12T08:00:01Z"}
+  ], "actions": [{"type": "open_news", "label": "Open News"}]},
   {"type": "wallet_summary", "initial_budget_bani": 15000, "spent_bani": 4000, "remaining_bani": 11000, "actions": [{"type": "open_wallet", "label": "Open Wallet"}]},
   {"type": "notice", "tone": "info", "title": "Try one of these", "body": "Tap a suggestion below or type your question.", "actions": []},
   {"type": "plan", "title": "Andrei's night", "estimated_spend_bani": 1400, "items": [
@@ -2431,7 +2466,8 @@ A startup flag `voice_enabled` (from the smoke test, exposed in `/health` and `b
 | `open_transport` | `route_id` | Push `/transport` scrolled to the route. |
 | `save_plan` | none (the plan is the card it sits on) | On tap, `POST /plans` with the card's `title` and `items`. |
 | `open_wallet` | none | Switch to the Wallet tab. |
-| `open_emergency` | none | Push `/emergency`. |
+| `open_emergency` | none | Open the Map tab in **emergency mode**: red exit routes from the user's zone, medics, police, fire crews and stewards (live positions from `/live-state.staff`), Call 112. |
+| `open_news` | none | Push `/news` (organizer news + curated social feed). |
 | `call_112` | none | Show a confirm sheet `Call 112?`; only on confirm open `tel:112`. Never auto-dial. |
 | `set_mode` | `mode` | Switch the AI segmented control. |
 

@@ -36,5 +36,7 @@
   "emergency.pinned": "For anything life-threatening call 112 now. Nearest First Aid: {name}, a {minutes} min walk.",
   "fallback.unknown": "I did not catch that. Try one of the suggestions.",
   "fallback.stt_failed": "I could not hear that over the music. Type it or tap a suggestion.",
-  "smalltalk.hello": "Hi! Ask me about food, queues, set times or shuttles."
+  "smalltalk.hello": "Hi! Ask me about food, queues, set times or shuttles.",
+  "news.latest": "What's new: {headline}.",
+  "news.none": "No news yet. Check the News tab later."
 }

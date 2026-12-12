@@ -1190,3 +1190,198 @@ textarea.input {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ── View tabs, emergency, social feed, staff map (added 12 Dec 2026) ── */
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+.tabs button {
+  min-height: 2.6rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  border: 1px solid var(--sf-hairline);
+  color: var(--sf-text-muted);
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--sf-accent);
+  border-color: var(--sf-accent);
+  color: var(--sf-on-accent);
+}
+.tabs button .dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  background: var(--sf-crimson);
+  animation: em-pulse 1s ease-in-out infinite;
+}
+.chip.crimson {
+  border-color: color-mix(in srgb, var(--sf-crimson) 55%, transparent);
+  background: color-mix(in srgb, var(--sf-crimson) 16%, transparent);
+  color: var(--sf-crimson);
+}
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--sf-crimson);
+  border: 1.5px solid color-mix(in srgb, var(--sf-crimson) 60%, transparent);
+  background: color-mix(in srgb, var(--sf-crimson) 10%, transparent);
+  transition: background-color 0.25s, color 0.25s, transform 0.25s var(--ease-spring);
+}
+.btn-danger svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.btn-danger:hover:not(:disabled),
+.btn-danger.armed {
+  background: var(--sf-crimson);
+  color: #fff;
+}
+.btn-danger.armed {
+  animation: em-pulse 0.8s ease-in-out infinite;
+}
+.btn-danger:disabled {
+  opacity: 0.5;
+}
+.emergency.live {
+  border-color: var(--sf-crimson);
+  box-shadow: 0 0 0 1px var(--sf-crimson), 0 0 40px -10px var(--sf-crimson);
+}
+.em-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--sf-crimson);
+  color: #fff;
+  font-weight: 800;
+  animation: em-pulse 1.4s ease-in-out infinite;
+}
+@keyframes em-pulse {
+  50% {
+    opacity: 0.72;
+  }
+}
+.mini {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--sf-hairline);
+  color: var(--sf-text);
+  text-decoration: none;
+}
+.mini:hover:not(:disabled) {
+  border-color: var(--sf-accent-3);
+  background: var(--sf-surface-raised);
+}
+.mini.danger {
+  color: var(--sf-crimson);
+}
+.mini:disabled {
+  opacity: 0.5;
+}
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.9rem;
+}
+.social-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.social-card img,
+.social-noimg {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--sf-surface-raised);
+}
+.social-noimg {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  color: var(--sf-text-faint);
+}
+.social-card.hidden-post {
+  opacity: 0.45;
+}
+.social-preview {
+  width: 100%;
+  max-height: 14rem;
+  object-fit: cover;
+  border-radius: 0.8rem;
+  border: 1px solid var(--sf-hairline);
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.staff-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3840 / 2016;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  cursor: copy;
+  user-select: none;
+}
+.staff-map.moving {
+  cursor: crosshair;
+}
+.staff-map img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.staff-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 0.8rem;
+  color: #1a0517;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s var(--ease-spring), left 0.3s, top 0.3s;
+}
+.staff-pin:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+.staff-pin.sel {
+  transform: translate(-50%, -50%) scale(1.35);
+  box-shadow: 0 0 0 4px var(--sf-accent), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.staff-pin.off {
+  opacity: 0.4;
+}
+.staff-pin.static {
+  position: static;
+  transform: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.7rem;
+}

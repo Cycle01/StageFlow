@@ -2,7 +2,7 @@
   "name": "stageflow",
   "private": true,
   "version": "1.0.0",
-  "description": "STAGEFLOW monorepo dev scripts (MAP.md §8.1)",
+  "description": "STAGEFLOW monorepo dev scripts (MAP.md \u00a78.1)",
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "concurrently -n backend,organizer -c auto \"npm run dev:backend\" \"npm run dev:organizer\"",
@@ -13,7 +13,8 @@
     "test": "node scripts/py.mjs -m pytest backend/tests -q",
     "smoke:gemini": "node scripts/py.mjs backend/scripts/smoke_gemini.py",
     "smoke:api": "node scripts/py.mjs backend/scripts/smoke_api.py",
-    "fixtures:regen": "node scripts/py.mjs scripts/regen_fixtures.py"
+    "fixtures:regen": "node scripts/py.mjs scripts/regen_fixtures.py",
+    "seed:social": "node scripts/py.mjs backend/scripts/seed_social.py"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"

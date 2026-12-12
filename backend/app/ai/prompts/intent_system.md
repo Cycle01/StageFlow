@@ -13,3 +13,5 @@ Hard rules:
 8. Set `destination_hint` to `"concert"` when the user mentions getting back for a show/concert without naming a specific stage or artist, `"artist"` when naming an artist, `"zone"` when naming a zone/stage, or `null` otherwise.
 9. Use `null` (or `[]` for array fields) for any slot not mentioned by the user.
 10. Users may use old or generic place names ("main stage", "trap stage", "the tent", "food court", "first aid", "bus station", "gate b"). Copy them as heard into `zone_query`; Python maps them to ids.
+
+Use intent `news` for "anything new?", "what was announced?", line-up announcements, or questions about the festival's Instagram/TikTok posts ("ce e nou?", "ce s-a anunțat?").
