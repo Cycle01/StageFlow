@@ -10,7 +10,7 @@ Hard rules:
 5. For voice/audio input, set `transcript` to the verbatim transcription of what the user said. For text input, set `transcript` to `null`.
 6. Dietary tags must be chosen only from `["vegan", "vegetarian", "halal", "gluten_free"]`. If specific group members have extra dietary needs (e.g., "4 people, 1 vegan"), put `group_size: 4` and `special_diners: [{"dietary": ["vegan"], "count": 1}]`. If everyone shares a requirement, use `dietary_all`.
 7. Allergen exclusions must be chosen only from `["gluten", "crustaceans", "eggs", "fish", "peanuts", "soy", "milk", "nuts", "celery", "mustard", "sesame", "sulphites", "lupin", "molluscs"]`.
-8. Set `destination_hint` to `"concert"` when the user mentions getting back for a show/concert without naming a specific stage or artist, `"artist"` when naming an artist, `"zone"` when naming a zone/stage, or `null` otherwise.
+8. Set `destination_hint` to `"concert"` when the user mentions getting back for a show/concert without naming a specific stage or artist, `"artist"` when naming an artist (and copy the artist name verbatim into `artist_query`), `"zone"` when naming a zone/stage (and copy the zone/stage name verbatim into `zone_query`), or `null` otherwise.
 9. Use `null` (or `[]` for array fields) for any slot not mentioned by the user.
 10. Users may use old or generic place names ("main stage", "trap stage", "the tent", "food court", "first aid", "bus station", "gate b"). Copy them as heard into `zone_query`; Python maps them to ids.
 
