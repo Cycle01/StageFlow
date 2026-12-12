@@ -64,17 +64,17 @@
     {"id": "rideshare_gate_b", "zone_id": "gate_b", "name": "Rideshare Pickup Gate B", "category": "rideshare", "x": 796, "y": 746}
   ],
   "artists": [
-    {"id": "tomis_wave", "name": "Tomis Wave", "genre": "indie pop"},
-    {"id": "ruxi_b", "name": "Ruxi B", "genre": "pop"},
-    {"id": "vlad_ardeal", "name": "Vlad Ardeal", "genre": "hip-hop"},
-    {"id": "kronos_808", "name": "KRONOS 808", "genre": "trap"},
-    {"id": "nord2sud", "name": "Nord2Sud", "genre": "rap"},
-    {"id": "farul_nou", "name": "Farul Nou", "genre": "trap"},
-    {"id": "mara_lux", "name": "Mara Lux", "genre": "r&b"},
-    {"id": "sapte_valuri", "name": "Șapte Valuri", "genre": "rap"},
-    {"id": "briza_soundsystem", "name": "Briza Soundsystem", "genre": "house"},
-    {"id": "dj_sirena", "name": "DJ Sirena", "genre": "techno"},
-    {"id": "ecou_modular", "name": "Ecou Modular", "genre": "melodic techno"}
+    {"id": "tomis_wave", "name": "Theo Rose", "genre": "pop"},
+    {"id": "ruxi_b", "name": "Irina Rimes", "genre": "pop"},
+    {"id": "vlad_ardeal", "name": "Smiley", "genre": "pop"},
+    {"id": "kronos_808", "name": "Alex Velea", "genre": "pop"},
+    {"id": "nord2sud", "name": "Babasha", "genre": "manele"},
+    {"id": "farul_nou", "name": "Tzanca Uraganu", "genre": "manele"},
+    {"id": "mara_lux", "name": "Don Toliver", "genre": "r&b"},
+    {"id": "sapte_valuri", "name": "Bogdan de la Ploiești", "genre": "manele"},
+    {"id": "briza_soundsystem", "name": "Costel Biju", "genre": "manele"},
+    {"id": "dj_sirena", "name": "Alex Botea", "genre": "pop"},
+    {"id": "ecou_modular", "name": "Iuly Neamțu", "genre": "stand-up comedy"}
   ],
   "performances": [
     {"id": "p_main_1", "artist_id": "tomis_wave", "stage_zone_id": "main_stage", "starts_at": "2027-07-09T19:00:00Z", "ends_at": "2027-07-09T20:15:00Z"},
@@ -200,7 +200,7 @@
     {"id": "copilot_group_vegan", "mode": "copilot", "language": "ro", "text": "Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?"},
     {"id": "copilot_last_shuttle", "mode": "copilot", "language": "en", "text": "When is the last shuttle to Constanța?"},
     {"id": "planner_rest_of_night", "mode": "planner", "language": "ro", "text": "Fă-mi planul pentru restul nopții"},
-    {"id": "planner_kronos_food", "mode": "planner", "language": "en", "text": "Plan my night around KRONOS 808 with one food stop"},
+    {"id": "planner_kronos_food", "mode": "planner", "language": "en", "text": "Plan my night around Alex Velea with one food stop"},
     {"id": "planner_budget_50", "mode": "planner", "language": "ro", "text": "Am 50 lei pentru toată noaptea, ce plan îmi faci?"},
     {"id": "emergency_first_aid", "mode": "emergency", "language": "ro", "text": "Unde e cel mai apropiat punct de prim ajutor?"},
     {"id": "emergency_dizzy", "mode": "emergency", "language": "en", "text": "My friend feels dizzy, what do I do?"},

@@ -49,7 +49,7 @@ export function BroadcastForm({
           onChange={(e) => setBody(e.target.value)}
           maxLength={240}
           rows={2}
-          placeholder="KRONOS 808 now starts at 02:00."
+          placeholder="Alex Velea now starts at 02:00."
           className="input"
         />
         <span className="num text-xs text-muted text-right">{body.length} / 240</span>

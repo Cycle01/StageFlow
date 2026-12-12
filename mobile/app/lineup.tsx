@@ -83,7 +83,7 @@ export default function LineupScreen() {
       })}
     </View>
     <Label variant="caption" tint={color.textMuted} style={{ fontSize: 12 }}>
-      Artwork is generated. Real artist photos will come from the organizer once the rights are cleared.
+      Photos: official NIBIRU and Beach, Please! artist announcements. Demo schedule.
     </Label>
   </Screen>;
 }

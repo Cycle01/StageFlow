@@ -23,3 +23,6 @@ export function useClock() {
   }, []);
   return { festivalNow: Math.max(now, Date.now()) + offset, realNow: Math.max(now, Date.now()) };
 }
+
+/** Festival time right now, outside React (same clock as useClock). */
+export const festivalClockNow = () => Date.now() + useLive.getState().clockOffset;

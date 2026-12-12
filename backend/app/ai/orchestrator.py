@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 from starlette.concurrency import run_in_threadpool
 
-from app.ai import food_directory, intent_rules, llm, phrasing, planner, tools
+from app.ai import bus_program, food_directory, intent_rules, llm, phrasing, planner, tools
 from app.ai.schemas import ChatRequest, Intent
 from app.core import config, contracts
 from app.core.errors import ApiError
@@ -196,6 +196,10 @@ def lookup(req, intent, persona_id, profile, clock):
     if kind == "lineup_now":
         return [dict(type="now_playing", stages=get_now_playing(clock.festival_now), actions=[])]
     if kind == "transport":
+        # The official festival bus program (real lines, stops and times) answers bus questions; the pack's
+        # demo routes still answer rideshare/taxi questions.
+        if not re.search(r"\b(rideshare|taxi|uber|bolt)\b", text) and bus_program.mentions_bus(intent.transcript or req.message):
+            return bus_program.cards(intent.transcript or req.message, origin, clock.festival_now, intent.language)
         query = intent.transport_query or text
         rid = tools.resolve_entity("route", query)
         if not rid and intent.transport_query and intent_rules.normalize(query) not in {"shuttle", "bus", "autobuz"}:

@@ -1,0 +1,60 @@
+{
+  "edition": "Beach, Please! 2027 · 7–11 July · NIBIRU, Costinești",
+  "source_url": "https://beach-please.ro/buses",
+  "timezone": "Europe/Bucharest",
+  "intro": "More than 100 shuttle buses and minibuses run during the festival. All arrive at, and leave from, the festival bus station.",
+  "note": "Fares and booking are not published on the official bus page yet.",
+  "station": { "zone_id": "shuttle_hub", "name": "Festival bus station", "name_ro": "Stația de autobuz a festivalului" },
+  "lines": [
+    {
+      "id": "constanta_in", "direction": "to_festival",
+      "name": "Constanța railway station → festival", "name_ro": "Gara Constanța → festival",
+      "from": "Constanța railway station", "from_ro": "Gara Constanța",
+      "times": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+      "summary": "Every hour, 12:00–21:00", "summary_ro": "Din oră în oră, 12:00–21:00",
+      "keywords": ["constanta", "gara constanta", "constanta railway", "constanta station", "tren"]
+    },
+    {
+      "id": "mangalia_in", "direction": "to_festival",
+      "name": "Mangalia railway station → festival", "name_ro": "Gara Mangalia → festival",
+      "from": "Mangalia railway station", "from_ro": "Gara Mangalia",
+      "times": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+      "summary": "Every hour, 14:00–20:00", "summary_ro": "Din oră în oră, 14:00–20:00",
+      "keywords": ["mangalia", "gara mangalia"]
+    },
+    {
+      "id": "otopeni_in", "direction": "to_festival",
+      "name": "Bucharest Otopeni airport (OTP) → festival", "name_ro": "Aeroportul Otopeni (OTP) → festival",
+      "from": "Bucharest Otopeni airport", "from_ro": "Aeroportul Otopeni",
+      "times": ["00:30", "02:00", "04:00", "07:30", "10:00", "12:00", "14:00", "15:00", "17:00", "19:00", "22:00"],
+      "summary": "11 departures a day", "summary_ro": "11 plecări pe zi",
+      "keywords": ["otopeni", "airport", "aeroport", "aeroportul", "otp", "bucharest", "bucuresti", "flight", "zbor"]
+    },
+    {
+      "id": "coast_return", "direction": "from_festival",
+      "name": "Festival → coast (return)", "name_ro": "Festival → litoral (întoarcere)",
+      "from": "Festival bus station", "from_ro": "Stația de autobuz a festivalului",
+      "times": ["00:00", "01:00", "02:00", "03:00"],
+      "after": "then as often as needed until 06:00", "after_ro": "apoi cât de des e nevoie, până la 06:00",
+      "summary": "00:00–06:00 · hourly until 03:00, then as often as needed", "summary_ro": "00:00–06:00 · din oră în oră până la 03:00, apoi cât e nevoie",
+      "keywords": ["back", "return", "home", "hotel", "go back", "get back", "leave the festival", "inapoi", "intoarcere", "acasa", "cazare", "plec de la festival", "last bus", "ultimul autobuz"]
+    }
+  ],
+  "stops": [
+    { "name": "Constanța · Metropolitan platform", "keywords": ["constanta"] },
+    { "name": "Agigea · Lis Cafe & Flower Lis", "keywords": ["agigea"] },
+    { "name": "Eforie Nord · centre station", "keywords": ["eforie nord", "eforie"] },
+    { "name": "Eforie Sud · centre station", "keywords": ["eforie sud"] },
+    { "name": "Tuzla · centre station", "keywords": ["tuzla"] },
+    { "name": "23 August · centre station", "keywords": ["23 august"] },
+    { "name": "Mangalia · railway station", "keywords": ["mangalia"] },
+    { "name": "Saturn · Saturn station", "keywords": ["saturn"] },
+    { "name": "Venus · Hotel Calipso", "keywords": ["venus"] },
+    { "name": "Cap Aurora · Hotel Mera Onyx", "keywords": ["cap aurora"] },
+    { "name": "Jupiter · Jupiter station", "keywords": ["jupiter"] },
+    { "name": "Neptun 1 · Mediteraneo station", "keywords": ["neptun 1", "neptun"] },
+    { "name": "Neptun 2 · Hotel Doina", "keywords": ["neptun 2"] },
+    { "name": "Olimp 1 · Hotel Cocor", "keywords": ["olimp 1", "olimp"] },
+    { "name": "Olimp 2 · Hotel Majestic", "keywords": ["olimp 2"] }
+  ]
+}

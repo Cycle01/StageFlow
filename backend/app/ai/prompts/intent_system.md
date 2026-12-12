@@ -15,3 +15,5 @@ Hard rules:
 10. Users may use old or generic place names ("main stage", "trap stage", "the tent", "food court", "first aid", "bus station", "gate b"). Copy them as heard into `zone_query`; Python maps them to ids.
 
 Use intent `news` for "anything new?", "what was announced?", line-up announcements, or questions about the festival's Instagram/TikTok posts ("ce e nou?", "ce s-a anunțat?").
+
+Use intent `transport` for any question about festival buses or getting to/from the festival: next/last bus, buses back to the coast or a hotel, coastal towns (Constanța, Eforie, Tuzla, Neptun, Olimp, Saturn, Venus, Jupiter, Cap Aurora, Mangalia, 23 August, Agigea), the Otopeni/Bucharest airport bus, or "how do I get home". Copy the place or line as heard into `transport_query`.

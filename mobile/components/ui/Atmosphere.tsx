@@ -2,7 +2,7 @@ import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { usePathname } from 'expo-router';
 import { createContext, useContext, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { useSession } from '../../stores/session';
 import { color } from '../../theme/tokens';
 import { Backdrop, backdropFor, type BackdropVariant } from './Backdrop';
@@ -34,7 +34,9 @@ export function Frost({ target, blend = 'glass', intensity = 42, corner }: {
   target?: GlassTarget; blend?: 'glass' | 'photo' | 'sheet'; intensity?: number; corner?: number;
 }) {
   const background = useContext(BackdropTarget);
-  const blurTarget = target ?? (blend === 'sheet' ? undefined : background);
+  // Android blurs by re-rendering its target every frame; behind an animated backdrop that is too costly
+  // (S22 stutter), so there the glass is a translucent tint over the moving background instead.
+  const blurTarget = target ?? (blend === 'sheet' || Platform.OS === 'android' ? undefined : background);
   const wash = blend === 'sheet' ? '#22101FEE' : blend === 'photo' ? '#1E0E1B50' : '#22101FA3';
   const clip = corner === undefined ? undefined : { borderRadius: corner, overflow: 'hidden' as const };
   return <View style={[StyleSheet.absoluteFill, clip]} pointerEvents="none">

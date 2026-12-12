@@ -96,15 +96,15 @@ def test_chips_skip_model(client, monkeypatch):
     ("Unde sunt toaletele?", "poi", "ro"),
     ("Cine cântă acum?", "lineup_now", "ro"),
     ("Who is playing right now?", "lineup_now", "en"),
-    ("Când cântă KRONOS 808?", "lineup_artist", "ro"),
-    ("When does DJ Sirena play?", "lineup_artist", "en"),
+    ("Când cântă Alex Velea?", "lineup_artist", "ro"),
+    ("When does Alex Botea play?", "lineup_artist", "en"),
     ("Când e ultimul autobuz spre Costinești?", "transport", "ro"),
     ("How do I order an Uber or Bolt?", "transport", "en"),
     ("Ce oferte active sunt acum?", "offers", "ro"),
     ("Any active discounts nearby?", "offers", "en"),
     ("Câți bani mai am în buget?", "wallet_status", "ro"),
     ("How much budget do I have left?", "wallet_status", "en"),
-    ("Fă-mi un plan cu Ecou Modular și ceva de mâncare", "plan_night", "ro"),
+    ("Fă-mi un plan cu Iuly Neamțu și ceva de mâncare", "plan_night", "ro"),
     ("I feel dizzy and overheated", "emergency", "en"),
     ("Salut!", "smalltalk", "ro"),
     ("How do I get to the main stage?", "route", "en"),
@@ -160,11 +160,13 @@ def test_schedule_and_destination(client, services):
     assert resolve_deadline(None, "kronos_808", [], ZONE, now) == (25, "main_stage", "performance:p_main_4")
     assert resolve_deadline(40, None, ["ecou_modular"], ZONE, now)[1] == "electronic_tent"
     card = chat(client, "When is the last shuttle to Constanta?")["results"][0]
-    assert card["departures"][0]["is_last_of_night"]
-    assert card["route_id"] == "s1_constanta"
+    # Answered from the official bus program: the night return line, with a walking route to the bus station.
+    assert card["type"] == "bus_line" and card["line_id"] == "coast_return"
+    assert card["actions"][0] == {"type": "show_path", "to_zone_id": "shuttle_hub", "from_zone_id": ZONE,
+                                  "label": "Directions to the bus station"}
     assert tools.resolve_entity("zone", "bus station") == "shuttle_hub"
     assert tools.resolve_entity("zone", "the tent") == "electronic_tent"
-    assert tools.resolve_entity("artist", "Sapte Valuri") == "sapte_valuri"
+    assert tools.resolve_entity("artist", "Bogdan de la Ploiesti") == "sapte_valuri"
     assert tools.resolve_entity("zone", "missing") is None
 
 
@@ -266,7 +268,7 @@ def test_recognized_allergen_survives_model_omission(client, monkeypatch):
 
 
 def test_deadline_and_offer_cards(client, services):
-    data = chat(client, "What can I eat before KRONOS 808?")
+    data = chat(client, "What can I eat before Alex Velea?")
     assert data["constraints"]["destination_zone_id"] == "main_stage"
     assert data["constraints"]["deadline_minutes"] == 25
     surge(services)
@@ -274,3 +276,25 @@ def test_deadline_and_offer_cards(client, services):
         row["vendor_id"]: contracts.RoutedLoad(**row) for row in fixture("live_state_surge")["vendors"]}
     card, = chat(client, "Ce oferte sunt?")["results"]
     assert card["discount_percent"] == 20 and card["walking_minutes"] == 4
+
+
+def test_official_bus_program(client):
+    data = chat(client, "When is the next bus back to Neptun?")
+    card = data["results"][0]
+    assert data["intent"] == "transport" and card["line_id"] == "coast_return"
+    assert card["stop_name"].startswith("Neptun 1") and card["next_departures"]
+    assert "bus station" in data["reply"] and card["next_departures"][0] in data["reply"]
+    airport = chat(client, "Is there a bus from Otopeni airport?")["results"][0]
+    assert airport["line_id"] == "otopeni_in" and airport["direction"] == "to_festival"
+    ro = chat(client, "Când pleacă autobuzul spre Eforie Sud?")
+    assert ro["results"][0]["stop_name"].startswith("Eforie Sud") and "stația de autobuz" in ro["reply"].lower()
+    taxi = chat(client, "Where is the rideshare pickup?")["results"]
+    assert all(c["type"] != "bus_line" for c in taxi)
+
+
+def test_euro_budget_and_one_of_us():
+    solo = intent_rules.parse("I have 10 euros, what can I eat?")
+    assert solo.intent == "food_search" and solo.budget_lei == 50 and solo.budget_scope == "total"
+    group = intent_rules.parse("We are 4, one of us is vegan, and we have 25 minutes left. What can we do?")
+    assert group.group_size == 4 and group.deadline_minutes == 25 and group.dietary_all == []
+    assert [(d.dietary, d.count) for d in group.special_diners] == [(["vegan"], 1)]

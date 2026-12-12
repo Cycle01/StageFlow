@@ -7,7 +7,7 @@ import { festivalOffset } from './clock';
 import { readCache, writeCache } from './storage';
 import { pullQueueEstimates } from './queueSync';
 import { flushOutbox } from '../stores/wallet';
-import { useFestival } from '../stores/festival';
+import { setPack, useFestival } from '../stores/festival';
 import { useLive } from '../stores/live';
 import { defaultSettings, useSession } from '../stores/session';
 import type { LiveState } from '../types/api';
@@ -100,7 +100,7 @@ async function hydrate() {
   const persona = seed.personas.find((candidate) => candidate.id === (personaId ?? useSession.getState().personaId))
     ?? seed.personas[0];
   const zone = seed.zones.find((candidate) => candidate.id === zoneId);
-  useFestival.setState({ pack: seed });
+  setPack(seed);
   if ((offlineForced || !mockMode('liveState')) && live) {
     useLive.setState({ data: live, savedAt, clockOffset: clockOffset ?? festivalOffset(live.clock) });
   }
@@ -125,7 +125,7 @@ export function useFestivalSync() {
     };
     void getBootstrap({ personaId }, useFestival.getState().pack).then((pack) => {
       if (!active) return;
-      useFestival.setState({ pack });
+      setPack(pack);
       void writeCache('pack', pack);
       void writeCache('pack_saved_at', new Date().toISOString());
       if (useLive.getState().savedAt === lastLiveSync) acceptLive(pack.live);

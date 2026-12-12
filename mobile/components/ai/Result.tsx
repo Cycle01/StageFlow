@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { localTime } from '../../services/clock';
 import { openEmergencyMap, openMap, openMenu } from '../../services/navigation';
 import { formatRon } from '../../services/offline/foodFilter';
 import { useFestival } from '../../stores/festival';
-import { color, queueColor } from '../../theme/tokens';
+import { color, queueColor, radius } from '../../theme/tokens';
 import type { Mode } from '../../types/api';
 import type { FoodCard, ResultCard, SafeAction, SavedPlan } from '../../types/ai';
 import { brandById } from '../../services/foodDirectory';
@@ -99,6 +99,30 @@ function Details({ data }: { data: ResultCard }) {
       </Label>)}
       {!data.departures.length && data.kind !== 'rideshare' && <Label>No more departures tonight.</Label>}
     </>;
+    case 'bus_line': {
+      const leaving = data.direction === 'from_festival';
+      return <>
+        <View style={[ui.row, { gap: 10 }]}>
+          <View style={styles.busIcon}><Icon name="truck" size={18} tint={color.onAccent} /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label variant="displayMd" numberOfLines={2}>{data.name}</Label>
+            <Label variant="caption" tint={color.textMuted}>{leaving ? `From the ${data.station_name.toLowerCase()}` : `From ${data.from_name}`} · {data.summary}</Label>
+          </View>
+        </View>
+        {data.stop_name && <Pill tint={color.cyan} icon="map-pin">{data.stop_name}</Pill>}
+        {data.on_demand_now ? <Label tint={color.mint}>Running as often as needed until 06:00</Label>
+          : data.next_departures.length > 0 && <View style={{ gap: 6 }}>
+            <Label variant="micro" tint={color.textMuted}>{data.next_is_tomorrow ? 'Next departures (tomorrow / tonight)' : 'Next departures'}</Label>
+            <View style={ui.wrap}>{data.next_departures.map((time, i) => <View key={time}
+              style={[styles.depart, i === 0 && styles.departFirst]}>
+              <Label style={[styles.departTime, i === 0 && { color: color.onAccent }]}>{time}</Label>
+            </View>)}</View>
+            {data.departs_in_minutes != null && !data.next_is_tomorrow && <Label variant="caption" tint={data.catchable || !leaving ? color.mint : color.amber}>
+              {data.departs_in_minutes < 2 ? 'Leaving now' : `First one in ${data.departs_in_minutes} min`}{leaving && !data.catchable ? ' · hurry, the walk is longer' : ''}
+            </Label>}
+          </View>}
+      </>;
+    }
     case 'wallet_summary': return <>
       <Label variant="micro" tint={color.textMuted}>Remaining balance</Label>
       <Label variant="displayLg">{formatRon(data.remaining_bani)}</Label>
@@ -186,7 +210,7 @@ export function Actions({ actions, plan, onMode, onSave }: Controls & { actions:
 }
 
 export function Result({ data, ...controls }: Controls & { data: ResultCard }) {
-  const tint = data.type === 'safety' ? color.crimson : data.type === 'food_brand' ? data.palette[0] : color.plum;
+  const tint = data.type === 'safety' ? color.crimson : data.type === 'food_brand' ? data.palette[0] : data.type === 'bus_line' ? color.cyan : color.plum;
   return <Card tint={tint} style={{ padding: 16 }}>
     <Details data={data} />
     {'walking_minutes' in data && data.type !== 'food_option' &&
@@ -196,3 +220,10 @@ export function Result({ data, ...controls }: Controls & { data: ResultCard }) {
       <Action title="Exits & help on the map" icon="map" secondary onPress={openEmergencyMap} />}
   </Card>;
 }
+
+const styles = StyleSheet.create({
+  busIcon: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: color.cyan, alignItems: 'center', justifyContent: 'center' },
+  depart: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.sm, borderWidth: 1, borderColor: color.cyan + '66', backgroundColor: color.cyan + '14' },
+  departFirst: { backgroundColor: color.cyan, borderColor: color.cyan },
+  departTime: { fontFamily: 'Inter_700', fontSize: 16, lineHeight: 20, color: color.text, fontVariant: ['tabular-nums'] },
+});

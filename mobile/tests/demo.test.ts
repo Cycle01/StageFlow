@@ -52,7 +52,7 @@ test('Live derives the pinned countdown, three current sets and next catchable s
   const vm = selectLiveTab(input);
   assert.equal(vm.hero.kind, 'performance');
   if (vm.hero.kind !== 'performance') return;
-  assert.equal(vm.hero.artistName, 'KRONOS 808');
+  assert.equal(vm.hero.artistName, 'Alex Velea');
   assert.equal(vm.hero.stageName, 'Nibiru Arena');
   assert.equal(vm.hero.minutes, 25);
   assert.equal(vm.hero.walkingMinutes, 2);
@@ -67,7 +67,7 @@ test('Sam sees a live favourite ahead of an upcoming favourite', () => {
   const { hero } = selectLiveTab({ ...input, zoneId: sam.home_zone_id, favorites: sam.favorite_artist_ids });
   assert.equal(hero.kind, 'performance');
   if (hero.kind !== 'performance') return;
-  assert.equal(hero.artistName, 'DJ Sirena');
+  assert.equal(hero.artistName, 'Alex Botea');
   assert.equal(hero.endsAt, '02:00');
   assert.equal(hero.walkingMinutes, 5);
   assert.equal(hero.live, true);

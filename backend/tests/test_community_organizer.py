@@ -195,7 +195,7 @@ def test_broadcast(env):
     c = env.client
     r = c.post(
         "/api/v1/organizer/broadcast",
-        json={"kind": "schedule_change", "title": "Main Stage set moved +15 min", "body": "KRONOS 808 now starts at 02:00."},
+        json={"kind": "schedule_change", "title": "Main Stage set moved +15 min", "body": "Alex Velea now starts at 02:00."},
     )
     assert r.status_code == 201
     item = r.json()["news_item"]
@@ -295,7 +295,7 @@ PLAN_ITEM = {
     "kind": "performance",
     "starts_at": "2027-07-09T22:45:00Z",
     "ends_at": "2027-07-10T00:00:00Z",
-    "title": "KRONOS 808",
+    "title": "Alex Velea",
     "zone_id": "main_stage",
     "ref_id": "p_main_4",
     "note": None,

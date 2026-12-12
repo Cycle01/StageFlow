@@ -1,4 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
@@ -7,6 +8,7 @@ import {
   Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
   type PressableProps, type ScrollViewProps, type StyleProp, type TextProps, type ViewStyle,
 } from 'react-native';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop, LinearGradient as SvgGradient } from 'react-native-svg';
@@ -108,8 +110,11 @@ export function HScroll({ children, style, contentContainerStyle }: {
       node.removeEventListener('click', click, true);
     };
   }, []);
-  return <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} style={style}
-    contentContainerStyle={[{ gap: 8, alignItems: 'center' }, contentContainerStyle]}>{children}</ScrollView>;
+  // On phones the gesture-handler ScrollView takes part in gesture arbitration, so a sideways drag on a chip row
+  // scrolls the row instead of swiping to the next tab.
+  const Scroller = (Platform.OS === 'web' ? ScrollView : GestureScrollView) as typeof ScrollView;
+  return <Scroller ref={ref} horizontal showsHorizontalScrollIndicator={false} style={style}
+    contentContainerStyle={[{ gap: 8, alignItems: 'center' }, contentContainerStyle]}>{children}</Scroller>;
 }
 
 export function Icon({ name, size = 20, tint = color.text }: { name: IconName; size?: number; tint?: string }) {
@@ -126,11 +131,23 @@ export function Label({ variant = 'body', tint = color.text, style, ...props }: 
 
 /** Ink card. A tint gives it a coloured rim and a faint glow of that colour (no bar along the top). */
 export function Card({ children, style, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; tint?: string }) {
+  // Liquid glass: translucent so the moving background shows through, a live blur on iOS (cheap there),
+  // and a soft light sheen from the top edge.
   return <View style={[styles.card, tint && { borderColor: tint + '55', ...glow(tint) }, style]}>
+    {Platform.OS === 'ios' && <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFill} pointerEvents="none" />}
+    <LinearGradient colors={['#FFFFFF14', '#FFFFFF05', '#FFFFFF00']} locations={[0, 0.35, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 0.5, y: 1 }}
+      pointerEvents="none" style={StyleSheet.absoluteFill} />
     {tint && <LinearGradient colors={[tint + '1F', tint + '00']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 0.8 }}
       pointerEvents="none" style={StyleSheet.absoluteFill} />}
+    <Specular />
     {children}
   </View>;
+}
+
+/** Liquid-glass specular edge: a thin bright line along the top rim that fades out toward both corners. */
+export function Specular() {
+  return <LinearGradient colors={['#FFFFFF00', '#FFF4FA66', '#FFFFFF00']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+    pointerEvents="none" style={styles.specular} />;
 }
 
 export function Glass({ children, style, target, photo, intensity }: {
@@ -331,9 +348,10 @@ export const ui = StyleSheet.create({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.canvas },
   screenContent: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.lg },
-  card: { padding: space.lg, gap: 12, backgroundColor: color.surface, overflow: 'hidden',
-    borderRadius: radius.md, borderWidth: 1, borderColor: color.hairline },
+  card: { padding: space.lg, gap: 12, backgroundColor: Platform.OS === 'ios' ? '#1E0E1B66' : '#1E0E1BA6', overflow: 'hidden',
+    borderRadius: radius.md, borderWidth: 1, borderColor: color.hairline, borderTopColor: '#FFEAF538' },
   cardBar: { position: 'absolute', left: 0, right: 0, top: 0, height: 3 },
+  specular: { position: 'absolute', left: '8%', right: '8%', top: 0, height: 1 },
   glass: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: color.hairline, borderTopColor: '#FFEAF540' },
   titleBar: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   round: { ...liquidRim, width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

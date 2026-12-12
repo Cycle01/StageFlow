@@ -12,7 +12,7 @@ export interface ChatInput {
 
 export type SafeAction = { label: string } & (
   | { type: 'view_on_map'; zone_id?: string; vendor_id?: string; poi_id?: string }
-  | { type: 'show_path'; to_zone_id: string }
+  | { type: 'show_path'; to_zone_id: string; from_zone_id?: string }
   | { type: 'open_menu' | 'report_queue'; vendor_id: string }
   | { type: 'open_transport'; route_id: string }
   | { type: 'set_mode'; mode: Mode }
@@ -57,6 +57,10 @@ export type ResultCard = FoodCard | PlanCard | ({ actions: SafeAction[] } & (
   | { type: 'safety'; title: string; body: string; disclaimer: string; nearest_first_aid: Walk & { name: string } }
   | { type: 'wallet_summary'; remaining_bani: number; initial_budget_bani: number; spent_bani: number }
   | { type: 'notice'; title: string; body: string }
+  | ({ type: 'bus_line'; line_id: string; direction: 'to_festival' | 'from_festival'; name: string; from_name: string;
+       summary: string; after: string | null; next_departures: string[]; next_is_tomorrow: boolean; on_demand_now?: boolean;
+       departs_in_minutes: number | null; stop_name: string | null; station_zone_id: string; station_name: string;
+       catchable: boolean; source_url: string } & Walk)
   | { type: 'news'; items: NewsCardItem[] }
   | { type: 'food_brand'; brand_id: string; name: string; category: string; category_label: string; emoji: string; badge: string;
       palette: [string, string]; price_min_bani: number | null; price_max_bani: number | null; stands: number;

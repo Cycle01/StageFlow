@@ -23,11 +23,18 @@ import { color, radius, type } from '../../theme/tokens';
 import type { AiResponse, ChatInput, SavedPlan } from '../../types/ai';
 import type { Mode } from '../../types/api';
 import { sentence } from '../../services/text';
+import { isBusQuestion, localBusAnswer } from '../../services/offline/busAnswer';
+import { festivalClockNow as festivalNow } from '../../stores/live';
 
 const modes = [
   { value: 'copilot', label: 'Copilot' }, { value: 'planner', label: 'Planner' },
   { value: 'emergency', label: 'Emergency' },
 ] as const;
+const COPILOT_PROMPTS: Record<string, string> = {
+  copilot_budget_solo: 'I have 10 euros, what can I eat?',
+  copilot_group_vegan: 'We are 4, one of us is vegan, and we have 25 minutes left. What can we do?',
+  copilot_last_shuttle: 'When is the last shuttle to Constanța?',
+};
 type Exchange = { id: number; input: ChatInput; voice: boolean; data?: AiResponse; error?: string };
 
 function Constraints({ data }: { data: AiResponse }) {
@@ -133,7 +140,15 @@ function Conversation() {
     const update = (patch: Partial<Exchange>) => setHistory(prev => prev.map(e => e.id === id ? { ...e, ...patch } : e));
     try {
       const context = { personaId, offline };
-      const data = uri ? await aiVoice(context, input, uri) : await aiChat(context, input);
+      // Bus questions: the official bus program is on the phone too, so mock mode (and a failed request) still
+      // gets real lines, next departures and a route to the bus station.
+      const local = () => localBusAnswer(input.message, pack, zoneId, festivalNow());
+      const bus = !uri && mode === 'copilot' && isBusQuestion(input.message);
+      const served = bus && mock ? local()
+        : uri ? await aiVoice(context, input, uri)
+          : await aiChat(context, input).catch((error) => { if (bus) return local(); throw error; });
+      // An older server answers bus questions with demo shuttles; the official program wins.
+      const data = bus && !served.results.some((card) => card.type === 'bus_line') ? local() : served;
       update({ data });
       if (data.meta.recommendation_recorded) void refreshLive();
     } catch (error) {
@@ -147,7 +162,8 @@ function Conversation() {
     }
   }
 
-  const prompts = pack.demo_prompts.filter(p => p.mode === mode);
+  // Copilot suggestions are written for festival-goers in English; ids stay so mock mode keeps its demo answers.
+  const prompts = pack.demo_prompts.filter(p => p.mode === mode).map(p => ({ ...p, text: COPILOT_PROMPTS[p.id] ?? p.text }));
   // On-device speech-to-text when the phone (or browser) has it; otherwise the Gemini voice recorder (native only).
   const onDevice = speechAvailable();
   const mic = focused && !offline && !mock && mode !== 'emergency' && (onDevice || (pack.constants.voice_enabled && Platform.OS !== 'web'));
@@ -187,7 +203,7 @@ function Conversation() {
           <Label variant="displayLg">{mode === 'planner' ? 'Plan the rest of your night' : 'What are you looking for?'}</Label>
           <Label tint={color.textMuted}>{mode === 'planner'
             ? 'Fit a meal between your favorite sets and check the last shuttle.'
-            : 'Ask about food, queues, sets or directions in Romanian or English.'}</Label>
+            : 'Ask about food, queues, sets, buses or directions in Romanian or English.'}</Label>
         </Panel>}
         {!offline && visible.map(({ id, input, voice, data, error }) => <View key={id} style={{ gap: 12 }}
           onLayout={event => {

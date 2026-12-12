@@ -32,7 +32,8 @@
         {
           "locationWhenInUsePermission": "Show where you are on the festival map and start walking routes from your position."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "web": {
       "bundler": "metro",

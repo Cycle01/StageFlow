@@ -27,7 +27,7 @@ def test_demo_plan(client, services):
     assert plan["type"] == "plan" and plan["actions"][0]["type"] == "save_plan"
     PlanSaveRequest.model_validate(plan)
     assert plan["warnings"] == ["ends_after_last_shuttle"]
-    assert plan["skipped"] == [dict(performance_id="p_trap_4", artist_name="Șapte Valuri",
+    assert plan["skipped"] == [dict(performance_id="p_trap_4", artist_name="Bogdan de la Ploiești",
                                     reason="overlaps_higher_priority", conflicts_with_performance_id="p_main_4")]
     meal, walk, first, second_walk, last, note = plan["items"]
     assert meal["kind"] == "meal" and 0 < plan["estimated_spend_bani"] <= 1600
@@ -36,7 +36,7 @@ def test_demo_plan(client, services):
     assert last["ref_id"] == "p_elec_3" and "Joining late" in last["note"]
     assert last["starts_at"] == second_walk["ends_at"] == "2027-07-10T00:04:00Z"
     assert note["kind"] == "note" and "03:40" in note["title"]
-    assert "Șapte Valuri" in result["reply"]
+    assert "Bogdan de la Ploiești" in result["reply"]
     assert not result["meta"]["recommendation_recorded"]
     services.routed_load.record_recommendation.assert_not_called()
     services.live_cache.invalidate.assert_not_called()

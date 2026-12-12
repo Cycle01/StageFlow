@@ -73,7 +73,6 @@ export default function RootLayout() {
           <Stack.Screen name="transport" options={{ title: 'Transport' }} />
           <Stack.Screen name="lineup" options={{ title: 'Line-up' }} />
           <Stack.Screen name="emergency" options={{ title: 'Emergency' }} />
-          <Stack.Screen name="queues" options={{ title: 'Queue report' }} />
           <Stack.Screen name="map-fullscreen" options={{ headerShown: false, animation: 'fade' }} />
         </Stack>
         <Toast />

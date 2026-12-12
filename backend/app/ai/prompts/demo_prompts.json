@@ -114,7 +114,7 @@
     "id": "planner_kronos_food",
     "mode": "planner",
     "language": "en",
-    "text": "Plan my night around KRONOS 808 with one food stop",
+    "text": "Plan my night around Alex Velea with one food stop",
     "intent": {
       "language": "en",
       "intent": "plan_night",
@@ -128,7 +128,7 @@
       "meal_type": "meal",
       "deadline_minutes": null,
       "destination_hint": null,
-      "artist_query": "KRONOS 808",
+      "artist_query": "Alex Velea",
       "zone_query": null,
       "vendor_query": null,
       "poi_category": null,

@@ -130,6 +130,9 @@ def render(lang, kind, cards):
             artist=card["artist_name"], stage=card["stage_name"], minutes=card["starts_in_minutes"],
             time=local_time(card["ends_at" if status == "live" else "starts_at"]), walk=card["walking_minutes"])
     if kind == "transport":
+        if card.get("type") == "bus_line":
+            from app.ai import bus_program
+            return bus_program.reply(cards, lang)
         if card["kind"] == "rideshare":
             return t["transport.rideshare"].format(walk=card["walking_minutes"])
         deps = card["departures"]

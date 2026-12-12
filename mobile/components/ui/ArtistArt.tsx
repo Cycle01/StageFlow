@@ -1,14 +1,15 @@
-// Artist picture. Until the organizer serves rights-cleared artist photos (see docs/tasks/DAVID_infra_data.md),
-// every artist shows the team's "upcoming artist" placeholder photo, with a soft dark fade at the bottom
-// so names and badges laid over it stay readable.
+// Artist picture: the official press photo (data/artistProfiles.ts), or the "upcoming artist" placeholder when
+// there is none, with a soft dark fade at the bottom so names and badges laid over it stay readable.
 import { LinearGradient } from 'expo-linear-gradient';
+import { artistPhoto } from '../../data/artistProfiles';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 const UPCOMING = require('../../assets/artists/upcoming.webp');
 
-export function ArtistArt({ name, style }: { id: string; name: string; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.box, style]} accessibilityLabel={`${name}, photo coming soon`} accessibilityRole="image">
-    <Image source={UPCOMING} style={styles.fill} resizeMode="cover" />
+export function ArtistArt({ id, name, style }: { id: string; name: string; style?: StyleProp<ViewStyle> }) {
+  const photo = artistPhoto(id);
+  return <View style={[styles.box, style]} accessibilityLabel={photo ? name : `${name}, photo coming soon`} accessibilityRole="image">
+    <Image source={photo ?? UPCOMING} style={styles.fill} resizeMode="cover" fadeDuration={200} />
     <LinearGradient colors={['#110A1000', '#110A10CC']} locations={[0.45, 1]} style={styles.fill} pointerEvents="none" />
   </View>;
 }

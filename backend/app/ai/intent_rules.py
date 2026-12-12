@@ -28,7 +28,9 @@ INTENTS = [
     ("emergency", "urgenta|ajutor|first aid|emergency|doctor|rau|dizzy|ametit[a]?|lesinat[a]?|ranit[a]?|hurt|pierdut[a]?|lost|unsafe|security|paza|overheated|faint|112|ambulanta|ambulance|medical help"),
     ("plan_night", "plan|planul|itinerar"),
     ("food_search", "manca|mancam|mananc|mancare|foame|eat|food|hungry|snack|drink|gustare|bautura"),
-    ("transport", "shuttle|autobuz|bus|tren|gara|constanta|mamaia|costinesti|rideshare|taxi|uber|bolt"),
+    ("transport", "shuttle|autobuz|autobuze|autobuzul|bus|buses|tren|gara|constanta|mamaia|costinesti|rideshare|taxi|uber|bolt|"
+                  "otopeni|aeroport|aeroportul|airport|mangalia|eforie|neptun|olimp|saturn|venus|jupiter|tuzla|agigea|cap aurora|23 august|"
+                  "navete?|microbuz|get home|go home|get back|ajung acasa|ma intorc|last bus|ultimul autobuz"),
     ("news", "news|noutati|noutate|ce e nou|ce mai e nou|ce s-a mai anuntat|anything new|what'?s new|whats new|anunt|anunturi|announcements?|announced|line ?-?up 2027|instagram|tiktok"),
     ("queue_status", "coada|queue|line|wait"),
     ("lineup_now", "cine canta|who is playing|who'?s on"),
@@ -69,11 +71,15 @@ def parse(message: str, hint: str | None = None) -> Intent:
     group = has(rf"(?:suntem|we are|for|group of) ({NUMBER})|({NUMBER}) (?:persoane|of us|people)")
     size = number(group[1] or group[2]) if group else None
     budget = has(r"(\d+(?:[.,]\d+)?) (?:de )?(?:lei|ron)(?: (de persoana|fiecare|each|per person))?")
+    # Euros (tourists, "I have 10 euros"): about 5 lei to the euro.
+    euros = None if budget else has(r"(?:(\d+(?:[.,]\d+)?) ?(?:euro|euros|eur|€)|€ ?(\d+(?:[.,]\d+)?))(?: (de persoana|fiecare|each|per person))?")
     minutes = has(r"(\d+) (?:de )?(?:min|minutes?)")
     deadline = int(minutes[1]) if minutes else 30 if has("jumatate de ora|half an hour") else None
     diets, special = [], []
     for tag, pattern in DIETS.items():
-        match = has(rf"(?:({NUMBER}) )?(?:{pattern})")
+        # "2 vegan", "un vegan", and "one of us is vegan" / "doi dintre noi sunt vegani".
+        match = (has(rf"({NUMBER}) (?:of us|dintre noi) (?:is|are|e|este|sunt) (?:{pattern})")
+                 or has(rf"(?:({NUMBER}) )?(?:{pattern})"))
         if match:
             if match[1] and (size or 1) > 1 and not has("toti|all"):
                 special.append(dict(dietary=[tag], count=number(match[1])))
@@ -82,7 +88,7 @@ def parse(message: str, hint: str | None = None) -> Intent:
     avoid = []
     if has("allergy|allergic|allergies|alergie|alergic[a]?|avoid|without|fara|no"):
         avoid = [key for key, pattern in ALLERGENS.items() if has(pattern)]
-    if kind in ("wallet_status", "unknown") and (diets or special or avoid or (size and budget)):
+    if kind in ("wallet_status", "unknown") and (diets or special or avoid or (size and (budget or euros))):
         kind = "food_search"
     poi = "water" if has("apa|water") else "toilets" if has("toaleta|toalete(le)?|wc|toilets?|bathroom") else None
     if poi and kind in ("unknown", "route"):
@@ -92,8 +98,10 @@ def parse(message: str, hint: str | None = None) -> Intent:
         return Intent(
             language=lang, intent=kind, group_size=size, dietary_all=diets, special_diners=special,
             avoid_allergens=avoid, meal_type=meal if kind == "food_search" else None,
-            budget_lei=float(budget[1].replace(",", ".")) if budget else None,
-            budget_scope=("per_person" if budget[2] else "total") if budget else None,
+            budget_lei=float(budget[1].replace(",", ".")) if budget
+            else round(float((euros[1] or euros[2]).replace(",", ".")) * 5) if euros else None,
+            budget_scope=("per_person" if budget[2] else "total") if budget
+            else ("per_person" if euros[3] else "total") if euros else None,
             deadline_minutes=deadline, destination_hint="concert" if has("concert|show|set|incepe|starts") else None,
             poi_category=poi, zone_query=text if kind == "route" else None,
             vendor_query=text if kind == "queue_status" else None,

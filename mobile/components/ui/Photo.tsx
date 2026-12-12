@@ -28,7 +28,7 @@ export const Photo = memo(function Photo({ source, aspectRatio, height, radius =
     accessible={!!label} accessibilityRole={label ? 'image' : undefined} accessibilityLabel={label}>
     <LinearGradient colors={['#2A1424', '#140A12']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
     {resolved && !failed
-      ? <Image source={resolved} style={StyleSheet.absoluteFill} resizeMode="cover" fadeDuration={150}
+      ? <Image source={resolved} style={styles.image} resizeMode="cover" fadeDuration={150}
         onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
       : <View style={styles.fallback}><Feather name="image" size={26} color={color.textMuted} /></View>}
   </View>;
@@ -36,5 +36,8 @@ export const Photo = memo(function Photo({ source, aspectRatio, height, radius =
 
 const styles = StyleSheet.create({
   box: { width: '100%', overflow: 'hidden', backgroundColor: color.surface },
+  // Explicit size: on web a bundled image carries its own pixel size, which beats absoluteFill's
+  // left/right/top/bottom and showed posters zoomed in and cropped to their top-left corner.
+  image: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   fallback: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
 });

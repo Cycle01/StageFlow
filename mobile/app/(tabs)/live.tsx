@@ -5,10 +5,14 @@ import { Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native
 import { BUS, CAMPING, FAQ, INSTAGRAM_POSTS } from '../../data/festivalInfo';
 import { crowdEstimate, FOOD_BRANDS, nearestStand, useCrowdQueue } from '../../services/foodDirectory';
 import { ArtistArt } from '../../components/ui/ArtistArt';
+import { artistPhoto } from '../../data/artistProfiles';
+import { HeroVideo } from '../../components/ui/HeroVideo';
+import { LiquidGlass } from '../../components/ui/LiquidGlass';
+import { Moments } from '../../components/ui/Moments';
 import { OfflineBanner } from '../../components/ui/Header';
-import { LiveDot, Meter, Reveal, Ticker, useCountUp } from '../../components/ui/motion';
+import { LiveDot, Meter, Reveal, Ticker } from '../../components/ui/motion';
 import { PHOTOS, placePhoto } from '../../data/placePhotos';
-import { Action, Card, Icon, Label, Pill, RoundButton, Screen, Springy, type IconName, ui } from '../../components/ui/primitives';
+import { Action, Icon, Label, RoundButton, Screen, Springy, type IconName, ui } from '../../components/ui/primitives';
 import { selectLiveTab } from '../../selectors/live';
 import { localTime } from '../../services/clock';
 import { openMap, openMenu } from '../../services/navigation';
@@ -38,48 +42,20 @@ function TopBar({ unread }: { unread: boolean }) {
   </View>;
 }
 
-function Hero({ hero, artistId }: { hero: LiveVM['hero']; artistId: string | null }) {
-  const minutes = useCountUp(hero.kind === 'performance' && !hero.live ? hero.minutes : 0);
-  if (hero.kind !== 'performance') {
-    const message = hero.kind === 'before' ? `Festival starts in ${hero.days} days`
-      : hero.kind === 'played' ? 'Your favourites have played tonight' : 'Pick your favourite artists';
-    return <View style={styles.heroPhotoCard}>
-      <View style={styles.heroPhoto}>
-        <Image source={PHOTOS.festivalCityNight} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
-        <LinearGradient colors={['#110A1000', '#110A1000', '#110A10']} locations={[0, 0.6, 1]} style={styles.fill} pointerEvents="none" />
-      </View>
-      <View style={styles.heroPhotoBody}>
-        <Label variant="micro" tint={color.accent2}>Tonight</Label>
-        <Label style={[styles.heroTitle, styles.heroPhotoTitle]}>{message}</Label>
-        <Action title="Open line-up" icon="grid" onPress={() => router.push('/lineup')} style={{ alignSelf: 'flex-start' }} />
-      </View>
-    </View>;
-  }
-  return <View style={styles.hero}>
-    <View style={styles.heroArt}>
-      {/* The venue photo of the stage they play on; the artist placeholder is for line-up cards only. */}
-      <Image source={placePhoto(hero.stageName) ?? PHOTOS.festivalCityNight} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
-      <LinearGradient colors={['#110A1000', '#110A10']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      <View style={styles.heroBadges}>
-        {hero.live
-          ? <View style={styles.liveTag}><LiveDot tint={color.onAccent} /><Label variant="micro" tint={color.onAccent}>Playing now</Label></View>
-          : <View style={styles.tag}><Label variant="micro" tint={color.onAccent}>{hero.favorite ? 'Up next for you' : 'Next performance'}</Label></View>}
-        {hero.favorite && <Pill tint={color.mint}>★ Favourite</Pill>}
-      </View>
+/** Live header: a random 15 s aftermovie montage (the festival photo when offline). Before the festival it counts
+ *  down; during it, it always reads "Your favourites have played tonight" (sets, queues and next acts live below). */
+function Hero({ hero }: { hero: LiveVM['hero'] }) {
+  const message = hero.kind === 'before' ? `Festival starts in ${hero.days} days` : 'Your favourites have played tonight';
+  return <View style={styles.heroPhotoCard}>
+    <View style={styles.heroPhoto}>
+      <HeroVideo poster={PHOTOS.festivalCityNight} />
+      <LinearGradient colors={['#110A1066', '#110A1000', '#110A1000', '#110A10']} locations={[0, 0.25, 0.55, 1]} style={styles.fill} pointerEvents="none" />
+      <View style={styles.heroBadge} pointerEvents="none"><LiveDot tint={color.accent} /><Label variant="micro" tint={color.text}>Beach, Please! aftermovie</Label></View>
     </View>
-    <View style={styles.heroBody}>
-      <Label accessibilityRole="header" style={styles.heroTitle} numberOfLines={2}>{hero.artistName}</Label>
-      <Label tint={color.textMuted}>{hero.stageName} · {hero.startsAt}–{hero.endsAt}</Label>
-      <View style={styles.heroFoot}>
-        <View>
-          <Label variant="micro" tint={color.textMuted}>{hero.live ? 'Live until' : 'Starts in'}</Label>
-          {hero.live
-            ? <Label style={styles.heroNumber}>{hero.endsAt}</Label>
-            : <Label style={styles.heroNumber}>{Math.round(minutes)}<Label style={styles.heroUnit} tint={color.textMuted}> MIN</Label></Label>}
-        </View>
-        <Action onPress={() => showStage(hero.stageId)}
-          title={hero.walkingMinutes == null ? 'View on map' : `Route · ${hero.walkingMinutes} min`} icon="navigation" />
-      </View>
+    <View style={styles.heroPhotoBody}>
+      <Label variant="micro" tint={color.accent2}>Tonight</Label>
+      <Label accessibilityRole="header" style={[styles.heroTitle, styles.heroPhotoTitle]}>{message}</Label>
+      <Action title="Open line-up" icon="grid" onPress={() => router.push('/lineup')} style={{ alignSelf: 'flex-start' }} />
     </View>
   </View>;
 }
@@ -98,16 +74,18 @@ function NowPlaying({ stages, artistIdOf }: { stages: LiveVM['stages']; artistId
         return <Reveal key={stage.stageZoneId} index={index} style={{ flex: 1 }}>
           <Pressable accessibilityRole="button"
             accessibilityLabel={`${stage.stageName}: ${stage.current?.artistName ?? 'between sets'}`}
-            onPress={() => showStage(stage.stageZoneId)} style={({ pressed }) => [styles.stage, pressed && styles.pressed]}>
-            <View style={styles.stageArt}>{placePhoto(stage.stageName)
-              ? <Image source={placePhoto(stage.stageName)!} style={styles.fill} resizeMode="cover" />
-              : id && stage.current && <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />}</View>
+            onPress={() => showStage(stage.stageZoneId)} style={({ pressed }) => [{ flex: 1 }, pressed && styles.pressed]}>
+            <LiquidGlass style={styles.stage} corner={radius.md} glint={false} tint={index % 2 ? color.accent2 : color.accent}>
+            <View style={styles.stageArt}>{id && stage.current && artistPhoto(id)
+              ? <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />
+              : placePhoto(stage.stageName) && <Image source={placePhoto(stage.stageName)!} style={styles.fill} resizeMode="cover" />}</View>
             <View style={styles.stageBody}>
               <Label variant="micro" tint={color.textMuted} numberOfLines={1} style={{ fontSize: 10 }}>{stage.stageName}</Label>
               <Label style={styles.artist} numberOfLines={2}>{stage.current?.artistName ?? 'Between sets'}{stage.current?.isFavorite ? ' ★' : ''}</Label>
               <Meter fraction={(stage.current?.progressPercent ?? 0) / 100} height={3} delay={index * 90}
                 tint={index % 2 ? color.accent2 : color.accent} />
             </View>
+            </LiquidGlass>
           </Pressable>
         </Reveal>;
       })}
@@ -121,11 +99,12 @@ function Tile({ name, text, icon, tint, onPress, dot, index }: {
   return <Reveal index={index} style={{ flex: 1 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${name}. ${text}`} onPress={onPress}
       style={({ pressed }) => [{ flex: 1 }, pressed && styles.pressed]}>
-      <Card style={styles.tile} tint={tint}>
-        <View style={ui.between}><Icon name={icon} tint={tint} size={20} />{dot ? <LiveDot tint={color.accent} /> : <Icon name="arrow-up-right" size={16} tint={color.textMuted} />}</View>
+      <LiquidGlass style={styles.tile} tint={tint} delay={index * 900}>
+        <View style={ui.between}><View style={[styles.tileIcon, { backgroundColor: tint + '2E', borderColor: tint + '66' }]}><Icon name={icon} tint={tint} size={18} /></View>
+          {dot ? <LiveDot tint={color.accent} /> : <Icon name="arrow-up-right" size={16} tint="#FFFFFFB3" />}</View>
         <Label style={styles.tileName}>{name}</Label>
-        <Label variant="caption" tint={color.textMuted} numberOfLines={2} style={{ fontSize: 13, lineHeight: 18 }}>{text}</Label>
-      </Card>
+        <Label variant="caption" tint="#FFF4FACC" numberOfLines={2} style={{ fontSize: 13, lineHeight: 18 }}>{text}</Label>
+      </LiquidGlass>
     </Pressable>
   </Reveal>;
 }
@@ -153,7 +132,8 @@ function LatestFeed({ news }: { news: { id: string | number; title: string; body
     </View>
     {items.slice(0, count).map((item, index) => <Reveal key={item.key} index={index}>
       <Springy scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${item.title}. See more`}
-        onPress={() => router.push({ pathname: '/news', params: { tab: item.tab } })} style={styles.feedItem}>
+        onPress={() => router.push({ pathname: '/news', params: { tab: item.tab } })}>
+        <LiquidGlass corner={radius.md} delay={index * 1300} style={styles.feedItem}>
         {item.image && <Image source={item.image.image} style={styles.feedImage} resizeMode="cover" />}
         <View style={styles.feedBody}>
           <Label variant="micro" tint={color.accent}>{item.date}</Label>
@@ -161,6 +141,7 @@ function LatestFeed({ news }: { news: { id: string | number; title: string; body
           {!!item.body && <Label tint={color.textMuted} numberOfLines={3}>{item.body}</Label>}
           <View style={[ui.row, { marginTop: 4 }]}><Label variant="micro" tint={color.text}>See more</Label><Icon name="arrow-right" size={15} tint={color.accent} /></View>
         </View>
+        </LiquidGlass>
       </Springy>
     </Reveal>)}
     {count < items.length && <Action title="Load more" onPress={() => setCount(count + 4)} />}
@@ -184,9 +165,6 @@ export default function LiveScreen() {
     .map((brand) => ({ brand, queue: crowdEstimate(reports[brand.id], Date.now(), remote[brand.id]), stand: nearestStand(brand, pack, zoneId) }))
     .filter((row) => row.stand && (row.queue || row.brand.menu.length))
     .sort((a, b) => (a.queue?.minutes ?? 99) - (b.queue?.minutes ?? 99) || a.stand!.metres - b.stand!.metres)[0];
-  const pendingReports = useCrowdQueue((state) => state.pending.length);
-  const busiest = Object.entries(remote).sort((a, b) => b[1].minutes - a[1].minutes)[0];
-  const busiestNow = busiest ? `${FOOD_BRANDS.find((brand) => brand.id === busiest[0])?.name ?? busiest[0]} · ${busiest[1].minutes} min` : null;
   const artistIdOf = (name?: string) => (name ? pack.artists.find((item) => item.name === name)?.id ?? null : null);
   const ticker = [
     vm.hero.kind === 'performance' ? `${vm.hero.live ? 'Now' : `In ${vm.hero.minutes} min`}: ${vm.hero.artistName} · ${vm.hero.stageName}` : null,
@@ -201,9 +179,9 @@ export default function LiveScreen() {
     <TopBar unread={vm.news.unread > 0} />
     {ticker.length > 0 && <Ticker items={ticker} />}
     <OfflineBanner />
-    <Reveal><Hero hero={vm.hero} artistId={vm.hero.kind === 'performance' ? artistIdOf(vm.hero.artistName) : null} /></Reveal>
+    <Reveal><Hero hero={vm.hero} /></Reveal>
     {vm.hero.kind !== 'before' && <NowPlaying stages={vm.stages} artistIdOf={artistIdOf} />}
-    {offer && <Reveal index={2}><Card tint={color.amber} style={styles.offer}>
+    {offer && <Reveal index={2}><LiquidGlass tint={color.amber} style={styles.offer} corner={radius.md}>
       <Pressable style={[ui.row, { minHeight: 48, flex: 1, gap: 12 }]} accessibilityRole="button" onPress={() => openMenu(offer.vendor_id)}>
         <Icon name="zap" tint={color.amber} />
         <View style={{ flex: 1 }}>
@@ -214,20 +192,7 @@ export default function LiveScreen() {
           </Label>
         </View><Icon name="arrow-up-right" size={18} tint={color.amber} />
       </Pressable>
-    </Card></Reveal>}
-    <Reveal index={2}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Queue report. Tell everyone how long the line is"
-        onPress={() => router.push('/queues')} style={({ pressed }) => [styles.queueCta, pressed && styles.pressed]}>
-        <View style={styles.queueIcon}><Icon name="users" tint={color.onAccent} size={20} /></View>
-        <View style={{ flex: 1 }}>
-          <Label style={styles.tileName}>Queue report</Label>
-          <Label variant="caption" tint={color.textMuted} numberOfLines={1}>
-            {pendingReports ? `${pendingReports} waiting for signal` : busiestNow ? `Longest now: ${busiestNow}` : 'How long is the line? Two taps, everyone sees it'}
-          </Label>
-        </View>
-        <Icon name="arrow-right" size={18} tint={color.accent} />
-      </Pressable>
-    </Reveal>
+    </LiquidGlass></Reveal>}
     <View style={styles.grid}>
       <Tile index={3} name="Line-up" icon="grid" tint={color.accent} onPress={() => router.push('/lineup')}
         text={`${pack.performances.length} sets · ${settings.favorite_artist_ids.length} saved`} />
@@ -241,59 +206,55 @@ export default function LiveScreen() {
         text={vm.news.latest?.title ?? 'Festival updates'} />
     </View>
     <Reveal index={7}>
-      <Pressable accessibilityRole="button" onPress={() => router.push('/emergency')} style={({ pressed }) => [styles.sos, pressed && styles.pressed]}>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/emergency')} style={({ pressed }) => [pressed && styles.pressed]}>
+        <LiquidGlass tint={color.crimson} corner={radius.md} glint={false} style={styles.sos}>
         <Icon name="plus-square" tint={color.crimson} size={20} />
         <View style={{ flex: 1 }}>
           <Label style={styles.tileName}>Emergency</Label>
           <Label variant="caption" tint={color.textMuted}>{vm.emergency ? `${vm.emergency.name} · ${vm.emergency.walkingMinutes} min` : 'First aid and safety'}</Label>
         </View>
         <Icon name="arrow-right" size={18} tint={color.crimson} />
+        </LiquidGlass>
       </Pressable>
     </Reveal>
+    <Reveal index={8}><View style={{ gap: 12 }}>
+      <Label accessibilityRole="header" variant="displayLg">Festival moments</Label>
+      <Moments />
+    </View></Reveal>
     <LatestFeed news={live.news.length ? live.news : pack.news} />
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  queueCta: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: color.accent + '66', backgroundColor: color.accent + '14' },
-  queueIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
   logotype: { fontFamily: 'Anton_400', fontSize: 22, letterSpacing: 1.2, color: color.text },
   unread: { position: 'absolute', left: 36, top: 4, width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
-  hero: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.hairline },
   heroEmpty: { gap: 16, paddingTop: 24 },
   heroPhotoCard: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#110A10',
-    borderWidth: 1, borderColor: color.accent + '55', boxShadow: `0 0 28px ${color.accent}33` },
-  heroPhoto: { width: '100%', aspectRatio: 4 / 3 },
+    borderWidth: 1, borderColor: '#FFFFFF33', borderTopColor: '#FFFFFF73', boxShadow: `0px 14px 40px #00000080, 0 0 32px ${color.accent}40` },
+  heroPhoto: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#110A10' },
+  heroBadge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: '#0B061299', borderWidth: 1, borderColor: '#FFFFFF22' },
   heroPhotoBody: { paddingHorizontal: 20, paddingBottom: 20, marginTop: -28, gap: 12 },
   heroPhotoTitle: { fontSize: 40, lineHeight: 44 },
   logo: { width: 38, height: 38, borderRadius: 10 },
   // Photos fill their card edge to edge (absoluteFill alone leaves web images at their own size).
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  heroArt: { height: 190, justifyContent: 'flex-start' },
-  heroBadges: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14 },
-  tag: { backgroundColor: color.accent, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
-  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.accent, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
-  heroBody: { paddingHorizontal: 18, paddingBottom: 18, marginTop: -44, gap: 6 },
   heroTitle: { fontFamily: 'Anton_400', fontSize: 54, lineHeight: 58, letterSpacing: 0.3, textTransform: 'uppercase', color: color.text },
-  heroFoot: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginTop: 10 },
-  heroNumber: { fontFamily: 'Anton_400', fontSize: 46, lineHeight: 52, color: color.accent, fontVariant: ['tabular-nums'] },
-  heroUnit: { fontFamily: 'Inter_700', fontSize: 13, letterSpacing: 1 },
   stages: { flexDirection: 'row', gap: 8 },
-  stage: { flex: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.hairline },
-  stageArt: { height: 64, backgroundColor: color.surfaceRaised },
+  stage: { flex: 1 },
+  stageArt: { height: 86, backgroundColor: '#FFFFFF10' },
   stageBody: { padding: 10, gap: 6 },
   artist: { fontFamily: 'Inter_700', fontSize: 14, lineHeight: 18, color: color.text },
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.9 },
   offer: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   grid: { flexDirection: 'row', gap: 12 },
-  tile: { flex: 1, padding: 16, gap: 8, paddingTop: 18 },
+  tile: { flex: 1, padding: 16, gap: 8, paddingTop: 16 },
+  tileIcon: { width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   tileName: { fontFamily: 'Anton_400', fontSize: 19, lineHeight: 24, textTransform: 'uppercase', letterSpacing: 0.3, color: color.text },
-  feedItem: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.hairline },
+  feedItem: {},
   feedImage: { width: '100%', height: 250 },
   feedBody: { padding: 16, gap: 6 },
   feedTitle: { fontFamily: 'Anton_400', fontSize: 24, lineHeight: 30, textTransform: 'uppercase', color: color.text, letterSpacing: 0.3 },
-  sos: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.md, borderWidth: 1.5,
-    borderColor: color.crimson + '88', backgroundColor: color.crimson + '14' },
+  sos: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderColor: color.crimson + '77' },
 });

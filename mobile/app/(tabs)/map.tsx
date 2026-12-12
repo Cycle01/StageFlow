@@ -56,7 +56,7 @@ export default function MapScreen() {
   return <Screen safeTop contentContainerStyle={{ gap: 16 }}>
     <TitleBar title="Map" note={`You are at ${here?.name ?? 'an unknown spot'} · change`}
       onNotePress={() => useSession.setState({ zonePicker: true })}
-      action={<View style={ui.row}><RoundButton icon="users" label="Queue report" onPress={() => router.push('/queues')} /><RoundButton icon="alert-triangle" label={emergency ? 'Leave emergency mode' : 'Emergency mode: exits and help'}
+      action={<View style={ui.row}><RoundButton icon="users" label="Crowd: heatmap and queues" onPress={() => router.navigate('/crowd')} /><RoundButton icon="alert-triangle" label={emergency ? 'Leave emergency mode' : 'Emergency mode: exits and help'}
         tint={emergency ? color.crimson : color.textMuted} onPress={() => {
           setEmergency(!emergency);
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});

@@ -50,17 +50,17 @@ insert into pois (id, zone_id, name, category, x, y, is_demo) values
   ('rideshare_gate_b', 'gate_b', 'Rideshare Pickup Gate B', 'rideshare', 796, 746, true);
 
 insert into artists (id, name, genre) values
-('tomis_wave',        'Tomis Wave',        'indie pop'),
-('ruxi_b',            'Ruxi B',            'pop'),
-('vlad_ardeal',       'Vlad Ardeal',       'hip-hop'),
-('kronos_808',        'KRONOS 808',        'trap'),
-('nord2sud',          'Nord2Sud',          'rap'),
-('farul_nou',         'Farul Nou',         'trap'),
-('mara_lux',          'Mara Lux',          'r&b'),
-('sapte_valuri',      'Șapte Valuri',      'rap'),
-('briza_soundsystem', 'Briza Soundsystem', 'house'),
-('dj_sirena',         'DJ Sirena',         'techno'),
-('ecou_modular',      'Ecou Modular',      'melodic techno');
+('tomis_wave',        'Theo Rose', 'pop'),
+('ruxi_b',            'Irina Rimes', 'pop'),
+('vlad_ardeal',       'Smiley', 'pop'),
+('kronos_808',        'Alex Velea', 'pop'),
+('nord2sud',          'Babasha', 'manele'),
+('farul_nou',         'Tzanca Uraganu', 'manele'),
+('mara_lux',          'Don Toliver', 'r&b'),
+('sapte_valuri',      'Bogdan de la Ploiești', 'manele'),
+('briza_soundsystem', 'Costel Biju', 'manele'),
+('dj_sirena',         'Alex Botea', 'pop'),
+('ecou_modular',      'Iuly Neamțu', 'stand-up comedy');
 
 insert into performances (id, artist_id, stage_zone_id, starts_at, ends_at) values
 ('p_main_1', 'tomis_wave',        'main_stage',      '2027-07-09T19:00:00Z', '2027-07-09T20:15:00Z'),
