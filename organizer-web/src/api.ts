@@ -5,7 +5,21 @@ import type {
 } from "./types";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
-const ORGANIZER_KEY = import.meta.env.VITE_ORGANIZER_KEY ?? "stageflow-organizer-demo";
+// The key comes from the build (local dev) or is typed once in the panel and kept in this browser
+// (hosted build), so the deployed JavaScript never contains it.
+const BUILD_KEY = import.meta.env.VITE_ORGANIZER_KEY?.trim() ?? "";
+const KEY_STORAGE = "sf-organizer-key";
+export const KEY_INVALID_EVENT = "sf-organizer-key-invalid";
+
+export function organizerKey(): string {
+  return BUILD_KEY || localStorage.getItem(KEY_STORAGE) || "";
+}
+export function saveOrganizerKey(key: string) {
+  localStorage.setItem(KEY_STORAGE, key.trim());
+}
+export function forgetOrganizerKey() {
+  localStorage.removeItem(KEY_STORAGE);
+}
 export const POLL_MS = Number(import.meta.env.VITE_POLL_MS ?? 2000);
 
 // /bootstrap is persona-authenticated; the panel only uses it for vendor names and throughput.
@@ -26,12 +40,16 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 6000
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const headers: Record<string, string> = init.body instanceof FormData ? {} : { "Content-Type": "application/json" };
   if (persona) headers["X-Demo-Persona"] = DEFAULT_PERSONA_ID;
-  else headers["X-Organizer-Key"] = ORGANIZER_KEY;
+  else headers["X-Organizer-Key"] = organizerKey();
   try {
     const res = await fetch(`${API_URL}/api/v1${path}`, { ...init, headers, signal: controller.signal });
     const body = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
       const envelope = (body as ErrorEnvelope | null)?.error ?? (body as { detail?: ErrorEnvelope } | null)?.detail?.error;
+      if (!persona && envelope?.code === "invalid_organizer_key" && !BUILD_KEY) {
+        forgetOrganizerKey();
+        window.dispatchEvent(new Event(KEY_INVALID_EVENT));
+      }
       throw new ApiError(envelope?.code ?? "internal_error", envelope?.message ?? `Request failed (${res.status}).`, res.status);
     }
     return body as T;

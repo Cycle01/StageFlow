@@ -11,14 +11,16 @@ npm run build                 # static files in dist/
 
 Sized for a 1080p projector: everything scales with the screen and all 12 stands fit without scrolling. Use the browser's full screen (F11).
 
-## Deploy (Vercel, free)
+## Deploy (Railway)
 
-1. Vercel → **Add New → Project** → import `Cycle01/StageFlow`.
-2. **Root Directory:** `organizer-web` · Framework: **Vite** (build `npm run build`, output `dist`, detected automatically).
-3. **Environment Variables:**
-   - `VITE_API_URL` = `https://stageflow-production-82afcae4.up.railway.app` (no trailing slash)
-   - `VITE_ORGANIZER_KEY` = `ORGANIZER_KEY` from `backend/.env`
+Hosted as a second service, `organizer`, in the same Railway project as the backend.
+
+1. Railway → project → **Add → GitHub Repository** → `Cycle01/StageFlow`.
+2. **Settings → Root Directory:** `/organizer-web`. Railpack detects Vite, runs `npm run build` and serves `dist/` as a static site.
+3. **Variables:**
+   - `VITE_API_URL` = `https://${{StageFlow.RAILWAY_PUBLIC_DOMAIN}}` (a reference to the backend service)
    - `VITE_POLL_MS` = `2000`
-4. **Deploy**. Vite bakes the variables in at build time, so redeploy after changing them.
+   - Leave `VITE_ORGANIZER_KEY` **unset**.
+4. **Settings → Networking → Generate Domain**, then **Deploy**. Vite bakes the variables in at build time, so redeploy after changing them.
 
-The organizer key ends up in the page's JavaScript. That's acceptable for a demo with synthetic data, but don't share the panel URL publicly.
+With no `VITE_ORGANIZER_KEY` in the build, the panel asks for the organizer key on first open and keeps it in that browser (`localStorage`). The key never ships in the page's JavaScript; a rejected key sends you back to the prompt. For local dev, `.env.local` can still set `VITE_ORGANIZER_KEY` to skip the prompt.
