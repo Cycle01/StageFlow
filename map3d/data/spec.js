@@ -108,7 +108,50 @@ function dp(pts, eps) {
   }
   return dmax > eps ? [...dp(pts.slice(0, idx + 1), eps).slice(0, -1), ...dp(pts.slice(idx), eps)] : [a, b];
 }
-const clampG = ([x, y]) => [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1000, y))];
+// Clip (not clamp) to the 0..1000 grid: points outside are cut at the edge, never moved onto it.
+const toGridF = (u, v) => [(u - G.U0) / G.metres_per_unit, (v - G.V0) / G.metres_per_unit];
+const rnd = (p) => [Math.round(p[0]), Math.round(p[1])];
+const dedupe = (pts) => pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
+function clipSeg(a, b) { // Liang-Barsky against [0,1000]^2; returns [a', b'] or null
+  let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+  for (const [pp, q] of [[-dx, a[0]], [dx, 1000 - a[0]], [-dy, a[1]], [dy, 1000 - a[1]]]) {
+    if (pp === 0) { if (q < 0) return null; continue; }
+    const r = q / pp; if (pp < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+  }
+  return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]];
+}
+function clipLine(pts) { // returns the inside pieces of a polyline
+  const out = []; let cur = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const s = clipSeg(pts[i], pts[i + 1]);
+    if (!s) { if (cur.length) { out.push(cur); cur = []; } continue; }
+    if (!cur.length) cur.push(s[0]);
+    cur.push(s[1]);
+    const exited = s[1][0] !== pts[i + 1][0] || s[1][1] !== pts[i + 1][1];
+    if (exited) { out.push(cur); cur = []; }
+  }
+  if (cur.length) out.push(cur);
+  return out.map((l) => dedupe(l.map(rnd))).filter((l) => l.length >= 2);
+}
+function clipPoly(pts) { // Sutherland-Hodgman against [0,1000]^2
+  let poly = pts.slice(0, -1);
+  const edges = [[(p) => p[0] >= 0, (a, b) => { const t = (0 - a[0]) / (b[0] - a[0]); return [0, a[1] + t * (b[1] - a[1])]; }],
+    [(p) => p[0] <= 1000, (a, b) => { const t = (1000 - a[0]) / (b[0] - a[0]); return [1000, a[1] + t * (b[1] - a[1])]; }],
+    [(p) => p[1] >= 0, (a, b) => { const t = (0 - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), 0]; }],
+    [(p) => p[1] <= 1000, (a, b) => { const t = (1000 - a[1]) / (b[1] - a[1]); return [a[0] + t * (b[0] - a[0]), 1000]; }]];
+  for (const [inside, cut] of edges) {
+    const res = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[(i + poly.length - 1) % poly.length], b = poly[i];
+      if (inside(b)) { if (!inside(a)) res.push(cut(a, b)); res.push(b); } else if (inside(a)) res.push(cut(a, b));
+    }
+    poly = res; if (!poly.length) return null;
+  }
+  const r = dedupe(poly.map(rnd)); if (r.length < 3) return null;
+  let area = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  if (Math.abs(area) / 2 < 50) return null; // under 50 grid units² is a sliver
+  return [...r, r[0]];
+}
 function dpAny(pts, eps) {
   const closed = pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.5;
   if (!closed) return dp(pts, eps);
@@ -116,16 +159,19 @@ function dpAny(pts, eps) {
   for (let i = 1; i < pts.length - 1; i++) { const d = Math.hypot(pts[i][0] - pts[0][0], pts[i][1] - pts[0][1]); if (d > fd) { fd = d; far = i; } }
   return [...dp(pts.slice(0, far + 1), eps).slice(0, -1), ...dp(pts.slice(far), eps)];
 }
-const gpoly = (pts) => dpAny(pts, 3).map((p) => clampG(toGrid(p[0], p[1])));
+const gsimp = (pts) => dpAny(pts, 3).map((p) => toGridF(p[0], p[1]));
+const polys = (fs_) => fs_.map((f) => clipPoly(gsimp(f.pts))).filter(Boolean);
+const lines = (fs_) => fs_.flatMap((f) => clipLine(gsimp(f.pts)));
 const coast = D.osm.coastline.flatMap((f) => f.pts).filter((p) => p[1] >= G.V0 - 50 && p[1] <= G.V0 + 1000 * G.metres_per_unit + 50).sort((a, b) => a[1] - b[1]);
-const coastG = gpoly(coast);
+const coastF = gsimp(coast);
+const seaF = [...coastF, [3000, coastF[coastF.length - 1][1]], [3000, coastF[0][1]], coastF[0]];
 const decorative = {
-  venue_outline: D.osm.venue_outline.map((f) => gpoly(f.pts)),
-  camping: D.osm.camping.map((f) => gpoly(f.pts)),
-  beach: D.osm.beach.map((f) => gpoly(f.pts)),
-  sea: [...coastG, [1000, coastG[coastG.length - 1][1]], [1000, coastG[0][1]]],
-  walkways: D.osm.footpaths.map((f) => gpoly(f.pts)).filter((p) => p.length >= 2),
-  railway: D.osm.railway.map((f) => gpoly(f.pts)),
+  venue_outline: polys(D.osm.venue_outline),
+  camping: polys(D.osm.camping),
+  beach: polys(D.osm.beach),
+  sea: clipPoly(seaF),
+  walkways: lines(D.osm.footpaths),
+  railway: lines(D.osm.railway),
 };
 
 // ---- POIs (MAP.md ids kept) from the digitized official map (official_points.json) ----

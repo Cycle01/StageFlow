@@ -53,7 +53,7 @@
 
 - [ ] **Switch to live now:** `EXPO_PUBLIC_API_URL=https://stageflow-production-82afcae4.up.railway.app`, with `ENDPOINT_SOURCE` set to live for `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`. Keep `aiChat` / `aiVoice` on mocks.
 - [ ] Re-copy `shared/fixtures/*.json` into `mobile/mocks/` (they changed today). Your Dijkstra parity test must pass against the new `walking_matrix.json` (new reference paths, e.g. `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` = 11 min).
-- [ ] Map: draw the new decorative layers from `MAP.md` §4.2 (sea, beach, camping, venue outline, real walkways, railway). The old rectangle fence is gone.
+- [ ] Map: draw the new decorative layers from `MAP.md` §4.2 (sea, beach, camping, venue outline, 21 real walkways, railway), arrays as they are (re-clipped to the grid on 12 Dec evening; if you copied them earlier, copy again). The old rectangle fence is gone.
 - [ ] **Send Bogdan a 3–5 s `.m4a` clip recorded on the phone** (gate G4). Without it, voice gets cut.
 - [ ] Report any field where live differs from the mock (endpoint, field, expected vs got). Exception: names/coordinates until David's re-seed.
 
@@ -78,7 +78,7 @@
 |---|---|
 | Backend core + live/locations/queues/wallet/news/plans/organizer | ✅ deployed, 48 tests |
 | `/food/search`, `/ai/chat`, `/ai/voice` | ⏳ `503` until Darius |
-| `MAP.md` NIBIRU venue + regenerated fixtures | ✅ |
+| `MAP.md` NIBIRU venue + regenerated fixtures (map edge geometry re-clipped) | ✅ |
 | Live DB layout | ⏳ old until David's re-seed |
 | Organizer panel (Nibiru redesign) | ✅ local, Vercel pending |
 | 3D map (`map3d/`) | ✅ GLB models + data |

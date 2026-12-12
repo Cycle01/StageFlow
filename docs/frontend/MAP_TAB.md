@@ -27,7 +27,7 @@ Routing, filtering and pins are **computed on the phone** (works offline). The o
 | 2 | Beach (decorative) | the two polygons of `beach` | same |
 | 3 | Camping (decorative) | polygon `camping` (north of the venue) | same |
 | 4 | Venue outline (decorative) | closed polyline `venue_outline` (the real festival park boundary, replaces the old rectangular fence), line width `3`. The entrances are the zone anchors `main_entrance` (north-west) and `gate_b` (south-east). | same |
-| 5 | Walkways (decorative) | one polyline per entry of `walkways` (25 entries: the real footpaths, not straight lines between zone anchors), line width `6`, round caps | `map/Walkways.tsx` |
+| 5 | Walkways (decorative) | one polyline per entry of `walkways` (21 entries: the real footpaths, not straight lines between zone anchors), line width `6`, round caps | `map/Walkways.tsx` |
 | 6 | Railway (decorative) | polylines of `railway`, line width `2` (between the Bus Station and the Main Entrance) | `map/DecorLayers.tsx` |
 | 7 | Route highlight | polyline through the zone anchors of `path_zone_ids`, line width `8`, round joins, above walkways and below pins | `map/RoutePolyline.tsx` |
 | 8 | Zone nodes | circle at each zone anchor, radius `26`, stages radius `34`, label = `zone.name` | `map/ZoneNode.tsx` |
@@ -37,7 +37,7 @@ Routing, filtering and pins are **computed on the phone** (works offline). The o
 
 Layers 1–6 are static geometry on the same grid, not data. The exact coordinates are the decorative JSON block in `MAP.md` §4.2 (identical to `decorative` in `map3d/data/mapmd_spec.json`): copy those arrays verbatim, never retype or simplify them. `pack.zone_edges` is used only for routing (§4), not drawn.
 
-**Border rule (known data issue, until the geometry is re-clipped).** Some of the sea, beach, railway and walkway points were clamped onto the grid edge (`x` or `y` equal to `0` or `1000`) instead of being clipped. When drawing layers 1, 2, 5 and 6: **skip every segment whose two points both lie on the grid edge**, and for the polygons, clip the drawing to the 0..1000 viewBox. Without this rule, stray lines appear along the map border. The venue outline and camping polygon are clean.
+**Edges.** The arrays are already clipped to the grid: a point on `x`/`y` = `0` or `1000` is where a shape leaves the map (e.g. the railway, the beach and the sea corner bottom-right). Draw them as they are.
 
 Pin hit areas stay at least `48 × 48` in screen pixels at every zoom level. Scale the hit box inversely to the zoom.
 
@@ -190,7 +190,7 @@ Reads only `pack` and `live`: live as soon as `bootstrap` and `liveState` are `l
 
 ## 10. Acceptance at the demo pin (Andrei, Central Plaza, after Reset)
 
-- [ ] 10 zone nodes, 25 walkway polylines, 12 vendor pins, 14 POI pins, all at their `pack` coordinates. Beacon on Central Plaza.
+- [ ] 10 zone nodes, 21 walkway polylines, 12 vendor pins, 14 POI pins, all at their `pack` coordinates. Beacon on Central Plaza.
 - [ ] Baseline levels: Langoș `9m` moderate, Mici `11m` moderate, Pizza `6m` moderate, Bar Trap `7m` moderate, everything else short.
 - [ ] Surge fixture / organizer surge: Street Burger West shows `25m` surge, ⚡ on Veggie Lab East.
 - [ ] `Route here` on Nibiru Arena from Central Plaza draws `hydration_central > main_stage`, **2 min**.
