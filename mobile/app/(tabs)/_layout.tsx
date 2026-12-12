@@ -1,5 +1,6 @@
 import { router, Tabs } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Atmosphere } from '../../components/ui/Atmosphere';
 import { ZonePickerSheet } from '../../components/ui/Header';
@@ -19,11 +20,18 @@ export const unstable_settings = { anchor: 'live' };
 export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
   const dockBottom = Math.max(16, bottom);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
   return <View style={styles.shell}><Atmosphere>
     <FloatingDockInset.Provider value={dockBottom + 82}>
     <Tabs backBehavior="initialRoute" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.canvas } }}
       screenListeners={{ focus: () => { void refreshLive(); } }}
-      tabBar={({ state }) => <View style={[styles.dockFrame, { bottom: dockBottom }]} pointerEvents="box-none" accessibilityRole="tablist">
+      tabBar={({ state }) => typing && state.routes[state.index].name === 'ai' ? null :
+        <View style={[styles.dockFrame, { bottom: dockBottom }]} pointerEvents="box-none" accessibilityRole="tablist">
         <Glass style={styles.dock} intensity={60}>
         {state.routes.filter((route) => route.name in tabs).map((route) => {
           const item = tabs[route.name];

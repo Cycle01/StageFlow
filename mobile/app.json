@@ -7,7 +7,19 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#15121D",
-    "plugins": ["expo-router"],
-    "web": { "bundler": "metro", "output": "single" }
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record a short voice question for StageFlow.",
+          "enableBackgroundRecording": false
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
   }
 }

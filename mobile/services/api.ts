@@ -1,4 +1,7 @@
 import bootstrapFixture from '../mocks/bootstrap.json';
+import groupDemo from '../mocks/ai_chat_demo.json';
+import soloDemo from '../mocks/ai_voice_demo.json';
+import type { AiResponse, ChatInput, SavedPlan } from '../types/ai';
 import surgeFixture from '../mocks/live_state_surge.json';
 import walletFixture from '../mocks/wallet_demo.json';
 import type {
@@ -13,8 +16,8 @@ type Endpoint = 'bootstrap' | 'liveState' | 'aiChat' | 'aiVoice' | 'queuesReport
 export const ENDPOINT_SOURCE: Record<Endpoint, 'mock' | 'live'> = {
   bootstrap: 'live',
   liveState: 'live',
-  aiChat: 'mock',
-  aiVoice: 'mock',
+  aiChat: 'live',
+  aiVoice: 'live',
   queuesReport: 'live',
   wallet: 'live',
   walletExpenses: 'live',
@@ -31,7 +34,43 @@ export const bundledPack = bootstrapFixture as Bootstrap;
 const unavailable = () => new ApiError('offline_unavailable', "You're offline — this needs a connection.");
 const delay = () => new Promise<void>((resolve) => setTimeout(resolve, 400));
 export const mockMode = (endpoint: Endpoint) =>
-  process.env.EXPO_PUBLIC_USE_MOCKS !== 'false' || ENDPOINT_SOURCE[endpoint] === 'mock';
+  process.env.EXPO_PUBLIC_USE_MOCKS === 'true' || (!process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_USE_MOCKS !== 'false')
+    || ENDPOINT_SOURCE[endpoint] === 'mock';
+
+export async function aiChat(context: ApiContext, body: ChatInput): Promise<AiResponse> {
+  if (context.offline) throw unavailable();
+  if (!mockMode('aiChat')) {
+    return request('/ai/chat', context.personaId, { method: 'POST', body: JSON.stringify(body) }, 9000);
+  }
+  await delay();
+  const sample = body.demo_prompt_id === 'copilot_group_vegan' ? groupDemo : soloDemo;
+  return { ...sample, transcript: null } as AiResponse;
+}
+
+export async function aiVoice(context: ApiContext, input: ChatInput, uri: string): Promise<AiResponse> {
+  if (context.offline || input.mode === 'emergency') throw unavailable();
+  if (mockMode('aiVoice')) throw new ApiError('mock', 'Voice needs a live API connection.');
+  const form = new FormData();
+  form.append('audio', { uri, name: 'clip.m4a', type: 'audio/mp4' } as unknown as Blob);
+  form.append('mode', input.mode);
+  form.append('zone_id', input.zone_id);
+  form.append('wallet_access', String(input.wallet_access));
+  form.append('language_hint', input.language_hint);
+  return request('/ai/voice', context.personaId, { method: 'POST', body: form }, 12000);
+}
+
+export async function savePlan(context: ApiContext, plan: SavedPlan) {
+  if (context.offline) throw unavailable();
+  if (mockMode('plans')) return plan;
+  const response = await request<{ plan: SavedPlan }>('/plans', context.personaId,
+    { method: 'POST', body: JSON.stringify({ title: plan.title, items: plan.items }) });
+  return response.plan;
+}
+
+export async function currentPlan(context: ApiContext) {
+  if (context.offline || mockMode('plans')) return null;
+  return (await request<{ plan: SavedPlan | null }>('/plans/current', context.personaId)).plan;
+}
 
 let fixture = bundledPack.live;
 let fixtureStarted = Date.now();
