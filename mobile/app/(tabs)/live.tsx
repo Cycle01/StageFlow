@@ -57,7 +57,8 @@ function Hero({ hero, artistId }: { hero: LiveVM['hero']; artistId: string | nul
   }
   return <View style={styles.hero}>
     <View style={styles.heroArt}>
-      {artistId && <ArtistArt id={artistId} name={hero.artistName} style={StyleSheet.absoluteFill} />}
+      {/* The venue photo of the stage they play on; the artist placeholder is for line-up cards only. */}
+      <Image source={placePhoto(hero.stageName) ?? PHOTOS.festivalCityNight} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
       <LinearGradient colors={['#110A1000', '#110A10']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <View style={styles.heroBadges}>
         {hero.live
@@ -98,8 +99,9 @@ function NowPlaying({ stages, artistIdOf }: { stages: LiveVM['stages']; artistId
           <Pressable accessibilityRole="button"
             accessibilityLabel={`${stage.stageName}: ${stage.current?.artistName ?? 'between sets'}`}
             onPress={() => showStage(stage.stageZoneId)} style={({ pressed }) => [styles.stage, pressed && styles.pressed]}>
-            <View style={styles.stageArt}>{id && stage.current ? <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />
-              : placePhoto(stage.stageName) && <Image source={placePhoto(stage.stageName)!} style={styles.fill} resizeMode="cover" />}</View>
+            <View style={styles.stageArt}>{placePhoto(stage.stageName)
+              ? <Image source={placePhoto(stage.stageName)!} style={styles.fill} resizeMode="cover" />
+              : id && stage.current && <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />}</View>
             <View style={styles.stageBody}>
               <Label variant="micro" tint={color.textMuted} numberOfLines={1} style={{ fontSize: 10 }}>{stage.stageName}</Label>
               <Label style={styles.artist} numberOfLines={2}>{stage.current?.artistName ?? 'Between sets'}{stage.current?.isFavorite ? ' ★' : ''}</Label>
