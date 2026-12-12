@@ -9,7 +9,7 @@
 | **Pana** | Frontend — mobile app | Agent 1 — Mobile & Design System | `feat/mobile` | [PANA_frontend.md](PANA_frontend.md) |
 | **Darius** | Backend 1 — core, graph, AI | Agent 2 — Backend Core, Graph & AI Orchestrator | `feat/backend-core` | [DARIUS_backend_core.md](DARIUS_backend_core.md) |
 | **Bogdan** | Backend 2 — community backend + organizer web, team lead | Agent 3 — Community Backend & Organizer Web, plus Lead | `feat/organizer` | [BOGDAN_backend_community.md](BOGDAN_backend_community.md) |
-| **David** | Infra + data — Supabase, Google AI Studio key, then fixtures/prompts/QA | Agent 4 — Data, Fixtures, Prompts, QA & Demo Ops, plus Lead's infra setup | `feat/data` | [DAVID_infra_data.md](DAVID_infra_data.md) |
+| **David** | Database owner (Supabase schema, seed, reset, verification), then fixtures, prompts, QA | Agent 4 — Data, Fixtures, Prompts, QA & Demo Ops | `feat/data` | [DAVID_infra_data.md](DAVID_infra_data.md) |
 
 ## Who waits on whom
 
