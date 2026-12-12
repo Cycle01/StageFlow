@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field
 
 from app.core.contracts import ActiveOffer, ClockMode, EffectiveQueue, FestivalClock, NewsItem
 
-
 # ---------------------------------------------------------------- surge (§5.7)
 
 

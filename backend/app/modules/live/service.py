@@ -2,25 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Any
 
 from app.core import config, contracts
 from app.core.pack import pack
-
-
-def iso(dt: datetime | None) -> str | None:
-    if dt is None:
-        return None
-    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+from app.core.utils import iso, utc_now, z_suffix
 
 
 def _dump(model: Any) -> dict[str, Any]:
-    data = model.model_dump(mode="json")
-    for key, value in data.items():
-        if isinstance(value, str) and len(value) >= 20 and value[10] == "T" and value.endswith("+00:00"):
-            data[key] = value[:-6] + "Z"
-    return data
+    return {key: z_suffix(value) for key, value in model.model_dump(mode="json").items()}
 
 
 def clock_json(clock: contracts.FestivalClock) -> dict[str, Any]:
@@ -68,7 +58,7 @@ def get_live_state() -> dict[str, Any]:
 
 def build_bootstrap(persona_id: Any) -> dict[str, Any]:
     live = get_live_state()
-    body = {"is_demo": True, "pack_version": config.PACK_VERSION, "generated_at": iso(datetime.now(timezone.utc))}
+    body = {"is_demo": True, "pack_version": config.PACK_VERSION, "generated_at": iso(utc_now())}
     static = pack.to_bootstrap()
     body["festival"] = static.pop("festival")
     body["persona_id"] = str(persona_id)
@@ -86,7 +76,7 @@ def build_health() -> dict[str, Any]:
         clock = svc.clock.get_festival_now()
     except Exception:  # noqa: BLE001 - health must answer even when the DB is down
         db_status = "unavailable"
-        now = datetime.now(timezone.utc)
+        now = utc_now()
         clock = contracts.FestivalClock(mode="live", festival_now=now, server_now=now)
     return {
         "is_demo": True,

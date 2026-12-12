@@ -18,7 +18,7 @@ from test_community_fakes import (
 )
 
 from app.core import contracts
-from app.modules.organizer import common
+from app.core.pack import pack
 from app.modules.queues.service import QueueService, crowd_confidence, median_half_up
 
 
@@ -26,8 +26,6 @@ from app.modules.queues.service import QueueService, crowd_confidence, median_ha
 def env(monkeypatch):
     now = FakeNow()
     db = FakeSupabase(now)
-    monkeypatch.setattr(common, "get_db", lambda: db)
-    common.static_tables.clear()
     queues = QueueService(db_factory=lambda: db, now=now)
     cache = FakeLiveCache()
     services = type("S", (), {})()
@@ -39,7 +37,6 @@ def env(monkeypatch):
     services.live_cache = cache
     monkeypatch.setattr(contracts, "services", services, raising=False)
     yield type("Env", (), {"now": now, "db": db, "queues": queues, "cache": cache})()
-    common.static_tables.clear()
 
 
 def add_report(env, vendor_id: str, reporter: str, minutes: int, seconds_ago: float = 0) -> None:
@@ -92,8 +89,8 @@ def test_baseline_for_every_vendor_in_seed_order(env):
     assert queues["street_burger_west"].level == "short"
 
 
-def test_unknown_when_no_baseline(env):
-    env.db.tables["vendors"][0]["baseline_queue_minutes"] = None
+def test_unknown_when_no_baseline(env, monkeypatch):
+    monkeypatch.setitem(pack.vendor("street_burger_west"), "baseline_queue_minutes", None)
     q = env.queues.get_effective_queues()["street_burger_west"]
     assert (q.estimated_minutes, q.level, q.source, q.confidence) == (None, "unknown", "unknown", "none")
 
@@ -211,9 +208,10 @@ def test_report_unknown_vendor_is_404(env):
 
 
 def test_report_endpoint_201_and_invalidates(env):
+    from uuid import UUID
+
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from uuid import UUID
 
     from app.core.auth import require_persona
     from app.modules.queues import router as queues_router

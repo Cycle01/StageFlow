@@ -20,6 +20,8 @@ from threading import Lock
 from typing import Any, Callable
 
 from app.core import config
+from app.core.errors import ApiError
+from app.core.utils import z_suffix as _z
 
 log = logging.getLogger("stageflow.pack")
 
@@ -80,13 +82,6 @@ COLUMNS: dict[str, list[str]] = {
 }
 
 
-def _z(value: Any) -> Any:
-    """Normalise Postgres timestamps (``+00:00``) to the contract's ``Z`` form."""
-    if isinstance(value, str) and len(value) >= 20 and value[10] == "T" and value.endswith("+00:00"):
-        return value[:-6] + "Z"
-    return value
-
-
 def _clean(row: dict[str, Any], table: str) -> dict[str, Any]:
     return {col: _z(row.get(col)) for col in COLUMNS[table]}
 
@@ -140,6 +135,16 @@ class FestivalPack:
             self._reindex()
             self.loaded = True
             log.info("pack loaded from %s: %d vendors, %d zones", self.source, len(self.vendors), len(self.zones))
+
+    def load_fixture(self) -> None:
+        """Load straight from ``shared/fixtures/bootstrap.json`` (tests, offline development)."""
+        with self._lock:
+            self._load_from_fixture()
+            self.source = "fixture"
+            self.safety_guidance = _load_json(PROMPTS_DIR / "safety_guidance.json", self.safety_guidance)
+            self.demo_prompts = _load_json(PROMPTS_DIR / "demo_prompts.json", self.demo_prompts)
+            self._reindex()
+            self.loaded = True
 
     def _load_from_db(self, db: Any) -> None:
         def table(name: str) -> list[dict[str, Any]]:
@@ -203,6 +208,18 @@ class FestivalPack:
 
     def vendor(self, vendor_id: str) -> dict[str, Any] | None:
         return self._index.get("vendors", {}).get(vendor_id)
+
+    def require_vendor(self, vendor_id: str) -> dict[str, Any]:
+        vendor = self.vendor(vendor_id)
+        if vendor is None:
+            raise ApiError("not_found", f"Unknown vendor: {vendor_id}.", 404, field="vendor_id")
+        return vendor
+
+    def require_persona(self, persona_id: Any) -> dict[str, Any]:
+        persona = self.persona(persona_id)
+        if persona is None:
+            raise ApiError("invalid_persona", "Unknown persona.", 401)
+        return persona
 
     def zone(self, zone_id: str) -> dict[str, Any] | None:
         return self._index.get("zones", {}).get(zone_id)

@@ -7,7 +7,9 @@ from typing import Any, Callable
 from uuid import UUID
 
 from app.core import contracts
-from app.modules.organizer.common import get_db, iso, parse_ts, rows, static_tables, utc_now
+from app.core.db import get_db
+from app.core.pack import pack
+from app.core.utils import iso, parse_ts, rows, utc_now
 from app.modules.wallet.schemas import ByCategory, Expense, Voucher, WalletResponse
 
 EXPENSE_COLUMNS = "id,amount_bani,category,label,vendor_id,created_at"
@@ -42,12 +44,12 @@ class WalletService:
 
     def totals(self, persona_id: UUID) -> tuple[int, int, int]:
         """``(initial_budget_bani, spent_bani, remaining_bani)``; remaining may go negative."""
-        initial = int(static_tables.require_persona(persona_id)["initial_budget_bani"])
+        initial = int(pack.require_persona(persona_id)["initial_budget_bani"])
         spent = sum(e.amount_bani for e in self._expenses(persona_id))
         return initial, spent, initial - spent
 
     def get_wallet(self, persona_id: UUID) -> WalletResponse:
-        initial = int(static_tables.require_persona(persona_id)["initial_budget_bani"])
+        initial = int(pack.require_persona(persona_id)["initial_budget_bani"])
         expenses = self._expenses(persona_id)
         by_category = ByCategory()
         for expense in expenses:
@@ -56,7 +58,7 @@ class WalletService:
 
         vouchers = []
         for offer in contracts.get_active_offers():
-            vendor = static_tables.vendor(offer.vendor_id)
+            vendor = pack.vendor(offer.vendor_id)
             vouchers.append(
                 Voucher(
                     offer_id=offer.id,
@@ -81,9 +83,9 @@ class WalletService:
     def add_expense(
         self, persona_id: UUID, amount_bani: int, category: str, label: str, vendor_id: str | None
     ) -> Expense:
-        static_tables.require_persona(persona_id)
+        pack.require_persona(persona_id)
         if vendor_id is not None:
-            static_tables.require_vendor(vendor_id)
+            pack.require_vendor(vendor_id)
         inserted = rows(
             self._db()
             .table("wallet_expenses")

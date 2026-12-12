@@ -6,7 +6,8 @@ from datetime import datetime
 from typing import Any, Callable
 from uuid import UUID
 
-from app.modules.organizer.common import get_db, iso, parse_ts, rows, utc_now
+from app.core.db import get_db
+from app.core.utils import iso, parse_ts, rows, utc_now
 from app.modules.plans.schemas import Plan, PlanItem
 
 PLAN_COLUMNS = "id,persona_id,title,items,created_at,updated_at"

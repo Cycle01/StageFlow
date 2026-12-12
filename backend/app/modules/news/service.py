@@ -6,7 +6,9 @@ from datetime import datetime
 from typing import Any, Callable
 
 from app.core.contracts import NewsItem
-from app.modules.organizer.common import NEWS_COLUMNS, get_db, insert_news, rows, to_news_item, utc_now
+from app.core.db import get_db
+from app.core.utils import rows, utc_now
+from app.modules.news.store import NEWS_COLUMNS, insert_news, to_news_item
 
 NEWS_FEED_MAX = 50
 

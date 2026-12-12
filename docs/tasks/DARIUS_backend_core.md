@@ -61,6 +61,7 @@ from app.core.pack import pack                  # pack.vendors, pack.menu_items_
                                                 # pack.safety_guidance  (all plain dicts, API shape of §5.2)
 from app.core.auth import require_persona       # FastAPI dependency -> UUID
 from app.core.errors import ApiError            # ApiError(code, message, http_status, field=None, retry_after_seconds=None)
+from app.core.utils import utc_now, parse_ts, iso, rows   # shared time + supabase helpers
 from app.modules.locations.service import route, walking_minutes   # route(a, b) -> (minutes, [zone ids])
 
 contracts.get_festival_now()                    # FestivalClock (festival clock for lineup/transport)

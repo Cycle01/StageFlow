@@ -8,11 +8,7 @@ from fastapi import APIRouter, Depends
 
 from app.core import contracts
 from app.core.auth import require_organizer
-from app.modules.organizer.common import (
-    current_state_version,
-    demo_pin_festival_time,
-    invalidate_live_cache,
-)
+from app.core.config import DEMO_PIN_FESTIVAL_TIME
 from app.modules.organizer.schemas import (
     BroadcastRequest,
     BroadcastResponse,
@@ -46,13 +42,13 @@ def surge(
     service: OfferService = Depends(get_offer_service),
 ) -> SurgeResponse:
     override_id = service.set_surge(body.vendor_id, body.active, body.queue_minutes)
-    invalidate_live_cache()
+    contracts.services.live_cache.invalidate()
     return SurgeResponse(
         vendor_id=body.vendor_id,
         active=body.active,
         override_id=override_id,
         queue=contracts.get_effective_queues()[body.vendor_id],
-        state_version=current_state_version(),
+        state_version=contracts.services.live_cache.state_version,
     )
 
 
@@ -65,12 +61,12 @@ def flash_offer(
     offer, news = service.set_flash_offer(
         body.vendor_id, body.active, body.discount_percent, body.duration_minutes, body.title
     )
-    invalidate_live_cache()
+    contracts.services.live_cache.invalidate()
     return FlashOfferResponse(
         active=body.active,
         offer=offer,
         news_item_id=news.id if news else None,
-        state_version=current_state_version(),
+        state_version=contracts.services.live_cache.state_version,
     )
 
 
@@ -78,12 +74,12 @@ def flash_offer(
 def clock(body: ClockRequest, _organizer: Any = Depends(require_organizer)) -> ClockResponse:
     pinned = body.pinned_festival_time
     if body.mode == "pinned" and pinned is None:
-        pinned = demo_pin_festival_time()
+        pinned = DEMO_PIN_FESTIVAL_TIME
     if body.mode == "live":
         pinned = None
     festival_clock = contracts.services.clock.set_clock(body.mode, pinned)
-    invalidate_live_cache()
-    return ClockResponse(clock=festival_clock, state_version=current_state_version())
+    contracts.services.live_cache.invalidate()
+    return ClockResponse(clock=festival_clock, state_version=contracts.services.live_cache.state_version)
 
 
 @router.post("/broadcast", status_code=201, response_model=BroadcastResponse)
@@ -93,8 +89,8 @@ def broadcast(
     service: OfferService = Depends(get_offer_service),
 ) -> BroadcastResponse:
     item = service.broadcast(body.kind, body.title, body.body)
-    invalidate_live_cache()
-    return BroadcastResponse(news_item=item, state_version=current_state_version())
+    contracts.services.live_cache.invalidate()
+    return BroadcastResponse(news_item=item, state_version=contracts.services.live_cache.state_version)
 
 
 @router.post("/reset", response_model=ResetResponse)
@@ -105,13 +101,13 @@ def reset(
 ) -> ResetResponse:
     reset_at, deleted, wallet_rows = service.reset()
     festival_clock = pin_demo_clock()
-    invalidate_live_cache()
+    contracts.services.live_cache.invalidate()
     return ResetResponse(
         reset_at=reset_at,
         deleted=ResetDeleted(**deleted),
         wallet_baseline_rows=wallet_rows,
         clock=festival_clock,
-        state_version=current_state_version(),
+        state_version=contracts.services.live_cache.state_version,
     )
 
 
@@ -122,7 +118,7 @@ def simulate_groups(
 ) -> SimulateResponse:
     groups = body.groups if body else 40
     summary = contracts.services.routed_load.simulate_groups(groups)
-    invalidate_live_cache()
+    contracts.services.live_cache.invalidate()
     load = contracts.services.routed_load.get_routed_load()
     distribution = [
         SimulateVendorRow(
@@ -139,5 +135,5 @@ def simulate_groups(
         people=summary.people,
         distribution=distribution,
         max_queue_minutes_projected=max(projected) if projected else None,
-        state_version=current_state_version(),
+        state_version=contracts.services.live_cache.state_version,
     )

@@ -2,11 +2,12 @@
 
 from datetime import datetime, timedelta, timezone
 
+from test_community_fakes import FakeNow, FakeSupabase
+
 from app.ai.load import load_level, project_queue
 from app.core.cache import LiveCacheImpl
 from app.core.clock import ClockServiceImpl
 from app.core.config import DEMO_PIN_FESTIVAL_TIME
-from test_community_fakes import FakeNow, FakeSupabase
 
 
 class Now:

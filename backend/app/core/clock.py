@@ -7,33 +7,23 @@ and re-read at most every few seconds, so a manual SQL reset is picked up quickl
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from threading import Lock
 from typing import Any, Callable
 
 from app.core import config
 from app.core.contracts import ClockMode, FestivalClock
+from app.core.utils import iso as _iso
+from app.core.utils import parse_ts as _parse
+from app.core.utils import utc_now
 
 REFRESH_SECONDS = 5.0
-
-
-def _parse(value: Any) -> datetime | None:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
-
-
-def _iso(dt: datetime) -> str:
-    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 class ClockServiceImpl:
     def __init__(self, db_factory: Callable[[], Any], now: Callable[[], datetime] | None = None) -> None:
         self._db = db_factory
-        self._now = now or (lambda: datetime.now(timezone.utc))
+        self._now = now or utc_now
         self._lock = Lock()
         self._row: dict[str, Any] | None = None
         self._read_at: datetime | None = None

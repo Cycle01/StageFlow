@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
@@ -13,5 +13,5 @@ router = APIRouter(tags=["news"])
 
 
 @router.get("/news", response_model=NewsFeedResponse)
-def get_news(principal: Any = Depends(require_persona)) -> NewsFeedResponse:
+def get_news(persona_id: UUID = Depends(require_persona)) -> NewsFeedResponse:
     return NewsFeedResponse(items=contracts.services.news.get_latest_news(limit=NEWS_FEED_MAX))

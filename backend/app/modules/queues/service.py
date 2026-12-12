@@ -6,21 +6,12 @@ from datetime import datetime, timedelta
 from typing import Any, Callable
 from uuid import UUID
 
+from app.core.config import BUCKET_MINUTES, QUEUE_REPORT_COOLDOWN_MINUTES, QUEUE_WINDOW_MINUTES
 from app.core.contracts import EffectiveQueue
-from app.modules.organizer.common import (
-    BUCKET_MINUTES,
-    QUEUE_REPORT_COOLDOWN_MINUTES,
-    QUEUE_WINDOW_MINUTES,
-    api_error,
-    ceil_minutes,
-    get_db,
-    iso,
-    parse_ts,
-    queue_level,
-    rows,
-    static_tables,
-    utc_now,
-)
+from app.core.db import get_db
+from app.core.errors import ApiError
+from app.core.pack import pack
+from app.core.utils import ceil_minutes, iso, parse_ts, queue_level, rows, utc_now
 
 
 def median_half_up(values: list[int]) -> int:
@@ -65,7 +56,7 @@ class QueueService:
             .gte("created_at", iso(now - timedelta(minutes=QUEUE_WINDOW_MINUTES)))
             .execute()
         )
-        return self._compute(static_tables.vendors(), overrides, reports)
+        return self._compute(pack.vendors, overrides, reports)
 
     def get_effective_queue(self, vendor_id: str) -> EffectiveQueue:
         return self.get_effective_queues()[vendor_id]
@@ -146,7 +137,7 @@ class QueueService:
 
     def submit_report(self, persona_id: UUID, vendor_id: str, bucket: str) -> tuple[dict[str, Any], datetime]:
         """Store a crowd report. Returns ``(row, next_allowed_at)``; raises 404 / 429."""
-        static_tables.require_vendor(vendor_id)
+        pack.require_vendor(vendor_id)
         now = self._now()
         reporter_key = str(persona_id)
         cooldown = timedelta(minutes=QUEUE_REPORT_COOLDOWN_MINUTES)
@@ -165,7 +156,7 @@ class QueueService:
         if previous:
             allowed_at = parse_ts(previous[0]["created_at"]) + cooldown
             retry_after = max(1, int((allowed_at - now).total_seconds() + 0.999))
-            raise api_error(
+            raise ApiError(
                 "rate_limited",
                 f"You already reported this queue. Try again in {ceil_minutes(retry_after)} minutes.",
                 429,

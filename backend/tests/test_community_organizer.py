@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from uuid import UUID
 
 import pytest
@@ -24,7 +24,6 @@ from app.core import contracts
 from app.core.auth import require_organizer, require_persona
 from app.modules.news import router as news_router
 from app.modules.news.service import NewsService
-from app.modules.organizer import common
 from app.modules.organizer import router as organizer_router
 from app.modules.organizer.service import OfferService
 from app.modules.plans import router as plans_router
@@ -40,8 +39,6 @@ DEMO_PIN = datetime(2027, 7, 9, 22, 20, tzinfo=timezone.utc)
 def env(monkeypatch):
     now = FakeNow()
     db = FakeSupabase(now)
-    monkeypatch.setattr(common, "get_db", lambda: db)
-    common.static_tables.clear()
 
     offers = OfferService(db_factory=lambda: db, now=now)
     wallet = WalletService(db_factory=lambda: db, now=now)
@@ -72,7 +69,6 @@ def env(monkeypatch):
         (),
         {"now": now, "db": db, "services": services, "offers": offers, "client": TestClient(app), "app": app},
     )()
-    common.static_tables.clear()
 
 
 # ---------------------------------------------------------------- surge

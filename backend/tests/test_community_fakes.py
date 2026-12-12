@@ -16,21 +16,6 @@ from app.core import contracts
 
 T0 = datetime(2026, 12, 13, 10, 0, 0, tzinfo=timezone.utc)
 
-VENDORS = [
-    ("street_burger_west", "food_west", "Street Burger West", "food", 30, 4),
-    ("wrap_roll_west", "food_west", "Wrap & Roll West", "food", 45, 3),
-    ("covrig_co_west", "food_west", "Covrig & Co West", "food", 60, 2),
-    ("bar_litoral_west", "food_west", "Bar Litoral West", "drinks", 80, 5),
-    ("veggie_lab_east", "food_east", "Veggie Lab East", "food", 40, 2),
-    ("langos_mare_east", "food_east", "Langoș de la Mare East", "food", 35, 9),
-    ("mici_grill_east", "food_east", "Mici & Grill East", "food", 30, 11),
-    ("pizza_felie_east", "food_east", "Pizza la Felie East", "food", 50, 6),
-    ("bar_val_east", "food_east", "Bar Val East", "drinks", 80, 4),
-    ("gelato_tent", "electronic_tent", "Gelato & Clătite Tent", "food", 40, 3),
-    ("espresso_poarta", "main_entrance", "Espresso la Poartă", "drinks", 50, 2),
-    ("bar_trap", "trap_stage", "Bar Trap", "drinks", 80, 7),
-]
-
 ANDREI = "a1111111-1111-4111-8111-111111111111"
 IOANA = "b2222222-2222-4222-8222-222222222222"
 SAM = "c3333333-3333-4333-8333-333333333333"
@@ -186,23 +171,7 @@ class FakeSupabase:
     def __init__(self, clock: "FakeNow") -> None:
         self.now = clock
         self.tables: dict[str, list[dict[str, Any]]] = {
-            "vendors": [
-                {
-                    "id": vid,
-                    "zone_id": zone,
-                    "name": name,
-                    "category": category,
-                    "throughput_people_per_10min": throughput,
-                    "baseline_queue_minutes": baseline,
-                    "is_open": True,
-                }
-                for vid, zone, name, category, throughput, baseline in VENDORS
-            ],
-            "personas": [
-                {"id": ANDREI, "display_name": "Andrei Popa", "initial_budget_bani": 15000},
-                {"id": IOANA, "display_name": "Ioana Marin", "initial_budget_bani": 40000},
-                {"id": SAM, "display_name": "Sam Carter", "initial_budget_bani": 60000},
-            ],
+            # vendors / personas are static: tests read them from the pack (conftest loads the fixture)
             "news_items": [
                 {
                     "id": "e0000000-0000-4000-8000-000000000001",

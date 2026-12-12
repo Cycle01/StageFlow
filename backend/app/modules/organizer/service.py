@@ -11,20 +11,17 @@ from datetime import datetime, timedelta
 from typing import Any, Callable
 
 from app.core import contracts
-from app.core.contracts import ActiveOffer, NewsItem
-from app.modules.organizer.common import (
+from app.core.config import (
     DEFAULT_OFFER_DURATION_MINUTES,
     DEFAULT_OFFER_PERCENT,
     DEFAULT_SURGE_MINUTES,
-    demo_pin_festival_time,
-    get_db,
-    insert_news,
-    iso,
-    parse_ts,
-    rows,
-    static_tables,
-    utc_now,
+    DEMO_PIN_FESTIVAL_TIME,
 )
+from app.core.contracts import ActiveOffer, NewsItem
+from app.core.db import get_db
+from app.core.pack import pack
+from app.core.utils import iso, parse_ts, rows, utc_now
+from app.modules.news.store import insert_news
 
 # A filter that matches every row: PostgREST refuses an unfiltered DELETE.
 NIL_UUID = "00000000-0000-0000-0000-000000000000"
@@ -93,7 +90,7 @@ class OfferService:
 
     def set_surge(self, vendor_id: str, active: bool, queue_minutes: int | None) -> str | None:
         """Clear the vendor's active override and, if ``active``, insert a new one. Returns its id."""
-        static_tables.require_vendor(vendor_id)
+        pack.require_vendor(vendor_id)
         now = iso(self._now())
         db = self._db()
         db.table("organizer_overrides").update({"cleared_at": now}).eq("vendor_id", vendor_id).is_(
@@ -126,7 +123,7 @@ class OfferService:
         duration_minutes: int | None,
         title: str | None,
     ) -> tuple[ActiveOffer | None, NewsItem | None]:
-        vendor = static_tables.require_vendor(vendor_id)
+        vendor = pack.require_vendor(vendor_id)
         now_dt = self._now()
         now = iso(now_dt)
         db = self._db()
@@ -195,4 +192,4 @@ class OfferService:
 
 
 def pin_demo_clock() -> contracts.FestivalClock:
-    return contracts.services.clock.set_clock("pinned", demo_pin_festival_time())
+    return contracts.services.clock.set_clock("pinned", DEMO_PIN_FESTIVAL_TIME)

@@ -8,18 +8,15 @@ Implemented by Bogdan during the takeover: routed-load reads and recommendation 
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from typing import Any, Callable
 from uuid import UUID
 
 from app.core import config
 from app.core.contracts import LoadLevel, RecommendationSource, RoutedLoad, SimulationSummary
 from app.core.errors import ApiError
-
-
-def _parse(value: Any) -> datetime:
-    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+from app.core.utils import parse_ts as _parse
+from app.core.utils import utc_now
 
 
 def project_queue(effective_minutes: int | None, routed_people: int, throughput: int) -> int | None:
@@ -50,7 +47,7 @@ class RoutedLoadServiceImpl:
         self._db = db_factory
         self._vendors = vendors
         self._queues = effective_queues
-        self._now = now or (lambda: datetime.now(timezone.utc))
+        self._now = now or utc_now
 
     def _routed_people(self, exclude_actor_key: str | None) -> dict[str, int]:
         since = (self._now() - timedelta(minutes=config.ROUTED_WINDOW_MINUTES)).isoformat()
@@ -114,7 +111,9 @@ class RoutedLoadServiceImpl:
 
     def simulate_groups(self, groups: int = config.SIMULATION_GROUPS) -> SimulationSummary:
         try:
-            from app.ai import simulation  # Darius: add app/ai/simulation.py with run(groups, service) -> SimulationSummary
+            from app.ai import (
+                simulation,  # Darius: add app/ai/simulation.py with run(groups, service) -> SimulationSummary
+            )
         except ImportError:
             raise ApiError(
                 "upstream_unavailable",
