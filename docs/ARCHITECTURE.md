@@ -3,6 +3,8 @@
 > This document is the readable overview. [`MAP.md`](../MAP.md) is the **frozen contract**: if this file and `MAP.md` disagree, `MAP.md` wins. Section numbers in brackets (e.g. §5.2) point into `MAP.md`.
 >
 > Who does what: [`docs/tasks/README.md`](tasks/README.md).
+>
+> **Ownership update (12 Dec 2026):** Bogdan built and owns the backend core (`main.py`, `core/`, `live`, `locations`, `ai/load.py`) and the deploy, on top of his community modules. Darius owns the food engine and the AI copilot (`food`, `lineup`, `transport`, `ai/` except `load.py` and `prompts/`) on branch `feat/ai-engine`. MAP.md §3.2 still shows the original Agent 2 / Agent 3 split; the owners in this file are the current ones.
 
 ---
 
@@ -14,7 +16,7 @@ StageFlow has **three runtime pieces** and **two external services**:
 |---|---|---|---|
 | **Mobile app** (the product) | Expo SDK 58 in Expo Go, TypeScript, Expo Router, Zustand | **Pana** | Backend over HTTPS only |
 | **Organizer web panel** (demo control room) | React + Vite + Tailwind + TypeScript | **Bogdan** | Backend over HTTPS only (`X-Organizer-Key`) |
-| **Backend API** | Python 3.12, FastAPI, 1 Uvicorn worker | **Darius** (core + AI) and **Bogdan** (community modules) | Supabase, Gemini |
+| **Backend API** | Python 3.12, FastAPI, 1 Uvicorn worker | **Bogdan** (core, community modules, deploy) and **Darius** (food engine + AI) | Supabase, Gemini |
 | Supabase Postgres | `supabase-py`, service-role key, RLS on | **David** sets up | Backend only |
 | Gemini (Google AI Studio key) | `google-genai`, primary + fallback model | **David** creates key, **Darius** integrates | Backend only |
 
@@ -35,9 +37,9 @@ flowchart LR
   subgraph API["FastAPI monolith, 1 worker"]
     ROUTERS["/api/v1 routers"]
     SEAM{{"core/contracts.py<br/>frozen seam"}}
-    CORE["Darius: core, live, lineup,<br/>locations, food, transport"]
+    CORE["Bogdan: core, live,<br/>locations, routed load"]
     COMM["Bogdan: queues, wallet,<br/>news, plans, organizer"]
-    AI["Darius: AI orchestrator<br/>intent → solver → ranker → templates"]
+    AI["Darius: AI orchestrator + food engine<br/>food, lineup, transport<br/>intent → solver → ranker → templates"]
     MEM[("In-memory festival pack<br/>+ 1 s live cache")]
   end
 
@@ -167,12 +169,12 @@ A single page projected during the demo, readable from the back of the room.
 
 ```text
 backend/app/
-├── main.py            app factory, CORS, gzip, registers 10 module routers + AI router, wires contracts.services  (Darius)
-├── core/              config · contracts · auth · errors · db · pack · clock · cache                          (Darius)
+├── main.py            app factory, CORS, gzip, registers 10 module routers + AI router, wires contracts.services  (Bogdan)
+├── core/              config · contracts · auth · errors · db · pack · clock · cache · utils                  (Bogdan)
 ├── modules/
-│   ├── live/          GET /health, /bootstrap, /live-state                                                   (Darius)
+│   ├── live/          GET /health, /bootstrap, /live-state                                                   (Bogdan)
 │   ├── lineup/        now playing, next up (AI tool only, empty router)                                     (Darius)
-│   ├── locations/     Dijkstra, GET /locations/route                                                        (Darius)
+│   ├── locations/     Dijkstra, GET /locations/route                                                        (Bogdan)
 │   ├── food/          GET /food/search                                                                      (Darius)
 │   ├── transport/     next departures (AI tool only, empty router)                                          (Darius)
 │   ├── queues/        POST /queues/report, QueueService                                                     (Bogdan)
@@ -180,7 +182,8 @@ backend/app/
 │   ├── news/          GET /news, NewsService                                                                (Bogdan)
 │   ├── plans/         POST /plans, GET /plans/current                                                       (Bogdan)
 │   └── organizer/     all /organizer/* endpoints, OfferService                                              (Bogdan)
-└── ai/                router · orchestrator · llm · intent_rules · tools · solver · ranker · load · planner · phrasing  (Darius)
+└── ai/                router · orchestrator · llm · intent_rules · tools · solver · ranker · planner · phrasing · simulation  (Darius)
+    ├── load.py        RoutedLoadService (routed load, record_recommendation, simulate_groups hook)            (Bogdan)
     └── prompts/       intent_system.md, intent_schema.json, phrasing_ro/en.json, demo_prompts.json, safety_guidance.json  (David)
 ```
 
@@ -191,13 +194,14 @@ The two backend developers never import each other's `service.py`. All cross-mod
 ```mermaid
 flowchart LR
   subgraph Darius
+    ORCH["ai/orchestrator"]
+    SIM["ai/simulation.py"]
+  end
+  subgraph Bogdan
     CLK["core/clock.py<br/>ClockService"]
     CACHE["core/cache.py<br/>LiveCache"]
     LOAD["ai/load.py<br/>RoutedLoadService"]
     LIVE["modules/live<br/>/bootstrap, /live-state"]
-    ORCH["ai/orchestrator"]
-  end
-  subgraph Bogdan
     Q["queues/service.py<br/>QueueService"]
     O["organizer/service.py<br/>OfferService"]
     N["news/service.py<br/>NewsService"]
@@ -213,9 +217,9 @@ flowchart LR
 
 | Protocol | Implemented by | Used by |
 |---|---|---|
-| `ClockService` | Darius, `core/clock.py` | Everyone; Bogdan's `/organizer/clock` calls `set_clock` |
-| `LiveCache` | Darius, `core/cache.py` | Bogdan calls `invalidate()` at the end of **every** mutation that changes `/live-state` |
-| `RoutedLoadService` | Darius, `ai/load.py` | Bogdan's `/organizer/simulate-groups` calls `simulate_groups` |
+| `ClockService` | Bogdan, `core/clock.py` | Everyone; Bogdan's `/organizer/clock` calls `set_clock` |
+| `LiveCache` | Bogdan, `core/cache.py` | Every mutation that changes `/live-state` ends with `invalidate()`; Darius calls it after each `record_recommendation` |
+| `RoutedLoadService` | Bogdan, `ai/load.py` | Darius's orchestrator calls `record_recommendation` and `get_routed_load`; `/organizer/simulate-groups` calls `simulate_groups`, which runs Darius's `ai/simulation.py` |
 | `QueueReadService` → `QueueService` | Bogdan, `modules/queues/service.py` | `/live-state`, AI tools, ranker |
 | `OfferReadService` → `OfferService` | Bogdan, `modules/organizer/service.py` | `/live-state`, AI tools, ranker |
 | `NewsReadService` → `NewsService` | Bogdan, `modules/news/service.py` | `/live-state` |
@@ -239,8 +243,8 @@ sequenceDiagram
   participant Org as Organizer web
   participant R as /organizer/* (Bogdan)
   participant DB as Supabase
-  participant C as LiveCache (Darius)
-  participant L as /live-state (Darius)
+  participant C as LiveCache (Bogdan)
+  participant L as /live-state (Bogdan)
   participant P as Phone
   Org->>R: POST /organizer/surge (X-Organizer-Key)
   R->>DB: upsert organizer_overrides
@@ -278,11 +282,11 @@ flowchart LR
 
 | # | Method | Path | Owner | Auth | Tag |
 |---|---|---|---|---|---|
-| 1 | GET | `/api/v1/health` | Darius | none | P0 |
-| 2 | GET | `/api/v1/bootstrap` | Darius | Persona | P0 |
-| 3 | GET | `/api/v1/live-state` | Darius | Persona or Organizer | P0 |
+| 1 | GET | `/api/v1/health` | Bogdan | none | P0 |
+| 2 | GET | `/api/v1/bootstrap` | Bogdan | Persona | P0 |
+| 3 | GET | `/api/v1/live-state` | Bogdan | Persona or Organizer | P0 |
 | 4 | GET | `/api/v1/food/search` | Darius | Persona | P0 |
-| 5 | GET | `/api/v1/locations/route` | Darius | Persona | P1 |
+| 5 | GET | `/api/v1/locations/route` | Bogdan | Persona | P1 |
 | 6 | POST | `/api/v1/ai/chat` | Darius | Persona | P0 |
 | 7 | POST | `/api/v1/ai/voice` | Darius | Persona | P0 |
 | 8 | POST | `/api/v1/queues/report` | Bogdan | Persona | P0 |
@@ -308,16 +312,19 @@ Auth headers: `X-Demo-Persona: <persona UUID>` (fails `401 invalid_persona`), `X
 |---|---|---|
 | `MAP.md`, `docs/ARCHITECTURE.md`, `docs/tasks/**` | Bogdan (Lead) — changes only via contract PR | `main` |
 | `mobile/**` | Pana | `feat/mobile` |
-| `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,lineup,locations,food,transport}/**`, `backend/app/ai/**` (not `prompts/`), `backend/scripts/**`, `backend/tests/test_core_*.py`, `backend/requirements.txt`, `backend/Procfile`, `backend/.env.example`, root `package.json` + `.gitignore` (Wave 0) | Darius | `feat/backend-core` |
+| `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,locations}/**`, `backend/app/ai/load.py`, `backend/scripts/**`, `backend/tests/{conftest,test_core_dijkstra,test_core_clock}.py`, `backend/requirements.txt`, `backend/Procfile`, `backend/.env.example`, root `package.json` + `scripts/` + `.gitignore` | Bogdan (core takeover, 12 Dec) | `main` |
 | `backend/app/modules/{queues,wallet,news,plans,organizer}/**`, `backend/tests/test_community_*.py`, `organizer-web/**` | Bogdan | `feat/organizer` |
-| `supabase/**`, `shared/fixtures/**`, `backend/app/ai/prompts/**`, `docs/**` (except the Lead files above), `README.md` | David | `feat/data` |
+| `backend/app/ai/**` (not `load.py`, not `prompts/`), `backend/app/modules/{food,lineup,transport}/**`, `backend/tests/test_core_{solver,ranker,ai,planner}.py` | Darius | `feat/ai-engine` |
+| `supabase/**`, `shared/fixtures/**`, `backend/app/ai/prompts/**`, `docs/**` (except the Lead files above), `README.md` | David | `feat/data` (merged into `main` when needed) |
+
+New dependencies, config constants and `contracts.py` changes go through Bogdan.
 
 **Merge cadence at each checkpoint (§3.3):** `git fetch origin` → `git rebase origin/main` → fence check (must print nothing) → local smoke → push → PR → merge commit (no squash, no force-push to `main`).
 
 | Branch | Local smoke before merge |
 |---|---|
 | `feat/mobile` | `npx tsc --noEmit` and `npx expo-doctor` in `mobile/` |
-| `feat/backend-core`, `feat/organizer` | `pytest backend/tests -q` and `python -c "import app.main"` in `backend/`; plus `npm run build` in `organizer-web/` for Bogdan |
+| `feat/ai-engine`, `feat/organizer` | `pytest backend/tests -q` and `python -c "import app.main"` in `backend/`; plus `npm run build` in `organizer-web/` for Bogdan |
 | `feat/data` | `python -m json.tool` on every fixture; re-run both SQL files on a scratch schema |
 
 **Contract changes** (`MAP.md`, `contracts.py`): proposed in team chat with the exact diff, acknowledged by all four, committed by the Lead as a PR titled `contract: <summary>`. After Hour 6 only additive optional fields.
@@ -326,15 +333,15 @@ Auth headers: `X-Demo-Persona: <persona UUID>` (fails `401 invalid_persona`), `X
 
 ## 5. Environments and secrets
 
-Real `.env` files are **never committed**. David creates the Supabase project and the Google AI Studio key and shares values privately.
+Real `.env` files are **never committed**, with one exception: `backend/.env` is on `main` at the team's request while the repo is private. Rotate the Supabase service-role key and the Gemini key before the repo is ever made public. David created the Supabase project and the Google AI Studio key.
 
 | File | Keys | Values come from |
 |---|---|---|
 | `backend/.env` | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | David (Supabase) |
-| | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_FALLBACK`, `GEMINI_AUDIO_MIME` | David (key) + Darius (model/MIME from smoke gates G3/G4) |
+| | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_FALLBACK`, `GEMINI_AUDIO_MIME` | David (key) + Bogdan (model/MIME from smoke gates G3/G4) |
 | | `ORGANIZER_KEY`, `APP_ENV`, `PORT`, `CORS_ALLOW_ORIGINS`, `LLM_TOTAL_BUDGET_SECONDS` | `.env.example` defaults |
-| `mobile/.env` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_LIVE_POLL_MS`, `EXPO_PUBLIC_DEFAULT_PERSONA_ID` | Darius (deployed URL) |
-| `organizer-web/.env` | `VITE_API_URL`, `VITE_ORGANIZER_KEY`, `VITE_POLL_MS` | Darius (deployed URL) |
+| `mobile/.env` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_LIVE_POLL_MS`, `EXPO_PUBLIC_DEFAULT_PERSONA_ID` | Bogdan (deployed URL) |
+| `organizer-web/.env` | `VITE_API_URL`, `VITE_ORGANIZER_KEY`, `VITE_POLL_MS` | Bogdan (deployed URL) |
 
 The same backend values go into the Railway/Render environment.
 
