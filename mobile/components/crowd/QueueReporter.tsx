@@ -4,7 +4,6 @@ import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { BrandBadge } from '../ui/BrandBadge';
 import { LiveDot } from '../ui/motion';
 import { Action, Card, Chip, HScroll, Icon, Label, Pill, ui } from '../ui/primitives';
@@ -49,7 +48,7 @@ function ReportPanel({ brand, onDone }: { brand: FoodBrand; onDone: () => void }
     onDone();
   };
 
-  return <Animated.View style={styles.panel} entering={FadeInDown.duration(260).easing(Easing.out(Easing.cubic))} exiting={FadeOut.duration(140)}>
+  return <View style={styles.panel}>
     {wait > 0 && <Label variant="caption" tint={color.amber}>You reported this stand a moment ago. Again in {wait} min.</Label>}
     <View style={styles.buckets}>
       {BUCKETS.map((item) => {
@@ -71,7 +70,7 @@ function ReportPanel({ brand, onDone }: { brand: FoodBrand; onDone: () => void }
       <Action title={bucket ? 'Send report' : 'Pick the wait'} icon="send" disabled={!bucket || wait > 0} style={{ flex: 1 }} onPress={send} />
       {stand && <Action title="Route" icon="navigation" secondary onPress={() => openMap({ kind: 'official', id: stand.id })} />}
     </View>
-  </Animated.View>;
+  </View>;
 }
 
 export function QueueReporter() {
@@ -111,12 +110,12 @@ export function QueueReporter() {
     {busiest.length > 0 && <View style={{ gap: 10 }}>
       <Label variant="micro" tint={color.accent2}>Longest lines now</Label>
       <HScroll contentContainerStyle={{ gap: 10 }}>
-        {busiest.map(({ brand, queue }, index) => <Animated.View key={brand.id} entering={FadeInDown.delay(index * 60).duration(320)}><Pressable onPress={() => setOpen(brand.id)} accessibilityRole="button"
+        {busiest.map(({ brand, queue }) => <Pressable key={brand.id} onPress={() => setOpen(brand.id)} accessibilityRole="button"
           style={[styles.busy, { borderColor: queueColor[queue!.level] + '88' }]}>
           <Label style={[styles.busyMinutes, { color: queueColor[queue!.level] }]}>{queue!.minutes}<Label variant="caption" tint={color.textMuted}> min</Label></Label>
           <Label variant="caption" numberOfLines={1}>{brand.name}</Label>
           <Label variant="micro" tint={color.textMuted}>{queue!.count} report{queue!.count > 1 ? 's' : ''}</Label>
-        </Pressable></Animated.View>)}
+        </Pressable>)}
       </HScroll>
     </View>}
 
@@ -127,11 +126,9 @@ export function QueueReporter() {
     </View>
     <Label variant="micro" tint={color.textMuted}>Nearest first</Label>
 
-    {rows.map(({ brand, stand, queue }, index) => {
+    {rows.map(({ brand, stand, queue }) => {
       const expanded = open === brand.id;
-      return <Animated.View key={brand.id} layout={LinearTransition.springify().damping(18).stiffness(180)}
-        entering={index < 10 ? FadeInDown.delay(120 + index * 45).duration(380).easing(Easing.out(Easing.cubic)) : FadeIn}>
-        <Card style={[styles.row, expanded && { borderColor: color.accent + '88' }]}>
+      return <Card key={brand.id} style={[styles.row, expanded && { borderColor: color.accent + '88' }]}>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${brand.name}, report queue`}
           onPress={() => setOpen(expanded ? null : brand.id)} style={[ui.row, { gap: 12 }]}>
           <BrandBadge brand={brand} size={44} />
@@ -148,8 +145,7 @@ export function QueueReporter() {
         {expanded && brand.menu.length > 0 && <Pressable onPress={() => openMenu(brand.id)} accessibilityRole="link">
           <Label variant="caption" tint={color.accent}>See the menu</Label>
         </Pressable>}
-        </Card>
-      </Animated.View>;
+        </Card>;
     })}
   </View>;
 }

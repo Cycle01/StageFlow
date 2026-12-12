@@ -3,12 +3,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { Heatmap } from '../../components/crowd/Heatmap';
 import { QueueReporter } from '../../components/crowd/QueueReporter';
-import { LiveDot, Meter, Reveal } from '../../components/ui/motion';
-import { Chip, HScroll, Label, Pill, RoundButton, Screen, TitleBar, ui } from '../../components/ui/primitives';
-import { LiquidGlass } from '../../components/ui/LiquidGlass';
+import { LiveDot, Meter } from '../../components/ui/motion';
+import { Moments } from '../../components/ui/Moments';
+import { Card, Chip, HScroll, Label, Pill, RoundButton, Screen, TitleBar, ui } from '../../components/ui/primitives';
 import { EVIDENCE_LABEL, RESEARCH_SOURCE } from '../../data/crowdResearch';
 import { atHour, crowdModel, festivalMode, heatTint, heatWord } from '../../services/crowdModel';
 import { useMapUi } from '../../stores/mapUi';
@@ -43,9 +42,8 @@ export default function CrowdScreen() {
       {HOURS.map((h) => <Chip key={String(h.value)} title={h.label} icon={h.value == null ? 'radio' : 'clock'} selected={heatHour === h.value}
         onPress={() => setUi({ heatHour: h.value })} />)}
     </HScroll>
-    <Reveal><Heatmap spots={spots} selected={picked} onSelect={(id) => setPicked(picked === id ? null : id)} /></Reveal>
-    {detail && <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(150)} layout={LinearTransition}>
-      <LiquidGlass tint={heatTint(detail.heat)} corner={8} style={styles.detail} glint={false}>
+    <Heatmap spots={spots} selected={picked} onSelect={(id) => setPicked(picked === id ? null : id)} />
+    {detail && <Card tint={heatTint(detail.heat)} style={styles.detail}>
         <View style={ui.between}>
           <Label style={styles.place} numberOfLines={2}>{detail.name}</Label>
           <Pill tint={heatTint(detail.heat)}>{heatWord(detail.heat)}</Pill>
@@ -55,25 +53,28 @@ export default function CrowdScreen() {
         <Label variant="caption" tint="#FFF4FACC">{detail.note}</Label>
         <Label variant="caption" tint={color.textMuted}>Usually busiest: {detail.peak}</Label>
         <View style={ui.wrap}>{detail.evidence.map((e) => <Pill key={e}>{EVIDENCE_LABEL[e]}</Pill>)}</View>
-      </LiquidGlass>
-    </Animated.View>}
-    <Reveal index={1}><View style={styles.pair}>
-      {hottest && <LiquidGlass style={styles.stat} tint={heatTint(hottest.heat)} corner={8}>
+    </Card>}
+    <View style={{ gap: 12 }}>
+      <Label accessibilityRole="header" variant="displayLg">Festival moments</Label>
+      <Moments />
+    </View>
+    <View style={styles.pair}>
+      {hottest && <Card style={styles.stat} tint={heatTint(hottest.heat)}>
         <View style={[ui.row, { gap: 6 }]}><LiveDot tint="#FF4D3D" /><Label variant="micro" tint="#FF8F7F">Busiest now</Label></View>
         <Label style={styles.place} numberOfLines={2}>{hottest.name}</Label>
         <Label variant="caption" tint={color.textMuted}>{heatWord(hottest.heat)}</Label>
-      </LiquidGlass>}
-      {calmest && <LiquidGlass style={styles.stat} tint={color.mint} corner={8} delay={1500}>
+      </Card>}
+      {calmest && <Card style={styles.stat} tint={color.mint}>
         <Label variant="micro" tint={color.mint}>Room to breathe</Label>
         <Label style={styles.place} numberOfLines={2}>{calmest.name}</Label>
         <Label variant="caption" tint={color.textMuted}>{heatWord(calmest.heat)}</Label>
-      </LiquidGlass>}
-    </View></Reveal>
+      </Card>}
+    </View>
     <Label variant="caption" tint={color.textMuted} style={{ fontSize: 12 }}>
       Heat is estimated from where crowds gathered in 2026 ({RESEARCH_SOURCE.toLowerCase()}), the time of night, live sets
       and your queue reports. Tap a spot to see why.
     </Label>
-    <Reveal index={2}><QueueReporter /></Reveal>
+    <QueueReporter />
   </Screen>;
 }
 

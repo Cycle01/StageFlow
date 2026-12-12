@@ -1,10 +1,7 @@
 // Crowd heatmap: the official NIBIRU map (venue only) with red heat where people gather, from the researched
-// hotspots and live signals (services/crowdModel.ts). Pools breathe slowly, faster when packed; tap one for why.
-import { memo, useEffect, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  Easing, ZoomIn, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming,
-} from 'react-native-reanimated';
+// hotspots and live signals (services/crowdModel.ts). Tap a spot for why.
+import { memo, useState } from 'react';
+import { Image, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { heatTint, heatWord, type HeatPoint } from '../../services/crowdModel';
 import { color, radius } from '../../theme/tokens';
@@ -14,22 +11,13 @@ const IMAGE = require('../../assets/map/nibiru_official_2026.jpg');
 const IW = 3840, IH = 2016;
 const VENUE = { x: 1400, y: 360, w: 2300, h: 1620 };
 
-function Pool({ spot, k, index }: { spot: HeatPoint; k: number; index: number }) {
-  const reduced = useReducedMotion();
-  const t = useSharedValue(0);
-  useEffect(() => {
-    if (reduced) return;
-    t.value = withRepeat(withTiming(1, { duration: 3800 - spot.heat * 2000,
-      easing: Platform.OS === 'web' ? Easing.linear : Easing.inOut(Easing.sin) }), -1, true);
-    return () => cancelAnimation(t);
-  }, [reduced, spot.heat, t]);
+function Pool({ spot, k }: { spot: HeatPoint; k: number }) {
   const size = spot.spread * (0.55 + spot.heat * 0.75) * k;
   const tint = heatTint(spot.heat);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: 0.88 + t.value * 0.2 }], opacity: 0.75 + t.value * 0.25 }));
   const id = `heat-${spot.id}`;
-  return <Animated.View pointerEvents="none" entering={ZoomIn.delay(120 + index * 60).duration(560)}
+  return <View pointerEvents="none"
     style={[styles.pool, { width: size, height: size, left: (spot.px - VENUE.x) * k - size / 2, top: (spot.py - VENUE.y) * k - size / 2 }]}>
-    <Animated.View style={[StyleSheet.absoluteFill, style]}>
+    <View style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%">
         <Defs>
           <RadialGradient id={id} cx="50%" cy="50%" r="50%">
@@ -41,8 +29,8 @@ function Pool({ spot, k, index }: { spot: HeatPoint; k: number; index: number })
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
-    </Animated.View>
-  </Animated.View>;
+    </View>
+  </View>;
 }
 
 export const Heatmap = memo(function Heatmap({ spots, selected, onSelect }: {
@@ -59,7 +47,7 @@ export const Heatmap = memo(function Heatmap({ spots, selected, onSelect }: {
         style={[styles.map, { width: IW * k, height: IH * k, left: -VENUE.x * k, top: -VENUE.y * k }]} />
       {/* Darken the bright official map so the heat reads as light on a night-time venue. */}
       <View style={styles.dim} pointerEvents="none" />
-      {ordered.map((spot, i) => <Pool key={spot.id} spot={spot} k={k} index={i} />)}
+      {ordered.map((spot) => <Pool key={spot.id} spot={spot} k={k} />)}
       {spots.map((spot) => {
         const on = selected === spot.id;
         return <Pressable key={spot.id} accessibilityRole="button" accessibilityLabel={`${spot.name}, ${heatWord(spot.heat)}`}

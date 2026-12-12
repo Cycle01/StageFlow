@@ -2,9 +2,12 @@
 // Each row is drawn twice side by side and slides by exactly one copy, so the loop is seamless.
 // Still (and scrollable) with Reduce Motion.
 import { memo, useEffect } from 'react';
-import { Image, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import { radius } from '../../theme/tokens';
+import { color, radius } from '../../theme/tokens';
+import { Icon, Label } from './primitives';
+
+export const PHOTO_FINDER_URL = 'https://poze.nibiru.net/';
 
 const PHOTOS: ImageSourcePropType[] = [
   require('../../assets/moments/m01.webp'), require('../../assets/moments/m02.webp'), require('../../assets/moments/m03.webp'),
@@ -40,9 +43,20 @@ function Row({ photos, reverse, speed }: { photos: ImageSourcePropType[]; revers
 
 export const Moments = memo(function Moments() {
   const half = Math.ceil(PHOTOS.length / 2);
-  return <View style={styles.wrap} accessibilityRole="image" accessibilityLabel="Photos from past NIBIRU and Beach, Please! festivals">
-    <Row photos={PHOTOS.slice(0, half)} speed={34} />
-    <Row photos={PHOTOS.slice(half)} speed={40} reverse />
+  return <View style={{ gap: 12 }}>
+    <View style={styles.wrap} accessibilityRole="image" accessibilityLabel="Photos from past NIBIRU and Beach, Please! festivals">
+      <Row photos={PHOTOS.slice(0, half)} speed={34} />
+      <Row photos={PHOTOS.slice(half)} speed={40} reverse />
+    </View>
+    <Pressable accessibilityRole="link" accessibilityLabel="Find yourself in the official festival photos at poze.nibiru.net"
+      onPress={() => void Linking.openURL(PHOTO_FINDER_URL).catch(() => {})} style={styles.note}>
+      <Icon name="camera" size={16} tint={color.accent2} />
+      <Label variant="caption" tint={color.textMuted} style={{ flex: 1 }}>
+        Were you at the festival? You might be in the official photos. Find yourself at{' '}
+        <Label variant="caption" tint={color.accent2}>poze.nibiru.net</Label>
+      </Label>
+      <Icon name="arrow-up-right" size={16} tint={color.accent2} />
+    </Pressable>
   </View>;
 });
 
@@ -53,4 +67,5 @@ const styles = StyleSheet.create({
   tile: { width: TILE, height: TILE, borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#1E0E1B',
     borderWidth: 1, borderColor: '#FFC4E12E' },
   image: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
 });
