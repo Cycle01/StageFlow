@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SavedPlan } from '../types/ai';
 import type { Bootstrap, LiveState, SessionSettings, Wallet } from '../types/api';
 
 interface Cache {
@@ -14,8 +15,8 @@ interface Cache {
   news_last_seen_at: string;
   report_cooldowns: Record<string, string>;
 }
-type CacheKey = keyof Cache | `wallet:${string}`;
-type CacheValue<Key extends CacheKey> = Key extends keyof Cache ? Cache[Key] : Wallet;
+type CacheKey = keyof Cache | `wallet:${string}` | `plan:${string}`;
+type CacheValue<Key extends CacheKey> = Key extends keyof Cache ? Cache[Key] : Key extends `plan:${string}` ? SavedPlan | null : Wallet;
 
 export async function readCache<Key extends CacheKey>(key: Key): Promise<CacheValue<Key> | null> {
   try {

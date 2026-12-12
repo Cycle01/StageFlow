@@ -7,16 +7,20 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, personaId: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, personaId: string, options: RequestInit = {}, timeoutMs = 3000): Promise<T> {
   const url = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
   if (!url) throw new ApiError('missing_api_url', 'Configure the StageFlow API URL to go live.');
   const signal = new AbortController();
-  const timeout = setTimeout(() => signal.abort(), 3000);
+  const timeout = setTimeout(() => signal.abort(), timeoutMs);
+  const headers = new Headers(options.headers);
+  headers.set('X-Demo-Persona', personaId);
+  // The native fetch implementation generates the multipart boundary for FormData.
+  if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
   try {
     const response = await fetch(`${url}/api/v1${path}`, {
       ...options,
       signal: signal.signal,
-      headers: { 'Content-Type': 'application/json', 'X-Demo-Persona': personaId, ...options.headers },
+      headers,
     });
     const json: unknown = await response.json().catch(() => null);
     if (!response.ok) {
@@ -27,6 +31,9 @@ export async function request<T>(path: string, personaId: string, options: Reque
     }
     if (json === null) throw new ApiError('invalid_response', 'StageFlow returned an invalid response.');
     return json as T;
+  } catch (error) {
+    if (signal.signal.aborted) throw new ApiError('timeout', 'Taking too long. Retry or tap a suggestion.');
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
