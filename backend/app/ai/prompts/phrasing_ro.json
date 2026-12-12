@@ -26,7 +26,7 @@
   "lineup.artist_done": "{artist} a cântat deja în seara asta.",
   "transport.next": "{route}: următoarele la {times}, {fare}. Stația e la {walk} min de mers.",
   "transport.last_warning": "Cel de la {time} e ultimul din noapte.",
-  "transport.rideshare": "Preluarea pentru ridesharing e la Gate B, la {walk} min de mers. Nu există orar: comandă din aplicația ta.",
+  "transport.rideshare": "Preluarea pentru ridesharing e la Gate B (intrarea de la plajă), la {walk} min de mers. Nu există orar: comandă din aplicația ta.",
   "offers.active": "Oferte active: {lines}.",
   "offers.line": "−{percent}% la {vendor} (coadă {queue} min, {walk} min de mers)",
   "offers.none": "Nicio ofertă flash acum.",

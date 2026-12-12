@@ -354,7 +354,7 @@ Real `.env` files are **never committed**, with one exception: `backend/.env` is
 | `mobile/.env` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_LIVE_POLL_MS`, `EXPO_PUBLIC_DEFAULT_PERSONA_ID` | Bogdan (deployed URL) |
 | `organizer-web/.env` | `VITE_API_URL`, `VITE_ORGANIZER_KEY`, `VITE_POLL_MS` | Bogdan (deployed URL) |
 
-The same backend values go into the Railway/Render environment.
+Railway needs no variables: the committed `backend/.env` is loaded by the app.
 
 ## 6. Local development (§8.1)
 

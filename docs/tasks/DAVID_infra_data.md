@@ -48,18 +48,18 @@ You own the **database**: schema, seed data, the reset script, and proving it's 
 >     - `select * from zone_edges order by id;` equals the §4.3 table (16 rows).
 >     - The G5 counts still hold (zones 10, edges 16, POIs 14, vendors 12, …).
 >   - Tell Bogdan **"re-seeded, restart Railway"**. After his restart, `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` must show **no WARN line** and **11/11 PASS**.
-> - [ ] **2. Prompts** (`backend/app/ai/prompts/`):
+> - [x] **2. Prompts** — *done by Bogdan 12 Dec evening, just review* (`backend/app/ai/prompts/`):
 >   - `phrasing_en.json` / `phrasing_ro.json` → `transport.rideshare` still says "Gate B". Change it to the new display name, `Gate B · Beach Entrance`.
 >   - Search all prompt files for old zone names (Hydration Central, Main Stage, Trap Stage, Electronic Tent, Food Court West/East, First Aid North, Shuttle Hub) and replace them with the new names from §4.2.
 >   - In `intent_system.md`, add one line: users may still say the old or generic names ("main stage", "trap stage", "the tent", "food court"). The model writes them as heard in `zone_query`; Python maps them (Darius adds the aliases).
-> - [ ] **3. QA docs**:
+> - [x] **3. QA docs** — *done by Bogdan 12 Dec evening, just review*:
 >   - `docs/QA_CHECKLIST.md` §3 and `docs/DEMO_RUNBOOK.md`: copy the expected values from the **new** `MAP.md` §8.5, for example:
 >     - Andrei's zone is **Central Plaza**
 >     - step 1: Street Burger West, `2 min walk`, `11 min total`
 >     - step 2: Veggie Lab East, `10 min total`
 >     - step 3: `46.40 RON`, `10 min total`, at Nibiru Arena with 1 min to spare. It's a **near-tie**: Veggie Lab East or Wrap & Roll West are both accepted.
 >   - In the 20-utterance list, change `Cum ajung la Main Stage?` to `Cum ajung la Nibiru Arena?` and add `How do I get to the main stage?`, which tests the old-name alias.
-> - [ ] **4. `docs/DECISIONS.md`**:
+> - [x] **4. `docs/DECISIONS.md`** — *done by Bogdan 12 Dec evening, just review*:
 >   - **G6 PASSED** 12 Dec 2026: `https://stageflow-production-82afcae4.up.railway.app` (Railway EU West), `smoke:api` 11/11.
 >   - Add **D-04**: venue switched to the real NIBIRU layout. The source is OpenStreetMap (ODbL) plus the official 2D map, and ids are unchanged.
 >   - Leave G4 (audio) pending: it's waiting for Pana's `.m4a` clip.

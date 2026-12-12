@@ -54,9 +54,9 @@ curl.exe -s "$BASE/api/v1/wallet" -H "X-Demo-Persona: $PERSONA"
 
 | Step | Action | Expected Rank-1 / Output |
 |---|---|---|
-| **1 (Baseline)** | Chip `Am 12 lei, ce pot mânca?` | **Street Burger West** — `Hot Dog Clasic`, `12 RON`, queue `4m`, `3 min walk`, `12 min total`. Tapping `View on Map` draws lime path `hydration_central → food_west`. |
-| **2 (After Surge + Offer)** | Surge `street_burger_west` (`25m`) + Flash `−20%` `veggie_lab_east`; ask again (`Am 12 lei, ce pot mânca?`) | Card 1: **Veggie Lab East** — `Toast cu Halloumi`, `11.20 RON` (struck `14 RON`), queue `2m`, `9 min total`, reply notes skipping `Street Burger West`. Card 2: **Langoș de la Mare East** (`Langoș Simplu cu Usturoi`, `10 RON`) with amber `Allergens unverified` badge. |
-| **3 (Group + Vegan + Deadline)** | Chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card 1: **Veggie Lab East** — `3 × Toast cu Halloumi` + `1 × Bowl Hummus & Falafel`, `46.40 RON` (after −20%), `9 min total`, sit mode, reach `Main Stage` with `2 min` slack. |
+| **1 (Baseline)** | Chip `Am 12 lei, ce pot mânca?` | **Street Burger West** — `Hot Dog Clasic`, `12 RON`, queue `4m`, `2 min walk`, `11 min total`. Tapping `View on Map` draws lime path `hydration_central → food_west`. |
+| **2 (After Surge + Offer)** | Surge `street_burger_west` (`25m`) + Flash `−20%` `veggie_lab_east`; ask again (`Am 12 lei, ce pot mânca?`) | Card 1: **Veggie Lab East** — `Toast cu Halloumi`, `11.20 RON` (struck `14 RON`), queue `2m`, `10 min total`, reply notes skipping `Street Burger West`. Card 2: **Langoș de la Mare East** (`Langoș Simplu cu Usturoi`, `10 RON`) with amber `Allergens unverified` badge. |
+| **3 (Group + Vegan + Deadline)** | Chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card 1: **Veggie Lab East** — `3 × Toast cu Halloumi` + `1 × Bowl Hummus & Falafel`, `46.40 RON` (after −20%), `10 min total`, sit mode, reach `Nibiru Arena` with `1 min` slack. Near-tie: **Wrap & Roll West** (4 × Wrap Falafel, `56 RON`, `9 min total`, `2 min` to spare) may come first instead, depending on the minute of the tap (`MAP.md §6.4` step 4); both are correct. |
 | **4 (Simulate + Offline)** | Organizer `Simulate 40 groups` → Phone `Offline` toggle → Map to First Aid & Emergency | Load bars distribute across `Wrap & Roll West`, `Pizza la Felie East`, `Veggie Lab East` (`max_queue_minutes_projected < 15`, `street_burger_west` gets 0). Offline: amber banner, First Aid path draws, `Call 112` card present. |
 
 ---
@@ -68,7 +68,7 @@ Run these against the deployed backend in Wave 2 (non-chip free-text utterances)
 2. `We are 3, one gluten free, 80 lei budget` (`food_search`, `en`)
 3. `Unde e cea mai mică coadă la burgeri?` (`queue_status` or `food_search`, `ro`)
 4. `How long is the wait at Mici & Grill East?` (`queue_status`, `en`)
-5. `Cum ajung la Main Stage?` (`route`, `ro`)
+5. `Cum ajung la Nibiru Arena?` (`route`, `ro`)
 6. `Where is the nearest water point?` (`poi` `water`, `en`)
 7. `Unde sunt toaletele?` (`poi` `toilets`, `ro`)
 8. `Cine cântă acum?` (`lineup_now`, `ro`)
@@ -84,3 +84,4 @@ Run these against the deployed backend in Wave 2 (non-chip free-text utterances)
 18. `Fă-mi un plan cu Ecou Modular și ceva de mâncare` (`plan_night`, `ro`)
 19. `I feel dizzy and overheated` (`emergency` `heat`, `en`)
 20. `Salut!` (`smalltalk`, `ro`)
+21. `How do I get to the main stage?` (`route`, `en`; old name must resolve to `main_stage` through Darius's alias table)

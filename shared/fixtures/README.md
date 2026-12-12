@@ -1,6 +1,6 @@
 # shared/fixtures
 
-Frozen JSON fixtures copied verbatim from `MAP.md`. **These files are the source of truth**
+Frozen JSON fixtures copied verbatim from `MAP.md` (rebuild with `npm run fixtures:regen`, never by hand). **These files are the source of truth**
 for demo data: backend tests and the mobile offline engine read them. The mobile app keeps its
 own copy, refreshed with:
 
@@ -28,9 +28,9 @@ and `backend/app/ai/prompts/demo_prompts.json` (= `bootstrap.demo_prompts` + pre
 ```json
 {
   "zone_ids": ["main_stage", "trap_stage", "..."],
-  "minutes": {"<from_zone_id>": {"<to_zone_id>": 8}},
+  "minutes": {"<from_zone_id>": {"<to_zone_id>": 7}},
   "reference_paths": [
-    {"from": "trap_stage", "to": "main_stage", "path_zone_ids": ["trap_stage", "first_aid_north", "main_stage"], "walking_minutes": 8}
+    {"from": "trap_stage", "to": "main_stage", "path_zone_ids": ["trap_stage", "food_east", "main_stage"], "walking_minutes": 7}
   ]
 }
 ```
