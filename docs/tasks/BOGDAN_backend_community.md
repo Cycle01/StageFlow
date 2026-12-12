@@ -3,11 +3,32 @@
 **MAP.md role:** Agent 3 — Community Backend & Organizer Web, plus Team Lead · **Branch:** `feat/organizer`
 **Read first:** `MAP.md` §2.2–§2.5 (tokens, thresholds), §3 (fence + `contracts.py` seam rules), §4.1 (dynamic tables), §5.1, §5.7–§5.9 (your payloads), §6.1 (effective queue rule), §8, boot prompt §9.3. Overview: [ARCHITECTURE.md §2.2, §3.2](../ARCHITECTURE.md).
 
+## ⚠️ Core takeover (12 Dec 2026): you now own the backend core
+
+Darius was offline, so you built the core. He now works only on the food engine + AI copilot ([DARIUS_backend_core.md](DARIUS_backend_core.md), rewritten from zero).
+
+- [x] Wave 0: root `package.json` (§8.1 scripts), `scripts/py.mjs`, `scripts/setup.mjs`, `.gitignore`, `backend/requirements.txt`, `Procfile`, `.env.example`.
+- [x] `core/`: contracts (exactly §3.4), config (all §6.1 constants), auth, errors (§5.8), db, pack (fixture fallback), clock, cache.
+- [x] `main.py` with all routers + `contracts.services` wiring.
+- [x] `live` module: `/health`, `/bootstrap`, `/live-state`. `/bootstrap` checked against `bootstrap.json` on the real DB (static part identical).
+- [x] Dijkstra + `/locations/route` (`tests/test_core_dijkstra.py`: 100 pairs + 4 reference paths).
+- [x] `ai/load.py` RoutedLoadService (real reads/writes; `simulate_groups` waits for Darius's `ai/simulation.py`).
+- [x] Placeholders `food/router.py`, `ai/router.py` (503) for Darius to replace. Empty `lineup` / `transport` routers.
+- [x] Shared fixtures (`shared/fixtures/*.json` from MAP.md) + `ai/prompts/demo_prompts.json` (9 pre-parsed intents) and `safety_guidance.json`.
+- [x] G3: `backend/scripts/smoke_gemini.py` passes on both models (fallback slow: ~31 s with default thinking).
+- [x] 48 backend tests pass (`npm test`).
+- [ ] Commit the core to `main` (the one allowed direct commit), then send Darius `git bundle create stageflow.bundle main`.
+- [ ] G6: deploy to Railway (root `backend/`, start command from `Procfile`, env vars from `backend/.env`), share `https://…/api/v1/health` with Pana. Set it as your panel's `VITE_API_URL`.
+- [ ] G4: run `npm run smoke:gemini -- clip.m4a` once Pana sends the clip; set `GEMINI_AUDIO_MIME`, or `VOICE_ENABLED=false`.
+- [ ] Receive Darius's handovers (hotspot push / bundle / zip), review, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
+
+Extended fence (now permanent unless the team decides otherwise): `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,locations}/**`, `backend/app/ai/load.py`, `backend/scripts/**`, `backend/tests/{conftest,test_core_dijkstra,test_core_clock}.py`, root `package.json` / `scripts/` / `.gitignore`, `backend/requirements.txt`, `backend/Procfile`, `backend/.env.example`. Contract changes and new dependencies now come to you.
+
 ## Your fence
 
 - ✅ You may edit: `backend/app/modules/{queues,wallet,news,plans,organizer}/**`, `backend/tests/test_community_*.py`, `organizer-web/**`.
 - ❌ Never edit: `backend/app/main.py`, `backend/app/core/**`, `backend/app/ai/**`, `backend/requirements.txt`, `mobile/**`, `supabase/**`, `shared/**`, `docs/**`.
-- Need a dependency or a `contracts.py` change? Ask Darius in team chat.
+- Dependencies and `contracts.py` changes are yours now (see the takeover section).
 - Fence check before every merge (must print nothing):
   ```bash
   git diff --name-only origin/main...HEAD | grep -vE '^(backend/app/modules/(queues|wallet|news|plans|organizer)/|backend/tests/test_community_|organizer-web/)'
@@ -18,10 +39,10 @@
 
 | What | From | When |
 |---|---|---|
-| Wave 0 bootstrap commit (contracts, auth, errors, your module stubs) | Darius | ~H1 |
+| Wave 0 bootstrap commit | you (done locally, commit pending) | now |
 | Supabase schema + seed (dynamic tables exist) | David | H0–H1 |
-| Deployed backend URL (`VITE_API_URL`) | Darius | H2 |
-| `ClockService.set_clock`, `LiveCache.invalidate`, `RoutedLoadService.simulate_groups` | Darius | Wave 1 / Wave 3 |
+| Deployed backend URL (`VITE_API_URL`) | you (G6) | now |
+| `ai/simulation.py` for the Simulate button | Darius | Wave 3 |
 
 ## Lead duties
 

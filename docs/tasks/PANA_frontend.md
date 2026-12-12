@@ -3,6 +3,57 @@
 **MAP.md role:** Agent 1 — Mobile & Design System · **Branch:** `feat/mobile`
 **Read first:** `MAP.md` §2 (design system, stack, voice rules), §3.1 (mobile tree), §5 (API), §6.6 (cards), §7 (offline/adapter), §8.1.1 (Android emulator preview in VS Code), §8.3, boot prompt §9.1. Overview: [ARCHITECTURE.md §2.1](../ARCHITECTURE.md#21-mobile-app-pana--mobile).
 
+## ⚠️ Update — 12 Dec 2026: page specs + backend status
+
+**Darius has no internet.** Bogdan built the whole backend core and now owns the deploy. Darius works only on the AI (see [DARIUS_backend_core.md](DARIUS_backend_core.md)). For you this means:
+
+- **The backend URL comes from Bogdan.** Until he shares the deployed one, use mocks (`EXPO_PUBLIC_USE_MOCKS=true`) or his local backend: `npm run dev:backend` on the same machine, reached from the Android emulator at `http://10.0.2.2:8000` (§8.1.1).
+- **Ready now, tested on the real database:** `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`, plus `GET /locations/route` (parity check for your Dijkstra). Flip these to `live` as soon as you have a URL.
+- **Still on mocks:** `aiChat`, `aiVoice` (they answer `503 upstream_unavailable` until Darius's AI lands). `GET /food/search` is also 503; you don't call it (the Food Court is computed on the phone).
+- **Fixtures exist now** in `shared/fixtures/` (copied byte-for-byte from MAP.md): `bootstrap.json`, `live_state.json`, `live_state_surge.json`, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `wallet_demo.json`, `error_envelope.json`, and `walking_matrix.json` (`{zone_ids, minutes[from][to], reference_paths}`) for your Dijkstra parity test. Copy them into `mobile/mocks/` with `scripts/sync-fixtures.mjs` (§3), never hand-edit the copies.
+- **Real `/bootstrap` = `bootstrap.json`.** The static part is identical field for field, so a screen that works on the mock works on live data.
+
+### Page specs — one per tab (build mockups from these, then plug in real data)
+
+| Tab | Spec | Also covers |
+|---|---|---|
+| Live | [docs/frontend/LIVE_TAB.md](../frontend/LIVE_TAB.md) | News screen, Transport screen |
+| Map | [docs/frontend/MAP_TAB.md](../frontend/MAP_TAB.md) | Food Court Directory, Vendor Menu, PinSheet, ZoneSheet, ReportQueueSheet, Dijkstra |
+| AI | [docs/frontend/AI_TAB.md](../frontend/AI_TAB.md) | every result card, action dispatcher, VoiceRecorder, Smart Finder, Emergency screen |
+| Wallet | [docs/frontend/WALLET_TAB.md](../frontend/WALLET_TAB.md) | AddExpenseSheet, My Plan, Settings |
+
+Each spec lists, per block: the exact data fields, where they come from (pack, live store, endpoint, or local computation), refresh rules, empty, offline and error states, a TypeScript view model, the mock fixture, and acceptance values at the demo pin. The specs say nothing about fonts or colours: **keep the visual design of your current mockup** and apply only the spacing and sizes from `MAP.md` §2.3 that the specs repeat.
+
+## How every page is built
+
+The same five rules apply to all four tabs, so that a page built on mocks switches to real data without touching the screen code.
+
+1. **Screens → selectors → stores → `api.ts`.** A screen calls one hook, e.g. `useLiveTabVM()`, which runs a **pure selector** in `mobile/selectors/<tab>.ts` over `(pack, live, session, festivalNow)` and returns a view model. Screens never read raw API JSON, never call `fetch` or AsyncStorage (§7.2).
+2. **Three data sources, one switch.** `services/api.ts` resolves each call as **Offline → Mock → Live** (§7.2). `ENDPOINT_SOURCE = { bootstrap, liveState, aiChat, aiVoice, queuesReport, wallet, walletExpenses, plans, news }`, each `'mock' | 'live'`. Flipping an endpoint is a one-word change. `EXPO_PUBLIC_USE_MOCKS=true` forces all to mock.
+3. **Local first.** Now Playing, countdowns, Transport, the Food Court directory and map routing are always computed on the phone from the pack + live store + festival clock (identical online and offline). Only the AI uses the server solver.
+4. **Two clocks.** Festival time = `Date.now() + clock_offset_ms` (from `live.clock.festival_now`, §7.5) for lineup, countdowns and transport. Real time (`Date.now()`) for offer/voucher expiry and report cooldowns. Display in `Europe/Bucharest`.
+5. **Unit-test the selectors** against the mock fixtures at the demo pin (each spec's §"Acceptance" lists the expected values).
+
+### Shared shell (all tabs)
+
+| Element | Size / spacing (§2.3) | Data and behaviour |
+|---|---|---|
+| **Header** (`components/ui/Header.tsx`) | height `52` + safe-area top, horizontal padding `16` | Logo (long-press in mock mode swaps `live_state.json` ↔ `live_state_surge.json`) · **zone pill** = `pack.zones[session.zone_id].name` → opens ZoneSheet (emoji allowed in this pill) · **Offline pill** toggles `sf:v1:offline_forced` (haptic `impactAsync(Heavy)`) · settings button → `/settings` (persona switcher). Header shows the current persona. |
+| **Tab bar** | height `64` + safe-area bottom. Centre AI button: circle `56`, raised `12` | Live · Map · AI (centre) · Wallet |
+| **Offline banner** (`components/ui/OfflineBanner.tsx`) | full width under the header, padding `12` / `16` | forced: `Offline Festival Mode — data from HH:MM` + `Go live` · network: `No connection — showing data from HH:MM` (§7.4) |
+| **Toasts** (`components/ui/Toast.tsx`) | bottom, above the tab bar | `error.message` from the envelope (§5.8) · offline mutation: `You're offline — this needs a connection.` · voice failure: `Voice unavailable — type or tap a prompt.` |
+| **Polling** | — | `/live-state` every 5 s in the foreground, one request in flight, 3 s timeout, `network_down` after 2 failures, extra fetch on focus, foreground and after every mutation (§7.4) |
+| **Spacing defaults** | screen padding `16` · card padding `16` · gap between cards `12` · touch target ≥ `48 × 48` · radius badges `8`, cards/inputs `12`, sheets/hero `20`, pills `999` · space scale `4, 8, 12, 16, 20, 24, 32, 40` | |
+| **Card anatomy** (§2.6, structure only) | row 1 title + key number · row 2 pills in fixed order · row 3 detail list · row 4 warnings · row 5 max 2 actions, `48` high | used by every card, row and sheet |
+
+### Order of work from now
+
+1. Shell + data layer on mocks (if not done): `types/api.ts`, `api.ts` with `ENDPOINT_SOURCE`, stores, `clock.ts`, `storage.ts`, header, tab bar, banner.
+2. **Live tab** and **Map tab** fully on mocks (P0 for the demo opening and the surge moment).
+3. **AI tab** cards on the §6.6 examples + chips path on `ai_chat_demo.json` / `ai_voice_demo.json`.
+4. **Wallet tab** Budget → flip `wallet`, `walletExpenses` to live first (backend ready).
+5. Offline Smart Finder, Emergency screen, VoiceRecorder, then P1 screens (News, Transport, My Plan, Settings editing).
+
 ## Your fence
 
 - ✅ You may edit: `mobile/**` only.
@@ -19,7 +70,7 @@
 
 1. Make sure everything lives under `mobile/`.
 2. `git clone` the repo, `git checkout -b feat/mobile`, move your work into `mobile/`, commit, push.
-3. When Darius pushes the Wave 0 bootstrap commit, `git fetch && git rebase origin/main`. You won't conflict because you only touch `mobile/`.
+3. When the Wave 0 bootstrap commit lands on `main` (now made by Bogdan), `git fetch && git rebase origin/main`. You won't conflict because you only touch `mobile/`.
 
 ## Depends on
 
@@ -27,7 +78,8 @@
 |---|---|---|---|
 | `shared/fixtures/bootstrap.json`, `live_state.json` | David | ~H1 | Build shell, tokens, fonts, components |
 | `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `walking_matrix.json`, `live_state_surge.json`, `wallet_demo.json`, `error_envelope.json` | David | H1–H6 | Shapes are printed in MAP §5.2–§5.9 |
-| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | Darius | H2 (health), H6 (real data) | `EXPO_PUBLIC_USE_MOCKS=true`, or a local backend at `http://10.0.2.2:8000` from the emulator (§8.1.1) |
+| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | **Bogdan** (taking over from Darius, who is offline) | as soon as the bootstrap is deployed | `EXPO_PUBLIC_USE_MOCKS=true`, or a local backend at `http://10.0.2.2:8000` from the emulator (§8.1.1) |
+| `/ai/chat`, `/ai/voice` live | Darius (via Bogdan's handover) | later | stay on `ai_chat_demo.json` / `ai_voice_demo.json` mocks |
 
 ## Wave 0 — H0–H1 `[P0]`
 

@@ -1,0 +1,19 @@
+{
+  "name": "stageflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "STAGEFLOW monorepo dev scripts (MAP.md §8.1)",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -n backend,organizer -c auto \"npm run dev:backend\" \"npm run dev:organizer\"",
+    "dev:backend": "node scripts/py.mjs --cwd backend -m uvicorn app.main:app --reload --port 8000 --workers 1",
+    "dev:organizer": "npm --prefix organizer-web run dev",
+    "dev:mobile": "cd mobile && npx expo start",
+    "dev:mobile:tunnel": "cd mobile && npx expo start --tunnel",
+    "test": "node scripts/py.mjs -m pytest backend/tests -q",
+    "smoke:gemini": "node scripts/py.mjs backend/scripts/smoke_gemini.py"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}

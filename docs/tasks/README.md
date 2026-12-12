@@ -2,6 +2,8 @@
 
 > Contract: [`MAP.md`](../../MAP.md) (frozen, wins every disagreement). Overview: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
 
+> **12 Dec 2026:** Darius is offline (no Wi-Fi). Bogdan built the whole backend core (Wave 0, `core/`, `main.py`, `live`, `locations`, routed load, fixtures, G3) and owns the deploy. Darius restarts from zero on the food engine + AI copilot only: [DARIUS_backend_core.md](DARIUS_backend_core.md). Pana's per-tab page specs are in [`docs/frontend/`](../frontend/).
+
 ## Who is who
 
 | Person | Role | MAP.md role | Branch | Task file |

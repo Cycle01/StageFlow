@@ -1,80 +1,109 @@
-# Darius — Backend 1 (Core, Graph & AI Orchestrator)
+# Darius — Backend 1 (Food Engine & AI Orchestrator)
 
-**MAP.md role:** Agent 2 — Backend Core, Graph & AI Orchestrator · **Branch:** `feat/backend-core`
-**Read first:** `MAP.md` §2.8–§2.10, §3 (fence + `contracts.py`), §4 (schema, graph), §5 (API), §6 (constants, tools, solver, ranker, intent, cards), §8, boot prompt §9.2. Overview: [ARCHITECTURE.md §3](../ARCHITECTURE.md#3-backend-architecture).
+> ## ⚠️ Rewritten 12 Dec 2026: you start from zero on a smaller scope
+>
+> You have had no internet, so **Bogdan built and tested the whole backend core** to unblock the team. Everything below the "Done by Bogdan" table already exists and runs against the real Supabase. **Throw away any local `main.py` / `core/` you wrote** (or send it to Bogdan if it contains something the canonical core lacks). Your job is now only the food engine and the AI copilot, which are pure Python and can be written and tested **fully offline**.
 
-## Your fence
+**MAP.md role:** Agent 2 (reduced) · **Branch:** `feat/ai-engine` (new name, created from `main` after the core commit)
+**Read first:** `MAP.md` §3.4 (contracts), §4.3 (graph), §5.4–§5.6 (food search, chat, voice), §6 (constants, tools, solver, ranker, intent, cards, planner, phrasing), boot prompt §9.2. Overview: [ARCHITECTURE.md §3](../ARCHITECTURE.md#3-backend-architecture).
 
-- ✅ You may edit: `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,lineup,locations,food,transport}/**`, `backend/app/ai/**` **except** `prompts/`, `backend/scripts/**`, `backend/tests/test_core_*.py`, `backend/requirements.txt`, `backend/Procfile`, `backend/.env.example`. Wave 0 only: root `package.json`, `.gitignore`, and stubs for Bogdan's five modules.
-- ❌ Never edit (after Wave 0): `backend/app/modules/{queues,wallet,news,plans,organizer}/**`, `backend/app/ai/prompts/**`, `mobile/**`, `organizer-web/**`, `supabase/**`, `shared/**`, `docs/**`.
-- Fence check before every merge (both must print nothing):
-  ```bash
-  git diff --name-only origin/main...HEAD | grep -vE '^(backend/app/main\.py|backend/app/core/|backend/app/modules/(live|lineup|locations|food|transport)/|backend/app/ai/|backend/scripts/|backend/tests/test_core_|backend/requirements\.txt|backend/Procfile|backend/\.env\.example)'
-  git diff --name-only origin/main...HEAD | grep '^backend/app/ai/prompts/'
-  ```
-- Local smoke: `pytest backend/tests -q` and `python -c "import app.main"` in `backend/`.
-- Bogdan asks you for any new Python dependency; you add it to `requirements.txt`.
+## Done by Bogdan (do not rewrite; ask him for changes)
 
-## Depends on
-
-| What | From | When |
+| What | Where | Status |
 |---|---|---|
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, schema + seed applied (G5) | David | H0–H1 |
-| `GEMINI_API_KEY` (Google AI Studio) | David | H0 |
-| `.m4a` clip from G2 | Pana | H0–H1 |
-| Fixtures (`bootstrap.json`, `live_state.json`, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`) | David | H1–H6 |
-| `ai/prompts/*` (intent system prompt, schema, phrasing RO/EN, demo prompts, safety guidance) | David | by H6 |
+| Wave 0: root `package.json` (§8.1 scripts), `.gitignore`, `scripts/py.mjs`, `scripts/setup.mjs`, `requirements.txt`, `Procfile`, `.env.example` | root, `backend/` | ✅ |
+| `core/contracts.py` (exactly §3.4), `config.py` (every §6.1 constant), `auth.py`, `errors.py` (§5.8), `db.py` | `backend/app/core/` | ✅ |
+| `core/pack.py` (festival pack, loaded once, falls back to `shared/fixtures/bootstrap.json`), `clock.py` (ClockService), `cache.py` (LiveCache + `state_version`) | `backend/app/core/` | ✅ |
+| `main.py`: all routers under `/api/v1`, CORS, gzip, `contracts.services` wired once | `backend/app/main.py` | ✅ |
+| `GET /health`, `/bootstrap`, `/live-state`: identical to `bootstrap.json` field for field (checked against the real DB) | `modules/live/` | ✅ |
+| Dijkstra + `GET /locations/route`: all 100 pairs + the 4 reference paths pass | `modules/locations/service.py`, `tests/test_core_dijkstra.py` | ✅ |
+| `RoutedLoadService`: routed load (latest event per actor, 10 real min), `record_recommendation`, `project_queue`, `load_level` | `ai/load.py`, `tests/test_core_clock.py` | ✅ (only `simulate_groups` waits for you, see Wave 3) |
+| Queues, wallet, news, plans, organizer (Bogdan's own modules) | `modules/{queues,wallet,news,plans,organizer}/` | ✅ |
+| Shared fixtures + walking matrix, `demo_prompts.json` with the 9 pre-parsed intents, `safety_guidance.json` | `shared/fixtures/`, `ai/prompts/` | ✅ |
+| **Gate G3** (`backend/scripts/smoke_gemini.py`): both chips parse on both models | | ✅ primary `gemini-3.5-flash-lite` ~1 s · fallback `gemini-3.8-flash` **~31 s** with default thinking |
+| Gate G4 (audio) | | ⏳ waiting for Pana's `.m4a` clip |
+| Gate G6 (Railway deploy) | | Bogdan |
+| Placeholders that answer `503 upstream_unavailable` until your code replaces them | `modules/food/router.py`, `ai/router.py` | yours to replace |
 
-**Others wait on you:** your Wave 0 commit unblocks Bogdan (module stubs) and everyone's branches; your deployed URL (G6) unblocks Pana and Bogdan's panel.
+48 backend tests pass (`npm test`).
 
-## Wave 0 — H0–H1 `[P0]` — the only direct commit to `main`
+## Your fence (new)
 
-- [ ] Root `package.json` with the exact script names of §8.1 (`setup`, `dev`, `dev:backend`, `dev:organizer`, `dev:mobile`, `dev:mobile:tunnel`, `test`, `smoke:gemini`), `.gitignore` (ignore every `.env`).
-- [ ] Backend skeleton: `requirements.txt`, `Procfile`, `.env.example` exactly as §2.10.
-- [ ] `core/contracts.py` exactly as §3.4.
-- [ ] `core/config.py` with every constant of §6.1; model IDs only here + env.
-- [ ] `core/auth.py` (`require_persona`, `require_organizer`, `require_persona_or_organizer`), `core/errors.py` (envelope §5.8), `core/db.py` (supabase-py singleton).
-- [ ] `main.py`: app factory, CORS, gzip, all 10 module routers + `app.ai.router.router`, assigns `contracts.services` once.
-- [ ] Stub `router.py` / `schemas.py` / `service.py` for `queues`, `wallet`, `news`, `plans`, `organizer` that satisfy the protocols with baseline data, using the fixed class names `QueueService`, `OfferService`, `NewsService`.
-- [ ] Make sure `npm run dev` / `npm run dev:backend` serve on port 8000, so Pana's Android emulator reaches the local backend at `http://10.0.2.2:8000` (§8.1.1).
-- [ ] Push to `main`, tell the team, then create `feat/backend-core`.
-- [ ] **Gate G3:** `scripts/smoke_gemini.py` gets valid intent JSON for both chips' texts from both model IDs; print latency.
-- [ ] **Gate G4:** Pana's G2 clip transcribed by at least one model with `audio/mp4`, `audio/m4a` or `audio/aac`; set `GEMINI_AUDIO_MIME`.
-- [ ] **Gate G6:** create the Railway (or Render) project, set env vars, `/api/v1/health` answers on the public HTTPS URL **by H2**. Share the URL with Pana and Bogdan.
+- ✅ You may edit: `backend/app/ai/**` **except** `ai/load.py` and `ai/prompts/**` · `backend/app/modules/{food,lineup,transport}/**` · `backend/tests/test_core_{solver,ranker,ai,planner}.py`.
+- ❌ Never edit: `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,locations,queues,wallet,news,plans,organizer}/**`, `ai/load.py`, `ai/prompts/**`, `requirements.txt`, `mobile/**`, `organizer-web/**`, `shared/**`, `docs/**`. Need a change there (a new dependency, a config constant, a core helper)? Message Bogdan.
+- Fence check before every handover (must print nothing):
+  ```bash
+  git diff --name-only origin/main...HEAD | grep -vE '^backend/(app/ai/|app/modules/(food|lineup|transport)/|tests/test_core_(solver|ranker|ai|planner)\.py)' | grep -vE '^backend/app/ai/(load\.py|prompts/)'
+  git diff --name-only origin/main...HEAD | grep -E '^backend/app/ai/(load\.py|prompts/)'
+  ```
 
-## Wave 1 — H1–H6
+## Working offline: how to start
 
-- [ ] `[P0]` `core/pack.py` festival pack loader (static tables once at startup), `core/clock.py` `ClockService`, `core/cache.py` `LiveCache` (1 s TTL + `invalidate`).
-- [ ] `[P0]` Real `GET /bootstrap` and `GET /live-state` (+ `/health`), matching `bootstrap.json` / `live_state.json` field for field.
-- [ ] `[P0]` Dijkstra (`locations`), solver (§6.3), `rank_food_options` (§6.4), `ai/load.py` `RoutedLoadService`. Make the worked test cases of §6.4 pass **first** (`test_core_ranker.py`, `test_core_solver.py`, `test_core_dijkstra.py`, `test_core_clock.py`).
-- [ ] `[P0]` `GET /food/search` reproduces `food_search_demo.json`.
-- [ ] `[P1]` `GET /locations/route`.
+1. **Get the repo from Bogdan without internet.** He runs `git bundle create stageflow.bundle main` and sends you the file (USB, Bluetooth, WhatsApp). You run:
+   ```bash
+   git clone stageflow.bundle stageflow && cd stageflow && git checkout -b feat/ai-engine
+   ```
+   (If you already have a clone: `git fetch ../stageflow.bundle main:refs/remotes/bundle/main && git rebase bundle/main`.)
+2. **Python env (needs no DB):** `npm run setup`, or `py -3.12 -m venv backend/.venv` and `backend/.venv/Scripts/pip install -r backend/requirements.txt` (pip needs internet once; ask Bogdan for a wheel folder if you have none: `pip download -r requirements.txt -d wheels`).
+3. **Everything you need is in the fixtures**, no Supabase required: `shared/fixtures/bootstrap.json` holds every static table (vendors, menu, zones, edges, lineup, transport), `live_state.json` / `live_state_surge.json` the two queue states, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json` the exact outputs you must reproduce.
+4. Write pure functions that take plain data (`pack`-shaped dicts, `EffectiveQueue`, `RoutedLoad`) and test them against the fixtures. Wiring them to the live services is one thin layer.
+5. **Gemini needs internet.** Write `ai/llm.py` offline. Bogdan runs it against the real models when you hand it over. Until then the orchestrator must work end to end with `GEMINI_API_KEY` empty: chips use the pre-parsed intents, free text uses `intent_rules.py`.
 
-**M1 (H6):** deployed backend serves real `/bootstrap` and `/live-state`; a curl surge (Bogdan's endpoint) changes `/live-state`.
+## The APIs you build on (already exist)
 
-## Wave 2 — H6–H12 `[P0]`
+```python
+from app.core import config, contracts          # constants (§6.1 names), services + models
+from app.core.pack import pack                  # pack.vendors, pack.menu_items_for(vid), pack.zones, pack.zone_edges,
+                                                # pack.pois, pack.performances, pack.artist(id), pack.transport_routes,
+                                                # pack.transport_departures, pack.persona(id), pack.demo_prompt(id),
+                                                # pack.safety_guidance  (all plain dicts, API shape of §5.2)
+from app.core.auth import require_persona       # FastAPI dependency -> UUID
+from app.core.errors import ApiError            # ApiError(code, message, http_status, field=None, retry_after_seconds=None)
+from app.modules.locations.service import route, walking_minutes   # route(a, b) -> (minutes, [zone ids])
 
-- [ ] Orchestrator: chip path (pre-parsed intents, no LLM), `intent_rules.py` RO/EN rules parser, LLM intent call with hedge at 2 s and 6 s total wall (§6.5), entity resolution, tools (§6.2), `phrasing.py` from templates (§6.8).
-- [ ] `POST /ai/chat` matching `ai_chat_demo.json`; returns 200 with deterministic content when the LLM fails.
-- [ ] Recommendation events + routed load visible in `/live-state`.
-- [ ] `POST /ai/voice` (multipart `audio`, limits `VOICE_MAX_BYTES` / `VOICE_MAX_SECONDS`) matching `ai_voice_demo.json`.
+contracts.get_festival_now()                    # FestivalClock (festival clock for lineup/transport)
+contracts.get_effective_queues()                # {vendor_id: EffectiveQueue}
+contracts.get_active_offers()                   # [ActiveOffer]
+contracts.services.routed_load.get_routed_load(exclude_actor_key=actor)   # {vendor_id: RoutedLoad}
+contracts.services.routed_load.record_recommendation(vendor_id, group_size, actor_key, persona_id, "ai_chat")
+contracts.services.live_cache.invalidate()      # call after record_recommendation
+from app.ai.load import project_queue, load_level   # §6.4 formula, already tested
+```
 
-**M2 (H12):** ask → surge + offer → ask again works end to end on a phone.
+## Wave 1 `[P0]`: food engine (pure, test-first)
 
-## Wave 3 — H12–H18
+- [ ] `tests/test_core_solver.py` and `tests/test_core_ranker.py` first: every worked case of §6.3 / §6.4, plus `food_search_demo.json` reproduced exactly.
+- [ ] `ai/solver.py`: group budget + dietary + allergen + deadline feasibility (§6.3), offer prices `price * (100 - p) // 100`, `null` allergens never become `[]`.
+- [ ] `ai/ranker.py`: `rank_food_options` (§6.4), near-tie hash, `skipped_surging`, max 2 food cards.
+- [ ] `modules/food/router.py` (replace the placeholder) + `schemas.py` + `service.py`: `GET /food/search` reproduces `food_search_demo.json`.
 
-- [ ] `[P0]` Emergency rules path, error-envelope audit, latency logging per stage, hardening of fallbacks.
-- [ ] `[P1]` Planner (`build_plan`, `plan` card), `simulate_groups` (Bogdan's simulate button calls it).
+## Wave 2 `[P0]`: AI copilot
 
-## Wave 4 — H18–H24
+- [ ] `ai/intent_rules.py`: deterministic RO/EN parser (§6.5 table), also the Emergency parser.
+- [ ] `ai/llm.py`: the **only** importer of `google-genai`. One call, JSON only, temperature 0, **lowest thinking setting** (the fallback model takes ~31 s with default thinking, so without it the hedge never wins). Audio inline with `GEMINI_AUDIO_MIME`.
+- [ ] `ai/orchestrator.py`: chip path (`pack.demo_prompt(id)["intent"]`, no LLM) → rules parser → LLM with 2 s hedge and 6 s wall (§6.5) → entity resolution → tools (§6.2) → cards (§6.6) → `phrasing.py` (§6.8, templates in `ai/prompts/phrasing_*.json` from David).
+- [ ] `modules/lineup/service.py`, `modules/transport/service.py`: now playing / next favourite / next departures as tool functions (festival clock). Their routers stay empty.
+- [ ] `ai/router.py` (replace the placeholder) + `ai/schemas.py`: `POST /ai/chat` reproduces `ai_chat_demo.json`. `POST /ai/voice` (multipart, `VOICE_MAX_BYTES`, `VOICE_MAX_SECONDS`) reproduces `ai_voice_demo.json`. Always `200` with deterministic content when the LLM fails.
+- [ ] Every food answer calls `record_recommendation` then `live_cache.invalidate()`, so the organizer panel shows routed people.
 
-- [ ] P0 fixes only. **H21: final deploy**, verify `/health`, no deploys afterwards.
+## Wave 3
+
+- [ ] `[P0]` Emergency mode path, latency log per stage, fallback hardening.
+- [ ] `[P1]` `ai/planner.py` (`build_plan`, `plan` card, §6.7).
+- [ ] `[P1]` `ai/simulation.py` with `run(groups: int, service) -> SimulationSummary`: fire synthetic groups through your ranker and `service.record_recommendation(..., source="simulation")`. `ai/load.py` already imports it, and the organizer's Simulate button starts working the moment the file exists.
+
+## Handover (every checkpoint, even if only tests pass)
+
+1. **Phone hotspot** → `git push origin feat/ai-engine`. Best.
+2. **Git bundle:** `git bundle create darius.bundle main..feat/ai-engine`, send it to Bogdan, who runs `git fetch darius.bundle feat/ai-engine:feat/ai-engine` and pushes it.
+3. **Zip** of `backend/app/ai/`, `backend/app/modules/{food,lineup,transport}/` and your test files, as a last resort.
+
+Bogdan reviews, runs the live Gemini check, merges, deploys. Then he tells Pana to switch `aiChat` / `aiVoice` to live.
 
 ## Must-not-break rules
 
-- Uvicorn runs with **exactly one worker**.
-- `ai/llm.py` is the only importer of `google-genai`. Responses expose `llm_model_role` (`primary`/`fallback`/`none`), never a model ID.
 - The LLM produces only the intent object. Every id, price, sum, time, feasibility decision and vendor choice is Python.
-- Festival clock for lineup/transport; real UTC for all rolling windows.
-- Handlers using supabase-py are plain `def`; the two AI handlers are `async def` with `run_in_threadpool`.
-- `contracts.py` is frozen after Wave 0; changes only through the contract PR process.
+- Responses expose `llm_model_role` (`primary` / `fallback` / `none`), never a model ID. Model IDs only come from `config`.
+- Festival clock for lineup and transport. Real UTC for every rolling window.
+- Handlers using supabase-py are plain `def`. The two AI handlers are `async def` with `run_in_threadpool`.
+- `contracts.py` is frozen. Changes only through the contract change process, via Bogdan.
