@@ -1,10 +1,12 @@
 // Builds mobile/data/food_directory.generated.json from the official NIBIRU data in shared/data:
 //   nibiru_official_stores.json  (174 places from the official 2026 map + nibiru.net, with positions)
 //   nibiru_menu_research.json    (prices reported by the press; verified=false until stands confirm)
+//   nibiru_menu_research_web.json (the brands' own restaurant prices on delivery apps; only for brands with no
+//                                 press-reported menu, and marked approx so the UI shows them as approximate)
 // One entry per food/coffee/bar brand, with every stand position, a category, a "vibe" colour pair for its
 // badge (our own badge, never the brand's trademark logo) and its menu where one is known.
 // Run: node scripts/build-food-directory.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,6 +14,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const stores = JSON.parse(readFileSync(join(root, 'shared/data/nibiru_official_stores.json'), 'utf8'));
 const research = JSON.parse(readFileSync(join(root, 'shared/data/nibiru_menu_research.json'), 'utf8'));
+const webFile = join(root, 'shared/data/nibiru_menu_research_web.json');
+const webResearch = existsSync(webFile) ? JSON.parse(readFileSync(webFile, 'utf8')) : { vendors: [] };
 
 const norm = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
 
@@ -69,6 +73,8 @@ function badgeText(name) {
 }
 
 const menus = new Map(research.vendors.map((vendor) => [norm(vendor.name), vendor]));
+// Restaurant prices from delivery apps, used only where the press reported nothing for NIBIRU.
+const webMenus = new Map(webResearch.vendors.filter((vendor) => vendor.items.length).map((vendor) => [norm(vendor.name), vendor]));
 // Listed under food on the official map but not places to eat or drink.
 const NOT_FOOD = new Set(['kent', 'houseofglo', 'lotto', 'bookzone']);
 // Numbered bars carry their position in the facilities list, not in places.
@@ -86,7 +92,9 @@ for (const place of [...stores.places, ...facilityBars]) {
   const category = categoryOf(place.name, place.kind);
   const [bg, ink] = CATEGORY[category].palette;
   const h = hash(key);
-  const menu = menus.get(key);
+  const press = menus.get(key);
+  const menu = press ?? webMenus.get(key);
+  const approx = !press && !!menu;
   brands.set(key, {
     id: place.id,
     name: place.name,
@@ -97,8 +105,12 @@ for (const place of [...stores.places, ...facilityBars]) {
     positions,
     menu: menu ? menu.items.map((item, i) => ({
       id: `${place.id}_m${i + 1}`, name: item.name, category: item.category, price_bani: item.price_bani,
+      ...(approx ? { approx: true } : {}),
     })) : [],
     menu_confidence: menu?.confidence ?? null,
+    // press = reported for NIBIRU 2026; web = the brand's restaurant prices on delivery apps (approximate)
+    menu_source: press ? 'press' : approx ? 'web' : null,
+    ...(approx ? { menu_source_url: menu.items[0].source_url } : {}),
   });
 }
 
@@ -112,8 +124,12 @@ const list = [...brands.values()].map((brand) => {
 
 const out = {
   generated_by: 'mobile/scripts/build-food-directory.mjs',
-  sources: { stores: 'shared/data/nibiru_official_stores.json', menus: 'shared/data/nibiru_menu_research.json', press: research.sources },
+  sources: {
+    stores: 'shared/data/nibiru_official_stores.json', menus: 'shared/data/nibiru_menu_research.json', press: research.sources,
+    web_menus: 'shared/data/nibiru_menu_research_web.json',
+  },
   note: 'Menu prices come from press reports for NIBIRU 2026 and are not verified by the stands yet.',
+  web_note: "Approximate: the brand's own restaurant prices on delivery apps, outside the festival. Stand prices may differ.",
   categories: CATEGORY,
   brands: list,
 };
@@ -121,4 +137,4 @@ writeFileSync(join(here, '..', 'data', 'food_directory.generated.json'), JSON.st
 // The backend AI reads the same directory (kept inside backend/ so the Railway build has it).
 mkdirSync(join(root, 'backend', 'app', 'ai', 'data'), { recursive: true });
 writeFileSync(join(root, 'backend', 'app', 'ai', 'data', 'food_directory.json'), JSON.stringify(out) + '\n');
-console.log(`food directory: ${list.length} brands, ${list.filter((b) => b.menu.length).length} with menus, ${list.reduce((n, b) => n + b.positions.length, 0)} stands on the map`);
+console.log(`food directory: ${list.length} brands, ${list.filter((b) => b.menu.length).length} with menus (${list.filter((b) => b.menu_source === 'web').length} from web prices), ${list.reduce((n, b) => n + b.positions.length, 0)} stands on the map`);

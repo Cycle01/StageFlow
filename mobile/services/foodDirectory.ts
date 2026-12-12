@@ -1,5 +1,6 @@
 // Real NIBIRU food, coffee and bar brands (data/food_directory.generated.json, built from shared/data by
-// scripts/build-food-directory.mjs). Positions are official-map pixels; menus are press-reported prices.
+// scripts/build-food-directory.mjs). Positions are official-map pixels; menus are press-reported prices, or, for
+// brands the press never priced, the brand's own restaurant prices on delivery apps (approx, shown with "~").
 import { create } from 'zustand';
 import directory from '../data/food_directory.generated.json';
 import type { Bootstrap, Point } from '../types/api';
@@ -15,8 +16,12 @@ export interface FoodBrand {
   badge: string;
   palette: [string, string];
   positions: { id: string; px: number; py: number }[];
-  menu: { id: string; name: string; category: string; price_bani: number }[];
+  /** approx: a delivery-app restaurant price, not a NIBIRU stand price. */
+  menu: { id: string; name: string; category: string; price_bani: number; approx?: boolean }[];
   menu_confidence: string | null;
+  /** press = reported for NIBIRU 2026 (source of truth); web = restaurant prices from delivery apps. */
+  menu_source: 'press' | 'web' | null;
+  menu_source_url?: string;
   price_min: number | null;
   price_max: number | null;
 }
@@ -24,6 +29,7 @@ export interface FoodBrand {
 export const FOOD_CATEGORIES = directory.categories as Record<FoodCategory, { label: string; emoji: string; palette: [string, string] }>;
 export const FOOD_BRANDS = directory.brands as FoodBrand[];
 export const FOOD_SOURCES_NOTE = directory.note;
+export const FOOD_WEB_NOTE = directory.web_note;
 
 const byId = new Map(FOOD_BRANDS.map((brand) => [brand.id, brand]));
 const byPlace = new Map(FOOD_BRANDS.flatMap((brand) => brand.positions.map((p) => [p.id, brand] as const)));

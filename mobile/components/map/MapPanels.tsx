@@ -125,7 +125,7 @@ export function PlacePanel({ model, compact }: { model: Model; compact?: boolean
       </View>
       {!compact && brand.menu.slice(0, 3).map((item) => <View key={item.id} style={ui.between}>
         <Label variant="caption" style={{ flex: 1 }} numberOfLines={1}>{item.name}</Label>
-        <Label variant="caption" tint={color.accent}>{formatRon(item.price_bani)}</Label>
+        <Label variant="caption" tint={color.accent}>{item.approx ? '~' : ''}{formatRon(item.price_bani)}</Label>
       </View>)}
       <View style={ui.row}>
         <Action title="Menu" icon="book-open" style={{ flex: 1 }} onPress={() => { close(); openMenu(brand.id); }} />

@@ -1,7 +1,8 @@
 """Real NIBIRU food knowledge for the AI copilot.
 
 The festival pack only knows the demo stands, so food questions used to be answered with made-up places.
-This module answers them from the official NIBIRU stand list and the press-reported menus
+This module answers them from the official NIBIRU stand list and the press-reported menus (plus, for brands the press
+never priced, the brands' own restaurant prices on delivery apps, flagged approx and called approximate in the reply)
 (app/ai/data/food_directory.json, built by mobile/scripts/build-food-directory.mjs from shared/data).
 Prices are not verified by the stands yet; every reply says so.
 """
@@ -69,7 +70,9 @@ def _card(brand: dict, cats: dict, language: str) -> dict:
         type="food_brand", brand_id=brand["id"], name=brand["name"], category=brand["category"],
         category_label=category["label"], emoji=category["emoji"], badge=brand["badge"], palette=brand["palette"],
         price_min_bani=brand["_from"], price_max_bani=brand["price_max"], stands=len(brand["positions"]),
-        menu=[dict(name=item["name"], category=item["category"], price_bani=item["price_bani"]) for item in brand["menu"]],
+        menu=[dict(name=item["name"], category=item["category"], price_bani=item["price_bani"], approx=bool(item.get("approx")))
+              for item in brand["menu"]],
+        menu_source=brand.get("menu_source"),
         verified=False,
         actions=[dict(type="open_menu", vendor_id=brand["id"], label="Meniu" if ro else "Menu")],
     )
@@ -125,6 +128,13 @@ def answer(text: str, language: str, budget_bani: int | None = None, group_size:
     else:
         label = ", ".join((RO_LABEL.get(c) if ro else None) or cats[c]["label"].lower() for c in wanted) if wanted else ("mâncare" if ro else "food")
         reply = (f"Pentru {label} la NIBIRU: " if ro else f"For {label} at NIBIRU: ") + "; ".join(parts) + "."
-    reply += (" Prețurile sunt raportate de presă pentru 2026 și nu sunt confirmate de standuri; verifică la stand."
-              if ro else " Prices are press-reported for 2026 and not yet confirmed by the stands, so check at the stand.")
+    web = any(b.get("menu_source") == "web" for b in picks)
+    if web:
+        reply += (" Unele prețuri sunt aproximative: sunt prețurile restaurantelor din aplicațiile de livrare, nu de la standurile NIBIRU."
+                  if ro else " Some prices are approximate: they are the brands' restaurant prices on delivery apps, not NIBIRU stand prices.")
+    if not web or any(b.get("menu_source") == "press" for b in picks):
+        reply += (" Prețurile sunt raportate de presă pentru 2026 și nu sunt confirmate de standuri; verifică la stand."
+                  if ro else " Prices are press-reported for 2026 and not yet confirmed by the stands, so check at the stand.")
+    else:
+        reply += " Verifică la stand." if ro else " Check at the stand."
     return dict(results=[_card(b, cats, language) for b in picks], reply=reply)
