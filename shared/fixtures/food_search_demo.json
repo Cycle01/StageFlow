@@ -25,7 +25,7 @@
       "vendor_id": "veggie_lab_east",
       "vendor_name": "Veggie Lab East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "vle_halloumi_toast", "name": "Toast cu Halloumi", "quantity": 3, "unit_price_bani": 1400, "unit_price_final_bani": 1120, "dietary_tags": ["vegetarian"], "allergens": ["gluten", "milk"]},
         {"menu_item_id": "vle_falafel_bowl", "name": "Bowl Hummus & Falafel", "quantity": 1, "unit_price_bani": 1600, "unit_price_final_bani": 1280, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["sesame"]}
@@ -41,10 +41,52 @@
         "discount_percent": 20,
         "ends_at": "2026-12-13T10:30:30Z"
       },
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 2,
       "queue_minutes_projected": 2,
+      "queue_level": "short",
+      "queue_source": "baseline",
+      "prep_minutes": 4,
+      "time_to_food_minutes": 10,
+      "deadline": {
+        "deadline_minutes": 25,
+        "destination_zone_id": "main_stage",
+        "eat_mode": "sit",
+        "eat_minutes": 10,
+        "return_walking_minutes": 4,
+        "total_minutes": 24,
+        "slack_minutes": 1
+      },
+      "routed_people_10min": 0,
+      "load_level": "low",
+      "allergens_unverified": false,
+      "warnings": [],
+      "actions": [
+        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
+        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
+      ]
+    },
+    {
+      "type": "food_option",
+      "rank": 2,
+      "vendor_id": "wrap_roll_west",
+      "vendor_name": "Wrap & Roll West",
+      "zone_id": "food_west",
+      "zone_name": "Food Corner North",
+      "picks": [
+        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
+      ],
+      "subtotal_bani": 5600,
+      "discount_bani": 0,
+      "total_bani": 5600,
+      "budget_bani": 6000,
+      "budget_left_bani": 400,
+      "offer": null,
+      "walking_minutes": 2,
+      "path_zone_ids": ["hydration_central", "food_west"],
+      "queue_minutes_now": 3,
+      "queue_minutes_projected": 3,
       "queue_level": "short",
       "queue_source": "baseline",
       "prep_minutes": 4,
@@ -63,48 +105,6 @@
       "allergens_unverified": false,
       "warnings": [],
       "actions": [
-        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
-        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
-      ]
-    },
-    {
-      "type": "food_option",
-      "rank": 2,
-      "vendor_id": "wrap_roll_west",
-      "vendor_name": "Wrap & Roll West",
-      "zone_id": "food_west",
-      "zone_name": "Food Court West",
-      "picks": [
-        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
-      ],
-      "subtotal_bani": 5600,
-      "discount_bani": 0,
-      "total_bani": 5600,
-      "budget_bani": 6000,
-      "budget_left_bani": 400,
-      "offer": null,
-      "walking_minutes": 3,
-      "path_zone_ids": ["hydration_central", "food_west"],
-      "queue_minutes_now": 3,
-      "queue_minutes_projected": 3,
-      "queue_level": "short",
-      "queue_source": "baseline",
-      "prep_minutes": 4,
-      "time_to_food_minutes": 10,
-      "deadline": {
-        "deadline_minutes": 25,
-        "destination_zone_id": "main_stage",
-        "eat_mode": "walk",
-        "eat_minutes": 0,
-        "return_walking_minutes": 8,
-        "total_minutes": 18,
-        "slack_minutes": 7
-      },
-      "routed_people_10min": 0,
-      "load_level": "low",
-      "allergens_unverified": false,
-      "warnings": ["eat_on_the_way"],
-      "actions": [
         {"type": "view_on_map", "label": "View on Map", "vendor_id": "wrap_roll_west"},
         {"type": "open_menu", "label": "Open Menu", "vendor_id": "wrap_roll_west"}
       ]
@@ -115,7 +115,7 @@
       "vendor_id": "langos_mare_east",
       "vendor_name": "Langoș de la Mare East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "lme_langos_simplu", "name": "Langoș Simplu cu Usturoi", "quantity": 4, "unit_price_bani": 1000, "unit_price_final_bani": 1000, "dietary_tags": ["vegan", "vegetarian"], "allergens": null}
       ],
@@ -125,22 +125,22 @@
       "budget_bani": 6000,
       "budget_left_bani": 2000,
       "offer": null,
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 9,
       "queue_minutes_projected": 9,
       "queue_level": "moderate",
       "queue_source": "baseline",
       "prep_minutes": 3,
-      "time_to_food_minutes": 15,
+      "time_to_food_minutes": 16,
       "deadline": {
         "deadline_minutes": 25,
         "destination_zone_id": "main_stage",
         "eat_mode": "walk",
         "eat_minutes": 0,
         "return_walking_minutes": 4,
-        "total_minutes": 19,
-        "slack_minutes": 6
+        "total_minutes": 20,
+        "slack_minutes": 5
       },
       "routed_people_10min": 0,
       "load_level": "low",
