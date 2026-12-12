@@ -18,7 +18,7 @@ Darius was offline, so you built the core. He now works only on the food engine 
 - [x] G3: `backend/scripts/smoke_gemini.py` passes on both models (fallback slow: ~31 s with default thinking).
 - [x] 48 backend tests pass (`npm test`).
 - [x] Commit the core to `main` (the one allowed direct commit) and push it (`ee8c902`).
-- [ ] G6: deploy to Railway (root `backend/`, start command from `Procfile`, env vars from `backend/.env`), share `https://…/api/v1/health` with Pana. Set it as your panel's `VITE_API_URL`.
+- [ ] G6: deploy to Railway, following `backend/README.md` → "Deploy to Railway" (`railway.json` is ready), share `https://…/api/v1/health` with Pana. Set it as your panel's `VITE_API_URL`.
 - [ ] G4: run `npm run smoke:gemini -- clip.m4a` once Pana sends the clip; set `GEMINI_AUDIO_MIME`, or `VOICE_ENABLED=false`.
 - [ ] Review Darius's `feat/ai-engine` pushes, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
 
@@ -75,13 +75,13 @@ Extended fence (now permanent unless the team decides otherwise): `backend/app/m
 
 - [x] `[P0]` `GET /wallet`, `POST /wallet/expenses` (matches `wallet_demo.json`), `NewsService`, `POST /organizer/broadcast`.
 - [x] `[P0]` Organizer: AI-routed load bar per vendor (thresholds §2.5), clock control, broadcast form.
-- [ ] `[P0]` **Deploy the panel** (Vercel/Netlify) once the backend URL exists.
+- [ ] `[P0]` **Deploy the panel** on Vercel once the backend URL exists (steps in `organizer-web/README.md`).
 - [x] `[P1]` `POST /plans`, `GET /plans/current`, `GET /news`.
 
 ## Wave 3 — H12–H18
 
 - [x] `[P0]` Wallet vouchers.
-- [ ] `[P0]` Organizer projector polish (large type, readable in 1 second from the back of the room).
+- [x] `[P0]` Organizer projector polish (large type, readable in 1 second from the back of the room).
 - [x] `[P1]` "Simulate 40 groups asking" button + readout (works once Darius adds `ai/simulation.py`; until then it shows the 503 message).
 
 ## Wave 4 — H18–H24

@@ -20,6 +20,8 @@ Bogdan (Lead) has pushed the whole backend core to `main`. See "What's on `main`
 - [ ] **Tell the team before you re-run the schema or seed** on the shared project. The live DB is already seeded (12 vendors, 3 personas, 2 news, 1 clock row, 6 wallet rows) and the backend is reading it.
 - [ ] **Fixtures are already done.** Bogdan generated all 9 from MAP.md into `shared/fixtures/` (Track 2). Don't recreate them: review them, and if one disagrees with your seed, fix it in place and say so in chat.
 - [x] **Prompts, still yours** (`backend/app/ai/prompts/`): `intent_system.md`, `intent_schema.json`, `phrasing_ro.json`, `phrasing_en.json`. Darius needs them for the AI. `demo_prompts.json` (9 chips + pre-parsed intents) and `safety_guidance.json` already exist: review them, and edit if needed.
+- [ ] **QA with one command (new):** `npm run smoke:api -- <backend URL>` runs your curl checklist (§2 of `QA_CHECKLIST.md`): health, bootstrap counts, live-state, wallet, news, plans, route and the error envelopes. Add `--write` for reset → report → cooldown → surge → offer → voucher → reset. Only use `--write` when nobody is rehearsing, because it changes the shared DB. Use it for QA pass 1 as soon as Bogdan shares the Railway URL. Until then, run it against `http://127.0.0.1:8000` with `npm run dev:backend`.
+- [ ] **Record G6** in `docs/DECISIONS.md` (URL + date) once Bogdan posts the Railway URL. Add `npm run smoke:api` to `QA_CHECKLIST.md` §2 as the quick version of the curl list.
 - [x] **G5 numbers** in `docs/DECISIONS.md` (D-03). Also add the Gemini result: G3 passed (G3 row added by Bogdan). Primary `gemini-3.5-flash-lite` takes about 1 s; fallback `gemini-3.8-flash` takes about 31 s with default thinking.
 
 ## Pana — mobile
