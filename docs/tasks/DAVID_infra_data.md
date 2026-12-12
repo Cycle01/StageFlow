@@ -27,7 +27,7 @@ You own the **database**: schema, seed data, the reset script, and proving it's 
 >
 > ### Do now, in this order
 >
-> - [ ] **1. Re-seed the static tables with the NIBIRU layout.** Two files, so a fresh setup and the live DB end up identical:
+> - [x] **1. Re-seed the static tables with the NIBIRU layout.** Two files, so a fresh setup and the live DB end up identical:
 >   - Edit `supabase/seed/0002_seed_static.sql` so it matches the new `MAP.md` exactly. This file is for fresh installs.
 >     - **zones:** new `name`, `x`, `y` (§4.2).
 >     - **zone_edges:** the 16 new rows of §4.3. **e16** is now a different pair with different minutes, and every note changed.
