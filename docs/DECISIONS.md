@@ -1,0 +1,45 @@
+# Architecture Decisions & Smoke Gate Log
+
+## D-01 — Mobile Runtime: Expo SDK 58 in Store Expo Go
+- **Decision:** Target **Expo SDK 58** running in the store **Expo Go** client (TypeScript `strict: true`, Expo Router, Zustand, React Native `StyleSheet`, `expo-audio` isolated in `mobile/components/voice/VoiceRecorder.tsx`).
+- **Rationale (`MAP.md §2.8`):** Store Expo Go only supports the latest SDK, so older SDKs (e.g., SDK 55) cannot be used on demo phones without custom dev builds. Native modules outside Expo Go are disallowed.
+
+## D-02 — Template Phrasing with a Single LLM Intent Call
+- **Decision:** The LLM (`google-genai`, hedged primary + fallback within a 6.0 s budget) is called **at most once per request** solely to convert user text or audio into the structured intent JSON (`MAP.md §6.5`). All entity resolution, Dijkstra walking times, group budget/deadline feasibility, capacity-aware ranking, and reply phrasing (`phrasing_ro.json` / `phrasing_en.json`) run deterministically in Python.
+- **Rationale (`MAP.md §1`, `§6`):** Guarantees the LLM never fabricates a price, queue time, walking duration, or vendor choice, and enables instant deterministic fallbacks via chips, rules parser (`intent_rules.py`), and offline Smart Finder.
+
+## D-03 — Hour-0 Smoke Gate Results (`MAP.md §8.2`)
+
+| Gate | Owner | Status | Result / Notes |
+|---|---|---|---|
+| **G1** Expo Go | Agent 1 (Pana) | PENDING | — |
+| **G2** `expo-audio` Recorder | Agent 1 (Pana) | PENDING | — |
+| **G3** Gemini Text Intent | Agent 2 (Darius) | PENDING | — |
+| **G4** Gemini Audio STT + Intent | Agent 2 (Darius) | PENDING | Winning `GEMINI_AUDIO_MIME` to be recorded here. |
+| **G5** Supabase Schema & Seed | Agent 4 (David) | **PASSED** | Applied `0001_schema.sql`, `0002_seed_static.sql`, and `0003_reset_baseline.sql` on `iklyjzqfnopygiasrril` (`eu-north-1`, Postgres 17). Publishable key confirmed `[]` on `/rest/v1/zones` (RLS blocking public reads). Secret-key curl check pending `backend/.env` pull. |
+| **G6** Public Backend Deploy (`/health`) | Agent 2 (Darius) | PENDING | — |
+
+### Gate G5 Verified Row Counts (`2026-12-12`)
+
+```text
+festival_meta            : 1
+zones                    : 10
+zone_edges               : 16
+pois                     : 14
+artists                  : 11
+performances             : 11
+vendors                  : 12
+menu_items               : 39  (4 with allergens = NULL, 10 with allergens = '{}')
+transport_routes         : 4
+transport_departures     : 36  (16 s1_constanta, 12 s2_mamaia, 8 local_costinesti)
+personas                 : 3
+persona_favorite_artists : 7
+news_items (is_seed)     : 2
+demo_clock               : 1   (pinned to 2027-07-09T22:20:00Z = Sat 01:20 Europe/Bucharest)
+wallet_expenses          : 6   (baseline reset rows)
+```
+
+Integrity checks (all returned **0** offending rows):
+- Vegan items missing `vegetarian` tag: `0`
+- Route departure count mismatches (`16 / 12 / 8`): `0`
+- Timetabled routes without exactly one `is_last_of_night = true`: `0`

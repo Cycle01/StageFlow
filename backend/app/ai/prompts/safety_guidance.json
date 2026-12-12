@@ -1,0 +1,47 @@
+[
+  {
+    "id": "call_112",
+    "topic": "medical",
+    "title_en": "Life-threatening emergency",
+    "body_en": "Call 112 now. Say the festival name, your nearest zone and what happened. Stay with the person until help arrives.",
+    "title_ro": "Urgență gravă",
+    "body_ro": "Sună acum la 112. Spune numele festivalului, zona cea mai apropiată și ce s-a întâmplat. Rămâi lângă persoană până sosește ajutorul.",
+    "source": "general_guidance"
+  },
+  {
+    "id": "first_aid",
+    "topic": "general",
+    "title_en": "Not sure how serious it is?",
+    "body_en": "Walk to the nearest First Aid point or stop any staff member. First Aid is free and open all night.",
+    "title_ro": "Nu știi cât de grav e?",
+    "body_ro": "Mergi la cel mai apropiat punct de prim ajutor sau oprește orice membru al staffului. Primul ajutor e gratuit și deschis toată noaptea.",
+    "source": "general_guidance"
+  },
+  {
+    "id": "heat",
+    "topic": "heat",
+    "title_en": "Dizzy, overheated or faint",
+    "body_en": "Move out of the crowd, sit down somewhere cooler and sip water. Ask for First Aid, and call 112 if the person does not respond normally.",
+    "title_ro": "Amețeală, căldură sau leșin",
+    "body_ro": "Ieși din mulțime, așază-te într-un loc mai răcoros și bea apă cu înghițituri mici. Cere prim ajutor și sună la 112 dacă persoana nu răspunde normal.",
+    "source": "general_guidance"
+  },
+  {
+    "id": "lost_person",
+    "topic": "lost_person",
+    "title_en": "Lost your group",
+    "body_en": "Meet at Hydration Central, the default meeting point in the middle of the grounds. If a child or vulnerable person is missing, tell Security immediately.",
+    "title_ro": "Ți-ai pierdut grupul",
+    "body_ro": "Întâlniți-vă la Hydration Central, punctul de întâlnire din mijlocul festivalului. Dacă lipsește un copil sau o persoană vulnerabilă, anunță imediat Security.",
+    "source": "general_guidance"
+  },
+  {
+    "id": "security",
+    "topic": "security",
+    "title_en": "Feeling unsafe or harassed",
+    "body_en": "Go to the nearest Security Post or any bar and ask staff for help. In immediate danger, call 112.",
+    "title_ro": "Te simți în nesiguranță",
+    "body_ro": "Mergi la cel mai apropiat Security Post sau la orice bar și cere ajutorul staffului. În pericol imediat, sună la 112.",
+    "source": "general_guidance"
+  }
+]

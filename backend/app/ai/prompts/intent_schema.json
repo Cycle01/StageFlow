@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StageFlowIntent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "language",
+    "intent",
+    "transcript",
+    "group_size",
+    "budget_lei",
+    "budget_scope",
+    "dietary_all",
+    "special_diners",
+    "avoid_allergens",
+    "meal_type",
+    "deadline_minutes",
+    "destination_hint",
+    "artist_query",
+    "zone_query",
+    "vendor_query",
+    "poi_category",
+    "transport_query",
+    "safety_topic"
+  ],
+  "properties": {
+    "language": {
+      "type": "string",
+      "enum": ["ro", "en"]
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "food_search",
+        "queue_status",
+        "route",
+        "poi",
+        "lineup_now",
+        "lineup_artist",
+        "transport",
+        "offers",
+        "plan_night",
+        "wallet_status",
+        "emergency",
+        "smalltalk",
+        "unknown"
+      ]
+    },
+    "transcript": {
+      "type": ["string", "null"]
+    },
+    "group_size": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 20
+    },
+    "budget_lei": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "budget_scope": {
+      "type": ["string", "null"],
+      "enum": ["total", "per_person", null]
+    },
+    "dietary_all": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["vegan", "vegetarian", "halal", "gluten_free"]
+      }
+    },
+    "special_diners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dietary", "count"],
+        "properties": {
+          "dietary": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["vegan", "vegetarian", "halal", "gluten_free"]
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      }
+    },
+    "avoid_allergens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gluten",
+          "crustaceans",
+          "eggs",
+          "fish",
+          "peanuts",
+          "soy",
+          "milk",
+          "nuts",
+          "celery",
+          "mustard",
+          "sesame",
+          "sulphites",
+          "lupin",
+          "molluscs"
+        ]
+      }
+    },
+    "meal_type": {
+      "type": ["string", "null"],
+      "enum": ["meal", "snack", "drink", "any", null]
+    },
+    "deadline_minutes": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "destination_hint": {
+      "type": ["string", "null"],
+      "enum": ["concert", "artist", "zone", null]
+    },
+    "artist_query": {
+      "type": ["string", "null"]
+    },
+    "zone_query": {
+      "type": ["string", "null"]
+    },
+    "vendor_query": {
+      "type": ["string", "null"]
+    },
+    "poi_category": {
+      "type": ["string", "null"],
+      "enum": ["water", "toilets", "first_aid", "security", "shuttle_stop", "rideshare", null]
+    },
+    "transport_query": {
+      "type": ["string", "null"]
+    },
+    "safety_topic": {
+      "type": ["string", "null"],
+      "enum": ["medical", "general", "heat", "lost_person", "security", null]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "is_demo": true,
+  "state_version": 4,
+  "clock": {"mode": "pinned", "festival_now": "2027-07-09T22:20:40Z", "server_now": "2026-12-13T10:00:40Z"},
+  "vendors": [
+    {"vendor_id": "street_burger_west", "estimated_minutes": 25, "level": "surge", "source": "organizer_override", "sample_size": 0, "confidence": "high", "updated_at": "2026-12-13T10:00:20Z", "routed_people_10min": 1, "queue_minutes_projected": 26, "load_level": "high"},
+    {"vendor_id": "wrap_roll_west", "estimated_minutes": 3, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 3, "load_level": "low"},
+    {"vendor_id": "covrig_co_west", "estimated_minutes": 2, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 2, "load_level": "low"},
+    {"vendor_id": "bar_litoral_west", "estimated_minutes": 5, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 5, "load_level": "low"},
+    {"vendor_id": "veggie_lab_east", "estimated_minutes": 2, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 2, "load_level": "low"},
+    {"vendor_id": "langos_mare_east", "estimated_minutes": 9, "level": "moderate", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 9, "load_level": "low"},
+    {"vendor_id": "mici_grill_east", "estimated_minutes": 11, "level": "moderate", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 11, "load_level": "low"},
+    {"vendor_id": "pizza_felie_east", "estimated_minutes": 6, "level": "moderate", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 6, "load_level": "low"},
+    {"vendor_id": "bar_val_east", "estimated_minutes": 4, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 4, "load_level": "low"},
+    {"vendor_id": "gelato_tent", "estimated_minutes": 3, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 3, "load_level": "low"},
+    {"vendor_id": "espresso_poarta", "estimated_minutes": 2, "level": "short", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 2, "load_level": "low"},
+    {"vendor_id": "bar_trap", "estimated_minutes": 7, "level": "moderate", "source": "baseline", "sample_size": 0, "confidence": "low", "updated_at": null, "routed_people_10min": 0, "queue_minutes_projected": 7, "load_level": "low"}
+  ],
+  "offers": [
+    {"id": "f0000000-0000-4000-8000-000000000001", "vendor_id": "veggie_lab_east", "title": "-20% at Veggie Lab East", "discount_percent": 20, "starts_at": "2026-12-13T10:00:30Z", "ends_at": "2026-12-13T10:30:30Z", "is_demo": true}
+  ],
+  "news": [
+    {"id": "e0000000-0000-4000-8000-000000000003", "kind": "flash_offer", "title": "⚡ -20% at Veggie Lab East", "body": "Valid for the next 30 minutes.", "vendor_id": "veggie_lab_east", "created_at": "2026-12-13T10:00:30Z", "is_demo": true},
+    {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Hydration Central, Main Stage and Trap Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
+    {"id": "e0000000-0000-4000-8000-000000000001", "kind": "announcement", "title": "Welcome to LITORAL NIGHTS (demo)", "body": "Synthetic demo festival. Lineup, prices and queues are simulated.", "vendor_id": null, "created_at": "2026-12-12T08:00:00Z", "is_demo": true}
+  ]
+}
