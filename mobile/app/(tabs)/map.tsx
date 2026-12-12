@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { FestivalMap } from '../../components/map/FestivalMap';
+import { FestivalMap3D } from '../../components/map3d/FestivalMap3D';
 import { ReportQueueSheet } from '../../components/sheets/ReportQueueSheet';
 import { OfflineBanner } from '../../components/ui/Header';
-import { Action, Card, Chip, Icon, IconButton, Label, Panel, Pill, RoundButton, Screen, TitleBar, ui } from '../../components/ui/primitives';
+import { Action, Card, Chip, Icon, IconButton, Label, Panel, Pill, RoundButton, Screen, Segments, TitleBar, ui } from '../../components/ui/primitives';
 import { activeOffers, buildNowPlaying } from '../../selectors/live';
 import { describeTarget, MAP_FILTERS, selectMap, selectRoute, type MapFilter } from '../../selectors/map';
 import { localTime } from '../../services/clock';
@@ -21,11 +22,23 @@ export default function MapScreen() {
   const live = useLive((state) => state.data);
   const { zoneId, chooseZone, mapTarget, offlineForced, networkDown, showToast } = useSession();
   const { realNow, festivalNow } = useClock();
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [filter, setFilter] = useState<MapFilter>('All');
   const [pin, setPin] = useState<MapTarget | null>(null);
   const [walkingTo, setWalkingTo] = useState<MapTarget | null>(null);
   const [focus, setFocus] = useState<Point | null>(null);
   const [reportId, setReportId] = useState<string | null>(null);
+
+  const handle3DFallback = useCallback((reason: string) => {
+    showToast(reason);
+    setViewMode('2d');
+  }, [showToast]);
+
+  const handleSelect3D = useCallback((target: MapTarget) => {
+    setPin(target);
+    const described = describeTarget(pack, target);
+    if (described) setFocus({ x: described.point.x, y: described.point.y });
+  }, [pack]);
 
   useEffect(() => {
     if (!mapTarget) return;
@@ -71,7 +84,14 @@ export default function MapScreen() {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
       {MAP_FILTERS.map((item) => <Chip key={item} title={item} selected={filter === item} onPress={() => setFilter(item)} />)}
     </ScrollView>
-    <FestivalMap data={data} zoneId={zoneId} highlightStages={filter === 'Stages'} route={route} onSelect={setPin} focus={focus} />
+    <Segments
+      options={[{ value: '2d', label: '2D' }, { value: '3d', label: '3D' }] as const}
+      value={viewMode}
+      onChange={setViewMode}
+    />
+    {viewMode === '3d'
+      ? <FestivalMap3D data={data} zoneId={zoneId} highlightStages={filter === 'Stages'} route={route} onSelect={handleSelect3D} focus={focus} onFallback={handle3DFallback} />
+      : <FestivalMap data={data} zoneId={zoneId} highlightStages={filter === 'Stages'} route={route} onSelect={setPin} focus={focus} />}
     {route && <Card style={[ui.between, styles.route]}><Icon name="navigation" tint={color.accent} />
       <View style={{ flex: 1 }}>
         <Label variant="micro" tint={color.accent}>Walking route</Label>
