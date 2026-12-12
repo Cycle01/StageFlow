@@ -1,0 +1,1270 @@
+{
+  "_notes": [
+    "Collected from official brand sites/menus, 2026-12-12. Restaurant prices, not verified festival prices. verified=false.",
+    "Only prices actually read on a brand's own page (official site or the brand's own delivery-app store page) are recorded. No prices were invented. Third-party retail listings (Sezamo, eMAG, Altex), generic aggregators and 2018-era menus were excluded.",
+    "Delivery-app store pages are price_basis restaurant_menu with confidence low. No vendor produced a festival_2026 price: no NIBIRU or festival price list was found for any vendor.",
+    "Most vendors returned no official source in search. Those are status not_found with the search queries used under checked_urls.",
+    "Second pass 2026-12-13: Wolt, Glovo and Bolt Food store pages, read in a browser where the page needs JavaScript. Prices are the store list prices (struck-through regular price where a delivery promo was running). Delivery-app prices usually run above the counter price and are not NIBIRU stand prices: price_basis restaurant_menu, confidence low.",
+    "A store is matched to a NIBIRU brand by name only (none of the NIBIRU brands publishes its own menu online). Uncertain matches are left out and named under checked_urls as candidates.",
+    "status: found = menu items recorded; partial = only part of the brand matched; not_found = no menu source."
+  ],
+  "vendors": [
+    {
+      "name": "Altos",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Altos meniu preturi restaurant' (only unrelated restaurants)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "August Rumenit",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'August Rumenit meniu preturi' (only unrelated restaurants)",
+        "web search + Wolt Bucharest search (no match)"
+      ]
+    },
+    {
+      "name": "BBQ Mafia",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'BBQ Mafia meniu preturi'",
+        "web search: 'BBQ Mafia Romania restaurant site oficial meniu'",
+        "web search restricted to Glovo, Wolt, Tazz and Bolt Food (only Burgers Mafia, Timisoara: a different brand)"
+      ]
+    },
+    {
+      "name": "Bulevard Doner",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Shaorma medie de pui",
+          "category": "main",
+          "price_bani": 4400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Shaorma mare de pui",
+          "category": "main",
+          "price_bani": 4800,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Shaorma mare mixt",
+          "category": "main",
+          "price_bani": 5400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Shaorma mare de vita (helal)",
+          "category": "main",
+          "price_bani": 5400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Shaorma medie vegetarian",
+          "category": "main",
+          "price_bani": 3400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Kebab de pui",
+          "category": "main",
+          "price_bani": 4400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Durum de pui",
+          "category": "main",
+          "price_bani": 5200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Doner box de pui",
+          "category": "main",
+          "price_bani": 4600,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Farfurie de pui",
+          "category": "main",
+          "price_bani": 6300,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Cartofi prajiti portie mare",
+          "category": "snack",
+          "price_bani": 2500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Baklavale cu nuca",
+          "category": "dessert",
+          "price_bani": 4000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Baklavale cu fistic",
+          "category": "dessert",
+          "price_bani": 4500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Ayran",
+          "category": "drink",
+          "price_bani": 1500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Coca cola",
+          "category": "drink",
+          "price_bani": 1500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        },
+        {
+          "name": "Apa plata",
+          "category": "drink",
+          "price_bani": 1500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0"
+        }
+      ],
+      "checked_urls": [
+        "https://wolt.com/en/rou/constanta/restaurant/bulevard-doner-bratianu-6810e5211a19a13479a85fb0 (Wolt Constanta, Bd. I.C. Bratianu 2; read in a browser 2026-12-13; nearest brand store to Costinesti)",
+        "https://food.bolt.eu/ro-ro/462-constanta/p/59724-bulevard-doner-ic-bratianu/ (Bolt Food, page needs JavaScript, not read)",
+        "https://glovoapp.com/en/ro/mamaia/stores/bulevard-doner-mam (Glovo Mamaia, no menu without an address)",
+        "web search: 'Bulevard Doner meniu preturi' (Bulevard 33 is a different brand)"
+      ]
+    },
+    {
+      "name": "Bumbu",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Bumbu meniu preturi restaurant' (only La Bubu, Sibiu, unrelated)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Cannoleria",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Cannolo Classic",
+          "category": "dessert",
+          "price_bani": 3200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Cannolo fistic",
+          "category": "dessert",
+          "price_bani": 3200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Cannolo Gianduia",
+          "category": "dessert",
+          "price_bani": 3200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Cannolo Amarena",
+          "category": "dessert",
+          "price_bani": 3200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Cutie 16 mini cannoli (mix 5 arome)",
+          "category": "dessert",
+          "price_bani": 16000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Birra Peroni 330ml",
+          "category": "drink",
+          "price_bani": 2000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        },
+        {
+          "name": "Suc de portocale 270ml",
+          "category": "drink",
+          "price_bani": 2500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/"
+        }
+      ],
+      "checked_urls": [
+        "https://food.bolt.eu/ro-ro/325-bucharest/p/28616-cannoleria-decebal/ (Bolt Food Bucharest, Cannoleria Decebal; fetched 2026-12-13)",
+        "https://glovoapp.com/ro/en/bucharest/cannoleriabuc/ (Glovo Bucharest; same list prices: Cannolo Sicilian 32 lei, Cutie 16 mini cannoli 160 lei, shown with a 10% promo)",
+        "https://glovoapp.com/en/ro/craiova/stores/cannoleria-crv (first pass: no items readable)",
+        "https://glovoapp.com/en/ro/craiova/stores/cannoleria-crv (fetched, no menu items readable)",
+        "web search: 'Cannoleria site oficial meniu cannoli Romania' (no official site)"
+      ]
+    },
+    {
+      "name": "Dabo",
+      "status": "found",
+      "confidence": "low",
+      "official_site": "https://dabodoner.ro",
+      "items": [
+        {
+          "name": "DABO DE PUI 330g",
+          "category": "main",
+          "price_bani": 4570,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "DABO DE PUI XXL 540g",
+          "category": "main",
+          "price_bani": 5856,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "MIXT DABO DE PUI 750g",
+          "category": "main",
+          "price_bani": 7427,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "MENIU DABO DE PUI",
+          "category": "main",
+          "price_bani": 6763,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "DABO CRISPY 330g",
+          "category": "main",
+          "price_bani": 4713,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "CARTOFI PRAJITI 120g",
+          "category": "snack",
+          "price_bani": 1625,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "GOGOSI CU ZAHAR 115g",
+          "category": "dessert",
+          "price_bani": 1999,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        },
+        {
+          "name": "Prigat Portocale 500ml",
+          "category": "drink",
+          "price_bani": 1000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1"
+        }
+      ],
+      "checked_urls": [
+        "https://dabodoner.ro/ (official site, no price list on homepage)",
+        "https://glovoapp.com/en/ro/bucharest/stores/dabo-doner-buc-1 (Bucharest store, fetched)",
+        "web search: 'Dabo doner meniu preturi official'"
+      ]
+    },
+    {
+      "name": "Dooz",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Dooz meniu preturi' (only La Dodo, Galati, unrelated)",
+        "web search restricted to Glovo, Wolt, Tazz and Bolt Food (no match)"
+      ]
+    },
+    {
+      "name": "Gold Baklava",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Baklave cu nuca",
+          "category": "dessert",
+          "price_bani": 3000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Baklave cu fistic",
+          "category": "dessert",
+          "price_bani": 3500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Baklavale cu fistic si ciocolata",
+          "category": "dessert",
+          "price_bani": 3700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Saraili cu nuca",
+          "category": "dessert",
+          "price_bani": 3100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Kadaif cu fistic",
+          "category": "dessert",
+          "price_bani": 3200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Trigoane cu fistic",
+          "category": "dessert",
+          "price_bani": 3500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Special gold rece",
+          "category": "dessert",
+          "price_bani": 4000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        },
+        {
+          "name": "Durum cu fistic",
+          "category": "dessert",
+          "price_bani": 4700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta",
+          "note": "Portion size not shown on the store page."
+        }
+      ],
+      "checked_urls": [
+        "https://glovoapp.com/ro/ro/constanta/stores/gold-baklava-cta (Glovo Constanta; fetched 2026-12-13; the English-locale page shows no menu)",
+        "https://glovoapp.com/ro/en/constanta/food_1/bakery_35389/ (Glovo Constanta bakery list, links the store)",
+        "web search: 'Gold Baklava meniu preturi' (no match)"
+      ]
+    },
+    {
+      "name": "Gyros",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Gyros Ikaria meniu preturi' (only Spartan branches, not this brand)",
+        "Second pass: generic name, listed without a map position; not matchable to one store."
+      ]
+    },
+    {
+      "name": "Ikaria",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Gyros Ikaria meniu preturi' (no match)",
+        "web search + Wolt Bucharest search: 'Ikaria gyros restaurant grecesc Constanta OR Bucuresti' (no match)"
+      ]
+    },
+    {
+      "name": "Japanos",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Ramen Tan Tan Pork 700g",
+          "category": "main",
+          "price_bani": 7300,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Ramen Miso Chicken 730g",
+          "category": "main",
+          "price_bani": 6800,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Ramen Miso Pork 750g",
+          "category": "main",
+          "price_bani": 6800,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Salmon Poke Bowl",
+          "category": "main",
+          "price_bani": 5900,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Bento Box Teriyaki Chicken",
+          "category": "main",
+          "price_bani": 5100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Chicken Gyoza (prajit) 5 buc",
+          "category": "snack",
+          "price_bani": 4400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "Edamame Salted",
+          "category": "snack",
+          "price_bani": 3100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        },
+        {
+          "name": "7UP",
+          "category": "drink",
+          "price_bani": 1000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj"
+        }
+      ],
+      "checked_urls": [
+        "https://glovoapp.com/en/ro/cluj-napoca/stores/japanos-clj (Glovo Cluj-Napoca; fetched 2026-12-13; list prices, Glovo promo prices ignored)",
+        "https://glovoapp.com/ro/ro/bucuresti/stores/japanos (Bucharest Glovo store page no longer exists)",
+        "web search: 'Japanos meniu preturi sushi' (only US menus)"
+      ]
+    },
+    {
+      "name": "Kranz",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Kranz Krust meniu preturi' (only KFC listings)",
+        "web search: Kranz with chimney cake/covrigi (no match)"
+      ]
+    },
+    {
+      "name": "Krust",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Kranz Krust meniu preturi' (no match)",
+        "Candidate, not used: Crust Pizza, Bucharest (https://glovoapp.com/eu/ro/bucharest/stores/crust-pizza-buc, @crustpizza.ro). Spelling differs from the NIBIRU listing; no link to NIBIRU found."
+      ]
+    },
+    {
+      "name": "La Bâlci",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'La Bâlci restaurant meniu preturi' (no match)",
+        "web search: '\"La Bâlci\" OR \"La Balci\" street food' (no match)"
+      ]
+    },
+    {
+      "name": "Le Jambon",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Le Jambon meniu preturi' (no match)",
+        "web search: '\"Le Jambon\" Romania sandwich' and Glovo/Wolt sandwich lists (no match)"
+      ]
+    },
+    {
+      "name": "Macaroni",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Macaroni restaurant meniu preturi Romania' (no match)",
+        "Candidate, not used: Holy Macaroni, Bucharest mac-and-cheese chain (https://wolt.com/en/rou/bucharest/restaurant/holy-macaroni-matache-67dad92ee109561eb3875a01). Name differs; no link to NIBIRU found."
+      ]
+    },
+    {
+      "name": "Made by Society",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Made by Society meniu preturi' (no match)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Panadrino",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Panadrino meniu preturi' (no match)",
+        "web search restricted to Glovo, Wolt, Tazz and Bolt Food (only Il Padrino and similar names)"
+      ]
+    },
+    {
+      "name": "Pokka",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Beef Steak Burrito",
+          "category": "main",
+          "price_bani": 4990,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Burrito Chicken Fajitas",
+          "category": "main",
+          "price_bani": 3990,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Burrito Pulled Pork",
+          "category": "main",
+          "price_bani": 3990,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Beef Burrito",
+          "category": "main",
+          "price_bani": 3990,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Quesadilla Pokka",
+          "category": "main",
+          "price_bani": 4190,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Chicken Quesadilla",
+          "category": "main",
+          "price_bani": 3990,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Crunchwrap Beef",
+          "category": "main",
+          "price_bani": 5390,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Nachos",
+          "category": "snack",
+          "price_bani": 5790,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        },
+        {
+          "name": "Cartofi Tex-Mex 330g",
+          "category": "snack",
+          "price_bani": 4790,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/cluj-napoca/pokka/"
+        }
+      ],
+      "checked_urls": [
+        "https://glovoapp.com/ro/en/cluj-napoca/pokka/ (Glovo Cluj-Napoca; fetched 2026-12-13; list prices, 30-40% promo prices ignored; no drink price readable)",
+        "web search: 'Pokka meniu preturi Romania' (no match)"
+      ]
+    },
+    {
+      "name": "PORC",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'PORC restaurant meniu preturi burger' (no match)",
+        "web search restricted to delivery apps (no match). On the official map PORC carries a fashion legend number (fashion:1), so it may not be a food stand."
+      ]
+    },
+    {
+      "name": "Pure Vibe",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Pure Vibe Nibiru Costinesti festival' (no match; NIBIRU event info only, see https://nibiru.net)",
+        "web search: '\"Pure Vibe\" food truck Romania' (no match)"
+      ]
+    },
+    {
+      "name": "Reina",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Reina restaurant meniu preturi Romania' (no match)",
+        "Second pass: generic name (food stand food:24), no store could be matched without a city or handle."
+      ]
+    },
+    {
+      "name": "Republica Pljeskavica",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Republica Pljeskavica meniu preturi' (only Serbian/Montenegrin namesakes, excluded)",
+        "web search + Wolt Bucharest search: only other pljeskavica places (Plescavita Sarbeasca, Yugoslavia Timisoara) and Republika Grill (Belgrade). None is this brand."
+      ]
+    },
+    {
+      "name": "Ruby",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Ruby restaurant meniu preturi Romania' (only Ruby Tuesday / Pizza Ruby Arad, not this brand)",
+        "Second pass: generic name (food stand food:33), no store could be matched without a city or handle."
+      ]
+    },
+    {
+      "name": "Sombrero",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Sombrero Mexican restaurant meniu preturi' (only non-Romanian locations)",
+        "web search + Wolt Bucharest search: only Sombrero 2 (Plovdiv, Bulgaria). No Romanian store."
+      ]
+    },
+    {
+      "name": "Splendid Chicken",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Chicken Slider",
+          "category": "main",
+          "price_bani": 1590,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Ranch Chicken Toast",
+          "category": "main",
+          "price_bani": 2793,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "20 Spicy Wings Bucket",
+          "category": "main",
+          "price_bani": 6152,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Chicken Mac N' Cheese",
+          "category": "main",
+          "price_bani": 3432,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Truffle Loaded Fries",
+          "category": "snack",
+          "price_bani": 3480,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Popcorn Bucket",
+          "category": "snack",
+          "price_bani": 3112,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Brownie Ciocolata",
+          "category": "dessert",
+          "price_bani": 1290,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        },
+        {
+          "name": "Pepsi",
+          "category": "drink",
+          "price_bani": 1050,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/"
+        }
+      ],
+      "checked_urls": [
+        "https://glovoapp.com/ro/en/constanta/wrap-n-go-cta/ (Splendid Chicken Constanta Glovo store, fetched; prices shown after discounts)",
+        "web search: 'Splendid Chicken meniu preturi' (no official site found)"
+      ]
+    },
+    {
+      "name": "The Food Story",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'The Food Story Romania meniu preturi' (only Story Food Wine Music, Targoviste, a different business)",
+        "Candidates, not used: Food Story Victoriei (Targu Jiu, Bolt Food) and Story Food Wine Music (Targoviste). No link to NIBIRU found."
+      ]
+    },
+    {
+      "name": "Transalpina",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Transalpina restaurant meniu preturi' (no match)",
+        "web search: '\"Transalpina\" food truck burger Romania' (no match)"
+      ]
+    },
+    {
+      "name": "Treevi/Bao House",
+      "status": "partial",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Pizza Diavola (1 persoana)",
+          "category": "main",
+          "price_bani": 6000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Pizza Prosciutto Funghi (1 persoana)",
+          "category": "main",
+          "price_bani": 6000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Pizza Salami e Funghi (1 persoana)",
+          "category": "main",
+          "price_bani": 6100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Pizza Vegana de post (1 persoana)",
+          "category": "main",
+          "price_bani": 6100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Pizza Quattro Formaggi (2 persoane)",
+          "category": "main",
+          "price_bani": 10700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Combo 1 - Pizza Deal",
+          "category": "main",
+          "price_bani": 6200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Fanta Portocale",
+          "category": "drink",
+          "price_bani": 1350,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Apa Minerala Dorna",
+          "category": "drink",
+          "price_bani": 1250,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        },
+        {
+          "name": "Carlsberg",
+          "category": "drink",
+          "price_bani": 1750,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7"
+        }
+      ],
+      "checked_urls": [
+        "https://wolt.com/en/rou/bucharest/restaurant/treevi-pizza-al-taglio-universitate-6939611a7413826551c7ecd7 (Wolt Bucharest, Treevi Pizza al Taglio Universitate; read in a browser 2026-12-13)",
+        "https://zilesinopti.ro/2026/05/21/litoralul-romanesc-gastro-entertainment/ (sponsored May 2026 article listing \"Trevi Pizza\" among confirmed NIBIRU brands)",
+        "Partial: only the Treevi pizza menu was found. No \"Bao House\" menu or store was found on Wolt, Glovo or Bolt.",
+        "web search: 'Bao House Treevi meniu preturi' (only a Rome restaurant, no menu prices)"
+      ]
+    },
+    {
+      "name": "Trenta Pizza",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Pizza Trenta 30cm",
+          "category": "main",
+          "price_bani": 4095,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Pizza Quattro Stagioni 30cm",
+          "category": "main",
+          "price_bani": 4960,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Pizza Diavola 24cm",
+          "category": "main",
+          "price_bani": 4500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Pizza Margherita Artigianale",
+          "category": "main",
+          "price_bani": 7100,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Aripioare pui marinate 5 bucati",
+          "category": "snack",
+          "price_bani": 2795,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Clatite cu Nutella",
+          "category": "dessert",
+          "price_bani": 2290,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Pepsi 0.33L",
+          "category": "drink",
+          "price_bani": 1069,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        },
+        {
+          "name": "Birra Moretti 0.5L",
+          "category": "drink",
+          "price_bani": 1690,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp"
+        }
+      ],
+      "checked_urls": [
+        "https://glovoapp.com/ky/ro/bucharest/stores/trenta-pizza-mp (Bucharest Glovo store, fetched; list prices, Prime discounts ignored)",
+        "https://www.inyourpocket.com/romania/bucharest/venues/trenta-pizza (listed, no prices)",
+        "web search: 'Trenta Pizza meniu preturi' (no official site found)"
+      ]
+    },
+    {
+      "name": "Vafe Obraznice",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Obraznic (vafa) cu sos de caramel",
+          "category": "dessert",
+          "price_bani": 4700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        },
+        {
+          "name": "Obraznic (vafa) cu sos de vanilie",
+          "category": "dessert",
+          "price_bani": 4700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        },
+        {
+          "name": "Obraznic (vafa) cu sos de caramel sarat",
+          "category": "dessert",
+          "price_bani": 4700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        },
+        {
+          "name": "Vafe clasice cu ciocolata si fructe",
+          "category": "dessert",
+          "price_bani": 4700,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        },
+        {
+          "name": "Coca Cola",
+          "category": "drink",
+          "price_bani": 2400,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        },
+        {
+          "name": "Apa plata Dorna",
+          "category": "drink",
+          "price_bani": 2000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184"
+        }
+      ],
+      "checked_urls": [
+        "https://wolt.com/en/rou/bucharest/restaurant/obraznic-centru-6825c78b069b39a442f03184 (Wolt Bucharest, Obraznic Centru: its menu section is literally \"Vafe obraznice\"; read in a browser 2026-12-13)",
+        "Matching by product name: the NIBIRU stand is listed as \"Vafe Obraznice\"; Obraznic is the Bucharest waffle shop that sells them. Not confirmed by NIBIRU.",
+        "web search: 'Vafe Obraznice meniu preturi' (only Wafull Alien, Nis, Serbia, excluded)"
+      ]
+    },
+    {
+      "name": "Vitium Burgers",
+      "status": "found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [
+        {
+          "name": "Vitium Single Cheeseburger (cu cartofi)",
+          "category": "main",
+          "price_bani": 5500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Vitium Double Cheeseburger (cu cartofi)",
+          "category": "main",
+          "price_bani": 7000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Spicy Double Cheeseburger (cu cartofi)",
+          "category": "main",
+          "price_bani": 7200,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Oklahoma Double Cheeseburger (cu cartofi)",
+          "category": "main",
+          "price_bani": 6900,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Pollos Hermanos (cu cartofi)",
+          "category": "main",
+          "price_bani": 6500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Double Bacon Jam (cu cartofi)",
+          "category": "main",
+          "price_bani": 8000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Regular Fries",
+          "category": "snack",
+          "price_bani": 1300,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Truffled Parmesan Fries",
+          "category": "snack",
+          "price_bani": 3500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Vitium Strips",
+          "category": "snack",
+          "price_bani": 5000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Coca-Cola",
+          "category": "drink",
+          "price_bani": 1500,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Apa Plata Dorna",
+          "category": "drink",
+          "price_bani": 1300,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        },
+        {
+          "name": "Tiramisu",
+          "category": "dessert",
+          "price_bani": 4000,
+          "price_basis": "restaurant_menu",
+          "source_url": "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd"
+        }
+      ],
+      "checked_urls": [
+        "https://wolt.com/en/rou/bucharest/restaurant/vitium-6825c52763b299585d2aa0cd (Wolt Bucharest, Str. Baba Novac 17; read in a browser 2026-12-13; list prices, a 20% Wolt promo ignored)",
+        "https://food.bolt.eu/ro-ro/325-bucharest/p/140175-vitium-burgers/ (Bolt Food, page needs JavaScript, not read)",
+        "https://glovoapp.com/ro/ro/bucuresti/stores/vitium-buc (Glovo store page no longer exists)",
+        "web search: 'Vitium Burgers meniu preturi' (only Burger King listings, excluded)"
+      ]
+    },
+    {
+      "name": "Domeniile Mitroi",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://domeniilemitroi.ro",
+      "items": [],
+      "checked_urls": [
+        "https://domeniilemitroi.ro (listed in directory, not fetched, no price list in search)",
+        "https://www.crameromania.ro/en/wineries/domeniile-mitroi-484.html (directory entry, no prices)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Domeniile Ostrov",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "https://www.crameromania.ro/en/wineries/domeniile-ostrov-221.html (directory entry, no prices)",
+        "web search: 'Domeniile Ostrov vin degustare preturi' (no tasting prices)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Cocktail bar + Kiss FM",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Kiss FM cocktail bar Nibiru Costinesti' (only unrelated beach bar listing)",
+        "https://zilesinopti.ro/nibiru/ (NIBIRU venue listing, no bar price list)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Festival bar",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://nibiru.net",
+      "items": [],
+      "checked_urls": [
+        "web search: 'Festival bar Nibiru Costinesti meniu preturi' (no menu found)",
+        "https://nibiru.net (official, no menu indexed)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Ursus Beer Garden Bar",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://nibiru.net",
+      "items": [],
+      "checked_urls": [
+        "https://zilesinopti.ro/locuri/beraria-nibiru/ (fetched; no drink prices, not an official brand site)",
+        "web search: 'Ursus Beer Garden Nibiru pret bere' (only retail prices)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Ursus Beer Station",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Ursus Cooler Ursus Remix pret Ursus Beer Station' (no match)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Ursus Cooler",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Ursus Cooler Ursus Remix pret Ursus Beer Station' (no match)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Ursus Remix",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://ursus-breweries.ro/en/?p=73",
+      "items": [],
+      "checked_urls": [
+        "https://www.sezamo.ro/46060-ursus-remix-beer-with-strawberry-raspberry-and-lemon-flavor (retail price 8.99 RON, excluded as not an official or venue source)",
+        "https://ursus-breweries.ro/en/?p=73 (brand site, no price list)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Tuborg",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Tuborg pret bere festival Nibiru Costinesti 2026' (only a 2004 festival article, excluded)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Jagermeister",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://ro.jagermeister.com",
+      "items": [],
+      "checked_urls": [
+        "https://ro.jagermeister.com/produse/coldbrew (brand site, no bar prices)",
+        "web search: 'Jagermeister shot pret bar Romania meniu' (only a 2018 bar menu and retail, excluded)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Red Bull",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://www.redbull.com/ro-ro/energydrink",
+      "items": [],
+      "checked_urls": [
+        "https://www.redbull.com/ro-ro/energydrink (brand site, no bar prices)",
+        "web search: 'Red Bull pret Romania meniu bar cocktail' (only retail and third-party restaurant listings)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "B10 · Redbull",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'B10 Red Bull Nibiru Costinesti' (no match)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Sprite",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": "https://www.coca-cola.com/ro/ro/brands/sprite",
+      "items": [],
+      "checked_urls": [
+        "https://www.coca-cola.com/ro/ro/brands/sprite (brand page, no prices)",
+        "web search: 'Sprite Romania pret bar festival' (only retail and an unofficial Tally form, excluded)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "Takis",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: 'Takis Romania pret punga' (only retail listings: Action, Sezamo, excluded)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    },
+    {
+      "name": "The Bus",
+      "status": "not_found",
+      "confidence": "low",
+      "official_site": null,
+      "items": [],
+      "checked_urls": [
+        "web search: '\"The Bus\" Nibiru Costinesti' (only bus transport listings, no vendor)",
+        "Sponsor drink or snack brand: no stand menu online, and retail shelf prices are not stand prices. Festival drink prices reported by the press are already in shared/data/nibiru_menu_research.json (reported_price_points)."
+      ]
+    }
+  ]
+}

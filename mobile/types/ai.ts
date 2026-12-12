@@ -60,7 +60,8 @@ export type ResultCard = FoodCard | PlanCard | ({ actions: SafeAction[] } & (
   | { type: 'news'; items: NewsCardItem[] }
   | { type: 'food_brand'; brand_id: string; name: string; category: string; category_label: string; emoji: string; badge: string;
       palette: [string, string]; price_min_bani: number | null; price_max_bani: number | null; stands: number;
-      menu: { name: string; category: string; price_bani: number }[]; verified: boolean }
+      menu: { name: string; category: string; price_bani: number; approx?: boolean }[]; menu_source?: 'press' | 'web' | null;
+      verified: boolean }
 ));
 
 /** One line of the `news` card: organizer news or a curated social post (MAP.md §6.6). */

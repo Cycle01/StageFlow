@@ -9,7 +9,7 @@ import { Reveal } from '../../components/ui/motion';
 import { Action, Card, Label, PageIntro, Pill, Screen, ui } from '../../components/ui/primitives';
 import { localTime } from '../../services/clock';
 import {
-  brandForPlace, crowdEstimate, FOOD_CATEGORIES, FOOD_SOURCES_NOTE, MENU_LABEL, MENU_ORDER, nearestStand, useCrowdQueue, type FoodBrand,
+  brandForPlace, crowdEstimate, FOOD_CATEGORIES, FOOD_SOURCES_NOTE, FOOD_WEB_NOTE, MENU_LABEL, MENU_ORDER, nearestStand, useCrowdQueue, type FoodBrand,
 } from '../../services/foodDirectory';
 import { activeOffers } from '../../selectors/live';
 import { selectRoute } from '../../selectors/map';
@@ -122,11 +122,12 @@ function BrandMenu({ brand }: { brand: FoodBrand }) {
       <Label variant="displayMd">{MENU_LABEL[group.key] ?? group.key}</Label>
       {group.items.map((item) => <Card key={item.id} style={styles.item}>
         <Label style={{ flex: 1 }}>{item.name}</Label>
-        <Label variant="numberMd" tint={color.accent}>{formatRon(item.price_bani)}</Label>
+        <Label variant="numberMd" tint={color.accent}>{item.approx ? '~' : ''}{formatRon(item.price_bani)}</Label>
       </Card>)}
     </Reveal>)}
     {groups.length > 0 && <Label variant="caption" tint={color.textMuted} style={{ fontSize: 12 }}>
-      {brand.menu_confidence === 'medium' ? 'Prices reported by the press for NIBIRU 2026.' : 'Estimated prices, inside the ranges the press reported for NIBIRU 2026.'} {FOOD_SOURCES_NOTE}
+      {brand.menu_source === 'web' ? FOOD_WEB_NOTE
+        : `${brand.menu_confidence === 'medium' ? 'Prices reported by the press for NIBIRU 2026.' : 'Estimated prices, inside the ranges the press reported for NIBIRU 2026.'} ${FOOD_SOURCES_NOTE}`}
     </Label>}
     {report && <CrowdQueueSheet brandId={brand.id} name={brand.name} onClose={() => setReport(false)} />}
   </Screen>;

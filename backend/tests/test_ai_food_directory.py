@@ -26,3 +26,23 @@ def test_non_food_questions_are_left_alone():
     assert food_directory.answer("how much is a ticket?", "en", specific_only=True) is None
     assert food_directory.answer("where is the nearest toilet", "en", specific_only=True) is None
     assert food_directory.answer("what can I eat?", "en", specific_only=True) is None
+
+
+def test_web_sourced_menu_is_called_approximate():
+    data = food_directory.answer("what does Vitium Burgers have?", "en", specific_only=True)
+    card = data["results"][0]
+    assert card["name"] == "Vitium Burgers"
+    assert card["menu_source"] == "web"
+    assert card["menu"] and all(item["approx"] for item in card["menu"])
+    assert "approximate" in data["reply"]
+    assert "press-reported" not in data["reply"]
+
+
+def test_press_menus_stay_the_source_of_truth():
+    data = food_directory.directory()
+    for brand in data["brands"]:
+        if brand["menu_source"] == "press":
+            assert not any(item.get("approx") for item in brand["menu"])
+    kfc = food_directory.answer("what does KFC have?", "en", specific_only=True)
+    assert kfc["results"][0]["menu_source"] == "press"
+    assert "approximate" not in kfc["reply"]

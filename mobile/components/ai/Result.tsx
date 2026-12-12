@@ -119,7 +119,7 @@ function Details({ data }: { data: ResultCard }) {
         </View>
         {data.menu.slice(0, 4).map((item) => <View key={item.name} style={ui.between}>
           <Label variant="caption" style={{ flex: 1 }} numberOfLines={1}>{item.name}</Label>
-          <Label variant="caption" tint={color.accent}>{formatRon(item.price_bani)}</Label>
+          <Label variant="caption" tint={color.accent}>{item.approx ? '~' : ''}{formatRon(item.price_bani)}</Label>
         </View>)}
         {!data.menu.length && <Label variant="caption" tint={color.textMuted}>Menu not published yet.</Label>}
         {brand?.positions[0] && <Action title="Show on map" icon="map-pin" secondary onPress={() => openMap({ kind: 'official', id: brand.positions[0].id })} />}
