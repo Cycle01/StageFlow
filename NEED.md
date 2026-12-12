@@ -42,9 +42,9 @@
 
 ## David — database, prompts, QA → full steps in the top box of `docs/tasks/DAVID_infra_data.md`
 
-- [ ] **Re-seed with the NIBIRU layout:** update `supabase/seed/0002_seed_static.sql` and add `supabase/seed/0004_nibiru_layout.sql` (updates for the live DB). Run `0004` and check zones/edges against `MAP.md`. Then tell Bogdan **"re-seeded, restart Railway"**.
-- [ ] After the restart: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` shows 11/11 and **no WARN**.
-- [ ] **Tell the team before you run anything that writes to the shared DB.**
+- [x] **Re-seed with the NIBIRU layout:** update `supabase/seed/0002_seed_static.sql` and add `supabase/seed/0004_nibiru_layout.sql` (updates for the live DB). Run `0004` and check zones/edges against `MAP.md`. Then tell Bogdan **"re-seeded, restart Railway"**.
+- [x] After the restart: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` shows 11/11 and **no WARN**.
+- [x] **Tell the team before you run anything that writes to the shared DB.**
 - [x] Prompts (old names, Gate B, alias line), `QA_CHECKLIST.md` + `DEMO_RUNBOOK.md` numbers, `DECISIONS.md` G6 + D-04: done by Bogdan. Review them, then do QA pass 1 when the AI is live.
 
 ## Pana — mobile → `docs/tasks/PANA_frontend.md` + `docs/frontend/*.md` (updated for NIBIRU)

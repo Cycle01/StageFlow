@@ -1,55 +1,53 @@
 begin;
 
 insert into festival_meta (id, name, venue_label, timezone, starts_at, ends_at, disclaimer, is_demo) values
-('litoral_nights_demo', 'LITORAL NIGHTS (Demo Festival)', 'Demo coastal grounds near Costinești', 'Europe/Bucharest',
- '2027-07-08T13:00:00Z', '2027-07-11T03:00:00Z',
- 'Synthetic demo data. Not affiliated with any real festival, artist or vendor.', true);
+  ('litoral_nights_demo', 'LITORAL NIGHTS (Demo Festival)', 'NIBIRU festival park, Costinești (real venue layout)', 'Europe/Bucharest', '2027-07-08T13:00:00Z', '2027-07-11T03:00:00Z', 'Synthetic demo data. Not affiliated with any real festival, artist or vendor. Venue layout from public map data (© OpenStreetMap contributors, ODbL).', true);
 
-insert into zones (id, name, kind, x, y, sort_order) values
-('main_stage',        'Main Stage',         'stage',      720, 220, 1),
-('trap_stage',        'Trap Stage',         'stage',      250, 240, 2),
-('electronic_tent',   'Electronic Tent',    'stage',      760, 660, 3),
-('food_west',         'Food Court West',    'food_court', 300, 520, 4),
-('food_east',         'Food Court East',    'food_court', 620, 460, 5),
-('hydration_central', 'Hydration Central',  'hydration',  480, 380, 6),
-('first_aid_north',   'First Aid North',    'first_aid',  480, 140, 7),
-('main_entrance',     'Main Entrance',      'entrance',   180, 840, 8),
-('shuttle_hub',       'Shuttle Hub',        'transport',  330, 930, 9),
-('gate_b',            'Gate B · Rideshare', 'transport',  640, 900, 10);
+insert into zones (id, name, kind, x, y, sort_order, is_demo) values
+  ('main_stage', 'Nibiru Arena', 'stage', 517, 669, 1, true),
+  ('trap_stage', 'Nibiru Central Stage', 'stage', 746, 393, 2, true),
+  ('electronic_tent', 'The Bus Music Spot', 'stage', 365, 498, 3, true),
+  ('food_west', 'Food Corner North', 'food_court', 518, 380, 4, true),
+  ('food_east', 'Food Corner East', 'food_court', 660, 502, 5, true),
+  ('hydration_central', 'Central Plaza', 'hydration', 471, 519, 6, true),
+  ('first_aid_north', 'Medical Tent North-West', 'first_aid', 196, 480, 7, true),
+  ('main_entrance', 'Main Entrance (Acces Rapid North-West)', 'entrance', 200, 314, 8, true),
+  ('shuttle_hub', 'Bus Station (Statie Autobuz)', 'transport', 23, 262, 9, true),
+  ('gate_b', 'Gate B · Beach Entrance (Acces Rapid South-East)', 'transport', 780, 738, 10, true);
 
-insert into zone_edges (id, from_zone_id, to_zone_id, walking_minutes, note) values
-('e01', 'main_entrance',     'shuttle_hub',       3, 'Outside the fence'),
-('e02', 'food_west',         'main_entrance',     5, 'Through the main gate chokepoint'),
-('e03', 'gate_b',            'main_entrance',     6, 'Outside perimeter path'),
-('e04', 'gate_b',            'shuttle_hub',       5, 'Outside the fence'),
-('e05', 'electronic_tent',   'gate_b',            4, 'Through the Gate B lane'),
-('e06', 'food_west',         'trap_stage',        4, null),
-('e07', 'food_west',         'hydration_central', 3, null),
-('e08', 'hydration_central', 'trap_stage',        4, null),
-('e09', 'first_aid_north',   'trap_stage',        4, null),
-('e10', 'first_aid_north',   'hydration_central', 4, null),
-('e11', 'food_east',         'hydration_central', 3, null),
-('e12', 'hydration_central', 'main_stage',        5, 'Crowd-slowed approach'),
-('e13', 'first_aid_north',   'main_stage',        4, null),
-('e14', 'food_east',         'main_stage',        4, null),
-('e15', 'electronic_tent',   'food_east',         4, null),
-('e16', 'electronic_tent',   'main_stage',        7, 'Beach promenade');
+insert into zone_edges (id, from_zone_id, to_zone_id, walking_minutes, note, is_demo) values
+  ('e01', 'main_entrance', 'shuttle_hub', 3, 'Outside the fence, across the railway crossing', true),
+  ('e02', 'food_west', 'main_entrance', 4, 'Through the north-west gate', true),
+  ('e03', 'first_aid_north', 'main_entrance', 3, null, true),
+  ('e04', 'electronic_tent', 'first_aid_north', 2, null, true),
+  ('e05', 'electronic_tent', 'food_west', 4, null, true),
+  ('e06', 'electronic_tent', 'hydration_central', 2, null, true),
+  ('e07', 'electronic_tent', 'main_stage', 4, 'Past the planet lawn', true),
+  ('e08', 'food_west', 'hydration_central', 2, null, true),
+  ('e09', 'food_west', 'trap_stage', 3, 'North stall row', true),
+  ('e10', 'food_east', 'food_west', 4, null, true),
+  ('e11', 'food_east', 'hydration_central', 4, null, true),
+  ('e12', 'hydration_central', 'main_stage', 2, 'Crowd-slowed approach', true),
+  ('e13', 'food_east', 'trap_stage', 3, null, true),
+  ('e14', 'food_east', 'main_stage', 4, null, true),
+  ('e15', 'gate_b', 'main_stage', 5, null, true),
+  ('e16', 'gate_b', 'trap_stage', 5, 'Along Strada Emil Costinescu, east side of the park', true);
 
-insert into pois (id, zone_id, name, category, x, y) values
-('water_central',    'hydration_central', 'Hydration Central Taps',   'water',        480, 380),
-('water_main',       'main_stage',        'Water Point Main Stage',   'water',        760, 270),
-('water_trap',       'trap_stage',        'Water Point Trap Stage',   'water',        290, 206),
-('toilets_west',     'food_west',         'Toilets West',             'toilets',      236, 566),
-('toilets_east',     'food_east',         'Toilets East',             'toilets',      700, 530),
-('toilets_north',    'first_aid_north',   'Toilets North',            'toilets',      420, 150),
-('toilets_gate',     'main_entrance',     'Toilets Main Gate',        'toilets',      140, 790),
-('fa_north_tent',    'first_aid_north',   'First Aid North Tent',     'first_aid',    480, 140),
-('fa_south_post',    'electronic_tent',   'First Aid South Post',     'first_aid',    716, 716),
-('sec_main_gate',    'main_entrance',     'Security Post Main Gate',  'security',     206, 866),
-('sec_main_stage',   'main_stage',        'Security Post Main Stage', 'security',     676, 196),
-('stop_shuttles',    'shuttle_hub',       'Shuttle Bays S1 / S2',     'shuttle_stop', 330, 930),
-('stop_local_bus',   'shuttle_hub',       'Local Bus Stop',           'shuttle_stop', 284, 956),
-('rideshare_gate_b', 'gate_b',            'Rideshare Pickup Gate B',  'rideshare',    640, 900);
+insert into pois (id, zone_id, name, category, x, y, is_demo) values
+  ('water_central', 'hydration_central', 'Water Point Central Plaza', 'water', 471, 519, true),
+  ('water_main', 'main_stage', 'Water Point Nibiru Arena', 'water', 494, 640, true),
+  ('water_trap', 'trap_stage', 'Water Point Central Stage', 'water', 722, 416, true),
+  ('toilets_west', 'first_aid_north', 'Toilets North-West', 'toilets', 209, 405, true),
+  ('toilets_east', 'main_stage', 'Toilets South-East (Arena / VIP)', 'toilets', 585, 647, true),
+  ('toilets_north', 'trap_stage', 'Toilets North-East (Central Stage)', 'toilets', 664, 369, true),
+  ('toilets_gate', 'main_entrance', 'Toilets Main Entrance', 'toilets', 209, 417, true),
+  ('fa_north_tent', 'first_aid_north', 'Medical Tent North-West', 'first_aid', 196, 479, true),
+  ('fa_south_post', 'gate_b', 'Medical Post South-East', 'first_aid', 737, 671, true),
+  ('sec_main_gate', 'main_entrance', 'Police / Security Main Entrance', 'security', 277, 372, true),
+  ('sec_main_stage', 'gate_b', 'Police / Security South-East', 'security', 745, 691, true),
+  ('stop_shuttles', 'shuttle_hub', 'Bus Station Bays S1 / S2', 'shuttle_stop', 23, 262, true),
+  ('stop_local_bus', 'shuttle_hub', 'Local Bus Stop', 'shuttle_stop', 37, 279, true),
+  ('rideshare_gate_b', 'gate_b', 'Rideshare Pickup Gate B', 'rideshare', 796, 746, true);
 
 insert into artists (id, name, genre) values
 ('tomis_wave',        'Tomis Wave',        'indie pop'),
@@ -77,19 +75,19 @@ insert into performances (id, artist_id, stage_zone_id, starts_at, ends_at) valu
 ('p_elec_2', 'dj_sirena',         'electronic_tent', '2027-07-09T21:15:00Z', '2027-07-09T23:00:00Z'),
 ('p_elec_3', 'ecou_modular',      'electronic_tent', '2027-07-09T23:00:00Z', '2027-07-10T01:00:00Z');
 
-insert into vendors (id, zone_id, name, category, kind, description, x, y, throughput_people_per_10min, baseline_queue_minutes, prep_minutes) values
-('street_burger_west', 'food_west',       'Street Burger West',     'food',   'burger_grill',   'Smash burgers and hot dogs off the grill.', 262, 498, 30,  4, 5),
-('wrap_roll_west',     'food_west',       'Wrap & Roll West',       'food',   'wrap_stand',     'Fast wraps and one gluten-free bowl.',      300, 562, 45,  3, 4),
-('covrig_co_west',     'food_west',       'Covrig & Co West',       'food',   'snack_kiosk',    'Warm covrigi, grab and go.',                340, 498, 60,  2, 1),
-('bar_litoral_west',   'food_west',       'Bar Litoral West',       'drinks', 'drinks_bar',     'Draft beer, lemonade, water.',              344, 552, 80,  5, 1),
-('veggie_lab_east',    'food_east',       'Veggie Lab East',        'food',   'veggie_kitchen', 'Vegan and vegetarian bowls and toasts.',    584, 436, 40,  2, 4),
-('langos_mare_east',   'food_east',       'Langoș de la Mare East', 'food',   'langos_stand',   'Fried langoș, savory and sweet.',           622, 502, 35,  9, 3),
-('mici_grill_east',    'food_east',       'Mici & Grill East',      'food',   'grill',          'Mici, pork neck and sausages.',             660, 436, 30, 11, 6),
-('pizza_felie_east',   'food_east',       'Pizza la Felie East',    'food',   'pizza_slice',    'Pizza by the slice.',                       664, 490, 50,  6, 2),
-('bar_val_east',       'food_east',       'Bar Val East',           'drinks', 'drinks_bar',     'Draft beer, spritz, water.',                580, 490, 80,  4, 1),
-('gelato_tent',        'electronic_tent', 'Gelato & Clătite Tent',  'food',   'dessert',        'Gelato, sorbet and crêpes.',                800, 704, 40,  3, 2),
-('espresso_poarta',    'main_entrance',   'Espresso la Poartă',     'drinks', 'coffee',         'Coffee and croissants at the gate.',        216, 806, 50,  2, 2),
-('bar_trap',           'trap_stage',      'Bar Trap',               'drinks', 'drinks_bar',     'Beer, energy drinks, water.',               212, 286, 80,  7, 1);
+insert into vendors (id, zone_id, name, category, kind, description, x, y, throughput_people_per_10min, baseline_queue_minutes, prep_minutes, is_open, is_demo) values
+  ('street_burger_west', 'food_west', 'Street Burger West', 'food', 'burger_grill', 'Smash burgers and hot dogs off the grill.', 493, 363, 30, 4, 5, true, true),
+  ('wrap_roll_west', 'food_west', 'Wrap & Roll West', 'food', 'wrap_stand', 'Fast wraps and one gluten-free bowl.', 478, 362, 45, 3, 4, true, true),
+  ('covrig_co_west', 'food_west', 'Covrig & Co West', 'food', 'snack_kiosk', 'Warm covrigi, grab and go.', 522, 406, 60, 2, 1, true, true),
+  ('bar_litoral_west', 'food_west', 'Bar Litoral West', 'drinks', 'drinks_bar', 'Draft beer, lemonade, water.', 520, 416, 80, 5, 1, true, true),
+  ('veggie_lab_east', 'food_east', 'Veggie Lab East', 'food', 'veggie_kitchen', 'Vegan and vegetarian bowls and toasts.', 671, 500, 40, 2, 4, true, true),
+  ('langos_mare_east', 'food_east', 'Langoș de la Mare East', 'food', 'langos_stand', 'Fried langoș, savory and sweet.', 663, 567, 35, 9, 3, true, true),
+  ('mici_grill_east', 'food_east', 'Mici & Grill East', 'food', 'grill', 'Mici, pork neck and sausages.', 685, 481, 30, 11, 6, true, true),
+  ('pizza_felie_east', 'food_east', 'Pizza la Felie East', 'food', 'pizza_slice', 'Pizza by the slice.', 640, 439, 50, 6, 2, true, true),
+  ('bar_val_east', 'food_east', 'Bar Val East', 'drinks', 'drinks_bar', 'Draft beer, spritz, water.', 692, 541, 80, 4, 1, true, true),
+  ('gelato_tent', 'electronic_tent', 'Gelato & Clătite Tent', 'food', 'dessert', 'Gelato, sorbet and crêpes.', 393, 403, 40, 3, 2, true, true),
+  ('espresso_poarta', 'main_entrance', 'Espresso la Poartă', 'drinks', 'coffee', 'Coffee and croissants at the gate.', 229, 412, 50, 2, 2, true, true),
+  ('bar_trap', 'trap_stage', 'Bar Trap', 'drinks', 'drinks_bar', 'Beer, energy drinks, water.', 689, 399, 80, 7, 1, true, true);
 
 insert into menu_items (id, vendor_id, name, category, price_bani, dietary_tags, allergens, sort_order) values
 ('sbw_hot_dog',          'street_burger_west', 'Hot Dog Clasic',                'main',    1200, '{}',                                       '{gluten,mustard}',                  1),
@@ -190,9 +188,9 @@ insert into persona_favorite_artists (persona_id, artist_id, priority) values
 ('c3333333-3333-4333-8333-333333333333', 'kronos_808',   1),
 ('c3333333-3333-4333-8333-333333333333', 'dj_sirena',    2);
 
-insert into news_items (kind, title, body, vendor_id, is_seed, created_at) values
-('announcement', 'Welcome to LITORAL NIGHTS (demo)', 'Synthetic demo festival. Lineup, prices and queues are simulated.', null, true, now()),
-('safety',       'Free water at 3 points',           'Refill at Hydration Central, Main Stage and Trap Stage.',         null, true, now() + interval '1 millisecond');
+insert into news_items (id, kind, title, body, vendor_id, is_seed, is_demo, created_at) values
+  ('e0000000-0000-4000-8000-000000000002', 'safety', 'Free water at 3 points', 'Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.', null, true, true, '2026-12-12T08:00:01Z'),
+  ('e0000000-0000-4000-8000-000000000001', 'announcement', 'Welcome to LITORAL NIGHTS (demo)', 'Synthetic demo festival. Lineup, prices and queues are simulated.', null, true, true, '2026-12-12T08:00:00Z');
 
 insert into demo_clock (id, mode, pinned_festival_time, pinned_at) values
 (1, 'pinned', '2027-07-09T22:20:00Z', now());
