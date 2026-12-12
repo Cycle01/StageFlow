@@ -1,8 +1,10 @@
-import { prettyVendorId, queueTint } from "../format";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { levelLabel, prettyVendorId } from "../format";
 import type { ActiveOffer, LiveVendor, VendorInfo } from "../types";
-import { FlashOfferButton } from "./FlashOfferButton";
+import { FlashOfferButton, offerRemaining } from "./FlashOfferButton";
 import { LoadBar } from "./LoadBar";
 import { SurgeToggle } from "./SurgeToggle";
+import { Roll } from "./ui";
 
 const SOURCE_LABEL: Record<LiveVendor["source"], string> = {
   organizer_override: "organizer surge",
@@ -12,6 +14,7 @@ const SOURCE_LABEL: Record<LiveVendor["source"], string> = {
 };
 
 export function VendorRow({
+  index,
   live,
   info,
   offer,
@@ -20,6 +23,7 @@ export function VendorRow({
   onSurge,
   onOffer,
 }: {
+  index: number;
   live: LiveVendor;
   info: VendorInfo | undefined;
   offer: ActiveOffer | undefined;
@@ -28,21 +32,30 @@ export function VendorRow({
   onSurge: () => void;
   onOffer: () => void;
 }) {
+  const name = info?.name ?? prettyVendorId(live.vendor_id);
   const surging = live.source === "organizer_override";
   const projectedDiffers = live.queue_minutes_projected !== null && live.queue_minutes_projected !== live.estimated_minutes;
-  // Left bar: crimson while surged, amber while an offer is live; readable from the back of the room.
-  const bar = surging ? "var(--sf-crimson)" : offer ? "var(--sf-amber)" : "transparent";
+
+  // The queue pill gives a small spring bump whenever the estimate changes.
+  const pill = useRef<HTMLSpanElement>(null);
+  const prevMinutes = useRef(live.estimated_minutes);
+  useEffect(() => {
+    if (prevMinutes.current === live.estimated_minutes) return;
+    prevMinutes.current = live.estimated_minutes;
+    const el = pill.current;
+    if (!el) return;
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }, [live.estimated_minutes]);
+
   return (
-    <div
-      className={`grid grid-cols-[minmax(0,2.2fr)_auto_minmax(0,2fr)_auto_auto] items-center gap-5 pl-5 pr-5 py-2 bg-surface border border-l-[6px] rounded-xl ${
-        surging ? "border-[#FF3B3066]" : "border-hairline"
-      }`}
-      style={{ borderLeftColor: bar }}
-    >
+    <div className={`vrow vgrid${surging ? " is-surge" : ""}${offer ? " has-offer" : ""}`} style={{ "--i": index } as CSSProperties}>
       <div className="min-w-0">
-        <div className="display text-2xl leading-7 truncate">{info?.name ?? prettyVendorId(live.vendor_id)}</div>
-        <div className="text-base text-muted truncate">
-          {info ? `${info.category === "drinks" ? "Drinks" : "Food"} · ` : ""}
+        <div className="vname">{name}</div>
+        <div className="vmeta">
+          {info && <span className="cat">{info.category === "drinks" ? "Drinks" : "Food"}</span>}
+          {info ? " · " : ""}
           {SOURCE_LABEL[live.source]}
           {live.source === "crowd" && (
             <>
@@ -53,9 +66,18 @@ export function VendorRow({
         </div>
       </div>
 
-      <div className="flex justify-center w-28">
-        <span className={`num text-3xl font-bold px-4 py-0.5 rounded-full border ${queueTint[live.level]}`}>
-          {live.estimated_minutes === null ? "?" : `${live.estimated_minutes}m`}
+      <div className={`q ${live.level}`}>
+        <span ref={pill} className="qpill">
+          <b className="num">{live.estimated_minutes === null ? "?" : <Roll value={live.estimated_minutes} />}</b>
+          {live.estimated_minutes !== null && <small>m</small>}
+        </span>
+        <span className="lv">
+          <span className="sig" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          {levelLabel[live.level]}
         </span>
       </div>
 
@@ -66,8 +88,9 @@ export function VendorRow({
         projected={projectedDiffers ? live.queue_minutes_projected : null}
       />
 
-      <SurgeToggle active={surging} busy={busy} onToggle={onSurge} />
-      <FlashOfferButton offer={offer} busy={busy} nowMs={nowMs} onToggle={onOffer} />
+      <SurgeToggle active={surging} busy={busy} vendorName={name} onToggle={onSurge} />
+      <FlashOfferButton offer={offer} busy={busy} nowMs={nowMs} vendorName={name} onToggle={onOffer} />
+      {offer && <span className="drain" style={{ width: `${offerRemaining(offer, nowMs) * 100}%` }} />}
     </div>
   );
 }

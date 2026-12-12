@@ -1,28 +1,83 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ApiError, POLL_MS, api, apiUrl } from "./api";
 import { BroadcastForm } from "./components/BroadcastForm";
 import { ClockControl } from "./components/ClockControl";
+import { NewsList, NewsTicker } from "./components/News";
 import { ResetButton } from "./components/ResetButton";
 import { SimulateButton } from "./components/SimulateButton";
+import { Toast, type ToastMessage } from "./components/Toast";
+import { MoonIcon, Roll, SunIcon } from "./components/ui";
 import { VendorRow } from "./components/VendorRow";
-import { clockTime } from "./format";
 import type { LiveState, SimulateResult, VendorInfo } from "./types";
 
-type Toast = { kind: "ok" | "error"; text: string } | null;
+type Theme = "night" | "day";
+const THEME_COLOR: Record<Theme, string> = { night: "#12040F", day: "#FFF3F9" };
+
+function useTheme(): [Theme, (next: Theme, from?: HTMLElement | null) => void] {
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("sf-theme") === "day" ? "day" : "night"));
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
+    localStorage.setItem("sf-theme", theme);
+  }, [theme]);
+  // Night and Daylight swap in a circle that grows out of the toggle button.
+  const change = useCallback((next: Theme, from?: HTMLElement | null) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced || !from) {
+      setTheme(next);
+      return;
+    }
+    const r = from.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => flushSync(() => setTheme(next))).ready.then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    );
+  }, []);
+  return [theme, change];
+}
+
+function Logo() {
+  return (
+    <svg className="w-[3.4rem] h-[3.4rem] shrink-0" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <radialGradient id="sf-planet" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#FFD3EA" />
+          <stop offset=".5" stopColor="#FF3EA5" />
+          <stop offset="1" stopColor="#6E1A68" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="24" cy="24" rx="21" ry="6.5" fill="none" stroke="var(--sf-accent-3)" strokeWidth="1.6" transform="rotate(-20 24 24)" opacity=".55" />
+      <circle cx="24" cy="24" r="11.5" fill="url(#sf-planet)" />
+      <path d="M3 24 A21 6.5 0 0 0 45 24" fill="none" stroke="var(--sf-accent-3)" strokeWidth="1.8" transform="rotate(-20 24 24)" />
+      <g className="logo-moon">
+        <circle cx="24" cy="2.8" r="2.6" fill="var(--sf-mint)" />
+      </g>
+    </svg>
+  );
+}
 
 export default function App() {
   const [live, setLive] = useState<LiveState | null>(null);
   const [vendors, setVendors] = useState<Map<string, VendorInfo>>(new Map());
   const [online, setOnline] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [toast, setToast] = useState<Toast>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [simulation, setSimulation] = useState<SimulateResult | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [theme, setTheme] = useTheme();
+  const themeBtn = useRef<HTMLButtonElement>(null);
   const lastVersion = useRef<number | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
+  const toastSeq = useRef(0);
 
-  const notify = useCallback((next: Toast) => {
-    setToast(next);
+  const notify = useCallback((next: Omit<ToastMessage, "id">) => {
+    setToast({ ...next, id: ++toastSeq.current });
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 3500);
   }, []);
@@ -79,105 +134,129 @@ export default function App() {
   const offersByVendor = useMemo(() => new Map((live?.offers ?? []).map((o) => [o.vendor_id, o])), [live]);
   const name = (id: string) => vendors.get(id)?.name ?? id;
   const surging = live?.vendors.filter((v) => v.source === "organizer_override").length ?? 0;
+  const offerCount = live?.offers.length ?? 0;
   const routedTotal = live?.vendors.reduce((sum, v) => sum + v.routed_people_10min, 0) ?? 0;
 
   return (
-    <div className="min-h-screen px-8 py-3 flex flex-col gap-4">
-      <header className="flex items-center justify-between gap-6">
-        <div className="flex items-baseline gap-4">
-          <h1 className="display text-5xl font-extrabold tracking-wide">
-            STAGE<span className="text-accent">FLOW</span>
-          </h1>
-          <span className="display text-2xl text-muted">Organizer</span>
-          <span className="text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded-lg border tint-amber">Demo data</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className={`display text-2xl px-4 py-1 rounded-full border ${surging ? "tint-crimson" : "tint-muted"}`}>
-            <span className="num font-bold">{surging}</span> surging
-          </span>
-          <span className={`display text-2xl px-4 py-1 rounded-full border ${live?.offers.length ? "tint-amber" : "tint-muted"}`}>
-            <span className="num font-bold">{live?.offers.length ?? 0}</span> {live?.offers.length === 1 ? "offer" : "offers"} live
-          </span>
-          <span className="display text-2xl px-4 py-1 rounded-full border tint-muted">
-            <span className="num font-bold text-text">{routedTotal}</span> AI-routed
-          </span>
-        </div>
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-2 text-sm">
-            <span className={`inline-block w-3 h-3 rounded-full ${online ? "bg-accent live-dot" : "bg-crimson"}`} />
-            <span className={online ? "text-text" : "text-crimson"}>{online ? "Live" : `Offline · ${apiUrl}`}</span>
-            {live && <span className="num text-muted">v{live.state_version}</span>}
-          </div>
-          <ResetButton busy={busy !== null} onReset={() => run("reset", api.reset, "Demo state restored.")} />
-        </div>
-      </header>
-
-      <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-6 items-start">
-        <main className="flex flex-col gap-1.5">
-          <div className="grid grid-cols-[minmax(0,2.2fr)_auto_minmax(0,2fr)_auto_auto] gap-5 pl-6 pr-5 text-sm font-semibold uppercase tracking-wider text-muted">
-            <span>Stand</span>
-            <span className="w-24 text-center">Queue</span>
-            <span>AI-routed people · 10 min</span>
-            <span className="min-w-28" />
-            <span className="min-w-36" />
-          </div>
-          {!live && <div className="bg-surface border border-hairline rounded-xl p-8 text-muted">{online ? "Loading live state…" : "Waiting for the backend…"}</div>}
-          {live?.vendors.map((v) => (
-            <VendorRow
-              key={v.vendor_id}
-              live={v}
-              info={vendors.get(v.vendor_id)}
-              offer={offersByVendor.get(v.vendor_id)}
-              busy={busy === v.vendor_id}
-              nowMs={nowMs}
-              onSurge={() => {
-                const active = v.source !== "organizer_override";
-                run(v.vendor_id, () => api.surge(v.vendor_id, active, active ? 25 : null), active ? `${name(v.vendor_id)} surged to 25 min.` : `${name(v.vendor_id)} surge cleared.`);
-              }}
-              onOffer={() => {
-                const active = !offersByVendor.has(v.vendor_id);
-                run(v.vendor_id, () => api.flashOffer(v.vendor_id, active, active ? 20 : null, active ? 30 : null), active ? `-20% live at ${name(v.vendor_id)}.` : `Offer at ${name(v.vendor_id)} ended.`);
-              }}
-            />
-          ))}
-        </main>
-
-        <aside className="flex flex-col gap-4 sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
-          <ClockControl
-            clock={live?.clock}
-            busy={busy !== null}
-            onSet={(mode, pinned) => run("clock", () => api.clock(mode, pinned), mode === "live" ? "Clock is live." : "Clock pinned.")}
-          />
-          <BroadcastForm busy={busy !== null} onSend={(kind, title, body) => run("broadcast", () => api.broadcast(kind, title, body), "Broadcast sent.")} />
-          <SimulateButton
-            busy={busy !== null}
-            result={simulation}
-            vendors={vendors}
-            onSimulate={() => run("simulate", async () => setSimulation(await api.simulate(40)), "40 groups routed.")}
-          />
-          <section className="bg-surface border border-hairline rounded-xl p-5 flex flex-col gap-3">
-            <h2 className="display text-xl">Latest news</h2>
-            {(live?.news ?? []).map((n) => (
-              <div key={n.id} className="flex flex-col border-t border-hairline pt-3 first:border-0 first:pt-0">
-                <div className="flex justify-between gap-3">
-                  <span className="font-semibold truncate">{n.title}</span>
-                  <span className="num text-xs text-muted shrink-0">{clockTime(n.created_at)}</span>
-                </div>
-                {n.body && <span className="text-sm text-muted">{n.body}</span>}
-              </div>
-            ))}
-          </section>
-        </aside>
+    <>
+      <div className="sky" aria-hidden="true">
+        <div className="stars" />
+        <div className="blob a" />
+        <div className="blob b" />
       </div>
 
-      {toast && (
-        <div
-          role="status"
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full border text-lg font-semibold ${toast.kind === "ok" ? "tint-mint" : "tint-crimson"}`}
-        >
-          {toast.text}
+      <div className="relative z-[1] min-h-screen px-8 py-3 flex flex-col gap-3">
+        <header className="surface flex items-center justify-between gap-5 flex-wrap px-5 py-3">
+          <div className="flex items-center gap-4">
+            <Logo />
+            <div>
+              <h1 className="wordmark m-0">
+                STAGE<span className="text-accent">FLOW</span>
+              </h1>
+              <div className="flex items-center gap-2 mt-1.5 text-sm text-muted font-medium">
+                Organizer <span className="chip">Nibiru · Costinești</span>
+                <span className="chip amber">Demo data</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className={`stat${surging ? " hot" : ""}`}>
+              <b className="num">
+                <Roll value={surging} />
+              </b>
+              <span className="l">surging</span>
+            </span>
+            <span className={`stat${offerCount ? " pinkish" : ""}`}>
+              <b className="num">
+                <Roll value={offerCount} />
+              </b>
+              <span className="l">{offerCount === 1 ? "offer" : "offers"} live</span>
+            </span>
+            <span className="stat">
+              <b className="num">
+                <Roll value={routedTotal} />
+              </b>
+              <span className="l">AI-routed</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <span className={`ping${online ? "" : " off"}`} aria-hidden="true" />
+              <span className={online ? "text-text" : "text-crimson"}>{online ? "Live" : `Offline · ${apiUrl}`}</span>
+              {live && <span className="num text-muted">v{live.state_version}</span>}
+            </div>
+            <button
+              ref={themeBtn}
+              type="button"
+              className="icon-btn"
+              aria-label={theme === "night" ? "Switch to daylight theme" : "Switch to night theme"}
+              onClick={() => setTheme(theme === "night" ? "day" : "night", themeBtn.current)}
+            >
+              {theme === "night" ? <SunIcon /> : <MoonIcon />}
+            </button>
+            <ResetButton busy={busy !== null} onReset={() => run("reset", api.reset, "Demo state restored.")} />
+          </div>
+        </header>
+
+        <NewsTicker news={live?.news ?? []} />
+
+        <div className="grid grid-cols-[minmax(0,1fr)_25rem] gap-5 items-start">
+          <main className="flex flex-col gap-2">
+            <div className="vgrid label pl-[1.4rem] pr-[1.1rem]">
+              <span>Stand</span>
+              <span>Queue</span>
+              <span>AI-routed people · 10 min</span>
+              <span />
+              <span />
+            </div>
+            {!live && <div className="surface p-8 text-muted">{online ? "Loading live state…" : "Waiting for the backend…"}</div>}
+            {live?.vendors.map((v, i) => (
+              <VendorRow
+                key={v.vendor_id}
+                index={i}
+                live={v}
+                info={vendors.get(v.vendor_id)}
+                offer={offersByVendor.get(v.vendor_id)}
+                busy={busy === v.vendor_id}
+                nowMs={nowMs}
+                onSurge={() => {
+                  const active = v.source !== "organizer_override";
+                  run(v.vendor_id, () => api.surge(v.vendor_id, active, active ? 25 : null), active ? `${name(v.vendor_id)} surged to 25 min.` : `${name(v.vendor_id)} surge cleared.`);
+                }}
+                onOffer={() => {
+                  const active = !offersByVendor.has(v.vendor_id);
+                  run(v.vendor_id, () => api.flashOffer(v.vendor_id, active, active ? 20 : null, active ? 30 : null), active ? `-20% live at ${name(v.vendor_id)}.` : `Offer at ${name(v.vendor_id)} ended.`);
+                }}
+              />
+            ))}
+          </main>
+
+          <aside className="flex flex-col gap-4 sticky top-3 max-h-[calc(100vh-11.5rem)] overflow-y-auto [scrollbar-width:thin] pr-1">
+            <ClockControl
+              clock={live?.clock}
+              busy={busy !== null}
+              onSet={(mode, pinned) => run("clock", () => api.clock(mode, pinned), mode === "live" ? "Clock is live." : "Clock pinned.")}
+            />
+            <BroadcastForm
+              busy={busy !== null}
+              sending={busy === "broadcast"}
+              onSend={(kind, title, body) => run("broadcast", () => api.broadcast(kind, title, body), "Broadcast sent.")}
+            />
+            <SimulateButton
+              busy={busy !== null}
+              running={busy === "simulate"}
+              result={simulation}
+              vendors={vendors}
+              onSimulate={() => run("simulate", async () => setSimulation(await api.simulate(40)), "40 groups routed.")}
+            />
+            <NewsList news={live?.news ?? []} />
+          </aside>
         </div>
-      )}
-    </div>
+      </div>
+
+      <Toast toast={toast} />
+    </>
   );
 }
