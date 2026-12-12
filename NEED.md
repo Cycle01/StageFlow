@@ -1,5 +1,26 @@
 # NEED.md — what each person needs to know and do (12 Dec 2026, evening)
 
+## 🆕🆕 Late update, 12 Dec 2026 (still NOT committed, Pana's working copy)
+
+Darius's `feat/ai-frontend` is applied locally on top of `main`, 3D map works offline, emergency routes are red, labels declutter, and the whole app uses the "Night Poster" layout in our colours (new Line-up page, wallet graphs + My Plan, departure board). Details: `docs/MAP_UPDATE_2026-12-12.md` → "Round 2".
+
+- **Bogdan (blocker):** Railway is serving a pre-merge build: `/api/v1/ai/chat` answers 503 "not deployed yet". Redeploy from `main`, then `npm run smoke:api`. Merge `feat/ai-frontend` (Pana's working copy already contains it, so expect overlap in `ai.tsx`, `Result.tsx`, `Emergency.tsx`, `app.json`, `package.json`).
+- **Darius:** when the AI detects an emergency, send the `open_emergency` action: the app now opens the emergency map (exits, medics, police, fire, stewards).
+- **Pana:** test on Expo Go (Anton font, animations, offline 3D, landscape); create `mobile/.env` with the Railway URL and `EXPO_PUBLIC_USE_MOCKS=false` once Railway is redeployed.
+
+## 🆕 Night update, 12 Dec 2026: map rework + new asks (NOT committed yet, in Pana's working copy)
+
+Read `docs/MAP_UPDATE_2026-12-12.md` (what changed, files, how to regenerate) and `docs/AUDIT_2026-12-12.md` (MAP.md vs code, what is left). Design directions for later: `docs/design/mockups/index.html` (4 mockups, nothing applied to the app UI).
+
+**Map:** routes now follow the real walkways of the official NIBIRU map (2D and 3D), the 2D map is the official 2026 image (offline), full-screen landscape map, emergency mode (exits + medics/police/fire/stewards), official NIBIRU places layer. Walking minutes are unchanged (zone graph, same as backend/AI).
+
+**New asks**
+- **Darius:** AI intents for (1) transport: next departures from `pack.transport` + live, "how do I get home after <set>"; (2) news: summarise the latest `/news` items, later the social feed; (3) emergency: reply with `emergency` card + `action: "open_emergency_map"` so the app opens the map in emergency mode (`services/navigation.ts › openEmergencyMap`). Proposed card fields are in `docs/tasks/DARIUS_backend_core.md` (night box). Contract change → MAP.md via Bogdan.
+- **Bogdan:** (1) decide/implement a **social feed** endpoint (official @nibiru.universe Instagram + @nibiru TikTok, via organizer-curated posts or an official API; no scraping); (2) **emergency staff positions** (fire, stewards, help desks) editable in the organizer panel, plus an organizer "emergency broadcast" that switches every phone to emergency mode; (3) review the map update before it is committed.
+- **David:** review, then apply `supabase/migrations/0005_official_stores.sql` and `supabase/seed/0006_nibiru_official_stores.sql` (tell the team first); place the 48 unplaced places; verify menu prices with stands (all rows `verified=false`); clear rights for any artist photos.
+- **Pana:** wallet by-category zeros + vendor names, My Plan, `VoiceRecorder` + G4 clip, run the new map on a real phone (landscape, WebView 3D labels), bundle three.js into the WebView so 3D works offline.
+
+
 **Start here after `git pull` on `main`.** Most urgent first. Tick an item in your next push and say it in team chat.
 
 ## What changed today (everyone)

@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     paddingLeft: 24, paddingRight: 16, minHeight: 64 },
   stackHeader: { minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, backgroundColor: color.canvas },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, flexShrink: 0 },
-  mark: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 40, height: 40, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   logotype: { fontFamily: 'Inter_700', fontSize: 15, letterSpacing: 1.5 },
   utilities: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, minWidth: 0 },
   zoneHit: { minHeight: 48, justifyContent: 'center', flexShrink: 1, minWidth: 0 },

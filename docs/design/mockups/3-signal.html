@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StageFlow · Direction 03 · Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500;62..125,800;62..125,900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:var(--page);color:var(--ink);min-height:100vh}
+.intro{max-width:1180px;margin:0 auto;padding:48px 28px 20px;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:end}
+.intro h1{font-family:var(--display);font-size:clamp(44px,6vw,84px);line-height:.92;letter-spacing:var(--display-track);text-transform:var(--display-case)}
+.intro p{color:var(--page-muted);font-size:15px;line-height:1.55;max-width:56ch;margin-top:14px}
+.intro .num{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:12px}
+.spec{display:grid;gap:10px;font-size:13px;color:var(--page-muted)}
+.spec .sw{display:flex;gap:6px}.spec .sw i{width:34px;height:34px;border-radius:var(--sw-r);border:1px solid #0002}
+.spec b{color:var(--page-ink);font-weight:700}
+.nav{max-width:1180px;margin:0 auto;padding:0 28px 8px;display:flex;gap:14px;font-family:var(--mono);font-size:12px}
+.nav a{color:var(--page-muted)}.nav a.on{color:var(--accent)}
+.strip{display:flex;gap:28px;overflow-x:auto;padding:28px 28px 60px;scroll-snap-type:x mandatory}
+.shot{flex:0 0 auto;scroll-snap-align:center}
+.shot>h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--page-muted);margin:0 0 10px 6px}
+.phone{width:360px;height:760px;border-radius:44px;background:var(--bg);color:var(--fg);overflow:hidden;position:relative;box-shadow:var(--phone-shadow);border:var(--phone-border)}
+.screen>*{flex-shrink:0}.screen{position:absolute;inset:0;overflow:hidden;padding:0 16px 96px;display:flex;flex-direction:column;gap:12px;background:var(--bg-art,var(--bg))}
+.sb{display:flex;justify-content:space-between;font-size:11px;font-weight:600;padding:14px 10px 0;opacity:.75;font-family:var(--mono)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px}
+.top h2{font-family:var(--display);font-size:var(--h2);letter-spacing:var(--display-track);text-transform:var(--display-case);line-height:1}
+.brand{font-family:var(--display);font-size:20px;letter-spacing:var(--display-track);text-transform:var(--display-case)}
+.card{background:var(--card);border:var(--card-border);border-radius:var(--r);box-shadow:var(--card-shadow);animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.muted{color:var(--muted)}small{font-size:11.5px;display:block}
+.eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--accent)}
+.eyebrow.red{color:var(--danger)}
+.chip{font-size:12px;font-weight:600;padding:7px 12px;border-radius:var(--chip-r);border:var(--chip-border);background:var(--chip-bg);white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}.chip.ghost{background:transparent}
+.chips{display:flex;gap:6px;overflow:hidden}.chips.tight{flex-wrap:wrap;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.cta{font:inherit;font-weight:800;font-size:13px;border:0;padding:12px 16px;border-radius:var(--btn-r);background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform .15s}
+.cta:active{transform:scale(.96)}.cta.wide{width:100%;margin-top:10px}.cta.small{padding:8px 12px;font-size:12px}
+.cta.ghost{background:transparent;color:var(--fg);border:var(--chip-border)}.cta.red{background:var(--danger);color:#fff}
+.hero{overflow:hidden;position:relative}.hero-art{height:150px;overflow:hidden}.hero-art .art{width:100%;height:100%;display:block;transition:transform 6s ease}
+.hero:hover .art{transform:scale(1.08)}
+.hero-body{padding:14px}.hero h1{font-family:var(--display);font-size:var(--h1);line-height:.95;letter-spacing:var(--display-track);text-transform:var(--display-case);margin:4px 0}
+.big{display:flex;align-items:baseline;gap:4px}.count{font-family:var(--display);font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.sec{font-family:var(--display);font-size:var(--h3);letter-spacing:var(--display-track);text-transform:var(--display-case);margin-top:4px}
+.np{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.np-i{padding:0 0 10px;overflow:hidden}.np-art{height:58px;overflow:hidden}.np-art .art{width:100%;height:100%}
+.np-i small,.np-i b{padding:0 8px}.np-i small{margin-top:6px;color:var(--muted);font-size:10px}.np-i b{font-size:12.5px;display:block}
+.prog{display:block;height:3px;margin:8px 8px 0;background:var(--track);border-radius:2px;position:relative;overflow:hidden}
+.prog:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--accent);animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+.tr-mini{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px}
+.line{font-family:var(--mono);font-weight:800;font-size:12px;background:var(--line-bg);color:var(--line-fg);padding:6px 8px;border-radius:var(--line-r);min-width:34px;text-align:center}
+.line.alt{background:var(--line-alt)}
+.mins{font-family:var(--display);font-size:28px;line-height:1;text-align:right}.mins small{font-family:var(--body);font-size:10px}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.post{overflow:hidden;padding-bottom:8px}.post-img{height:92px;position:relative;overflow:hidden}.post-img .art{width:100%;height:100%}
+.post p{font-size:11.5px;line-height:1.35;padding:8px 8px 2px}.post small{padding:0 8px}
+.src{position:absolute;top:6px;left:6px;font:800 10px var(--mono);padding:3px 6px;border-radius:6px;background:#fff;color:#000}
+.src.instagram{background:linear-gradient(45deg,#FEDA75,#D62976,#4F5BD5);color:#fff}.src.tiktok{background:#000;color:#25F4EE}
+.tabs{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--tabs);border:var(--card-border);border-radius:var(--tabs-r);padding:6px;backdrop-filter:blur(14px)}
+.tabs b{font-size:11.5px;text-align:center;padding:10px 0;border-radius:calc(var(--tabs-r) - 4px);color:var(--muted)}
+.tabs b.on{background:var(--tab-on);color:var(--tab-on-fg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.artist{position:relative;overflow:hidden;height:176px}
+.artist .art{width:100%;height:100%;display:block;transition:transform .6s}.artist:hover .art{transform:scale(1.06)}
+.a-meta{position:absolute;inset:auto 0 0 0;padding:28px 10px 10px;background:linear-gradient(transparent,var(--scrim))}.a-meta b{font-family:var(--display);font-size:17px;letter-spacing:var(--display-track);text-transform:var(--display-case);display:block;color:#fff}.a-meta small{color:#fffc}
+.fav{position:absolute;top:8px;right:8px;background:var(--accent);color:var(--on-accent);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.credit{font-size:10.5px}
+.round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:var(--chip-border)}.round.alert{background:var(--danger);color:#fff;border:0;animation:beat 1.2s infinite}
+@keyframes beat{50%{transform:scale(1.1)}}
+.mapwrap{position:relative;overflow:hidden;height:340px}.mapwrap.tall{height:330px}.map{width:100%;height:100%;display:block}
+.map-labels text{fill:var(--map-label)}.route-casing{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round}
+.route{fill:none;stroke:var(--route);stroke-width:5;stroke-linecap:round;stroke-dasharray:8 6;animation:march 1s linear infinite}
+.route.exit{stroke:#00C26A}@keyframes march{to{stroke-dashoffset:-14}}
+.pulse{animation:pulse 2s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pulse{from{transform:scale(.6);opacity:.5}to{transform:scale(2.2);opacity:0}}
+.q rect{fill:#121016;stroke:#fff;stroke-width:1.2}.q text{fill:#fff;font:800 10px var(--body)}
+.staff text{fill:#fff;font:900 10px var(--body)}.staff circle{stroke:#fff;stroke-width:2}
+.map-ctl{position:absolute;right:8px;bottom:8px;display:grid;background:var(--tabs);border-radius:var(--tabs-r);overflow:hidden}.map-ctl i{width:34px;height:34px;display:grid;place-items:center;font-style:normal}
+.sheet{padding:14px}.sheet b{font-size:16px;display:block}.route-ico{width:36px;height:36px;border-radius:50%;background:var(--route);color:#fff;display:grid;place-items:center;flex:none}
+.sheet .row{justify-content:flex-start}
+.emerg{padding:14px;border-color:var(--danger)!important}.em-title{font-size:17px;display:block;margin:4px 0}
+.s-med{border-color:#FF4747!important;color:#FF6B6B}.s-pol{border-color:#4F8BFF!important;color:#7BA6FF}.s-fire{border-color:#FF8A1F!important;color:#FFA552}.s-stw{border-color:#D9A800!important;color:#E8C030}
+.chat{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.msg{max-width:86%;font-size:13px;line-height:1.4;padding:10px 12px;border-radius:var(--bubble-r);animation:rise .5s both}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--on-accent)}
+.msg.ai{align-self:flex-start;background:var(--card);border:var(--card-border)}.msg.ai .ans{margin-top:8px;padding:10px;display:grid;gap:8px;animation:none;box-shadow:none}
+.msg.urgent{border-color:var(--danger)!important;box-shadow:0 0 0 2px var(--danger) inset}
+.dep{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center}
+.news{grid-template-columns:auto 1fr!important;display:grid;position:relative}.news .src{position:static}.news p{font-size:12px}
+.typing{display:flex;gap:4px;padding:8px 12px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
+.composer{position:absolute;left:14px;right:14px;bottom:80px;display:flex;justify-content:space-between;padding:12px 14px;border-radius:var(--tabs-r);background:var(--card);border:var(--card-border);font-size:12.5px;color:var(--muted)}
+.seg{display:flex;background:var(--chip-bg);border-radius:var(--chip-r);padding:3px;font-size:12px}.seg b{padding:6px 10px;border-radius:var(--chip-r)}.seg b.on{background:var(--accent);color:var(--on-accent)}
+.wal-hero{padding:16px}.amount{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.amount span{font-family:var(--display);font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.meter{height:8px;background:var(--track);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;width:var(--p);background:var(--accent);animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+section.card{padding:14px}section.hero{padding:0}
+.cat{display:grid;grid-template-columns:70px 1fr 46px;align-items:center;gap:8px;font-size:12.5px;margin-top:8px}.cat b{text-align:right;font-variant-numeric:tabular-nums}
+.cbar{height:10px;border-radius:5px;background:var(--track);position:relative;overflow:hidden}.cbar:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--accent2);animation:grow 1.2s both}
+.chart{height:84px;display:flex;gap:5px;align-items:flex-end;margin-top:10px}.chart .bar{flex:1}.chart.small{height:70px}
+.bar{display:block;height:var(--h);min-height:2px;background:var(--accent);border-radius:var(--bar-r);transform-origin:bottom;animation:barup .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.bar.crowd{background:var(--accent2)}@keyframes barup{from{transform:scaleY(0)}}
+.axis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font:10px var(--mono);color:var(--muted);text-align:center;margin-top:4px}
+.list{display:grid;gap:10px}.exp{display:flex;justify-content:space-between;font-size:13px}
+.board{padding:6px 12px}.dep-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);animation:rise .5s both;animation-delay:var(--d)}
+.dep-row:last-child{border:0}.flip{font-family:var(--mono);font-weight:800;font-size:22px;background:var(--flip-bg);color:var(--flip-fg);padding:4px 7px;border-radius:6px;animation:flip 3s infinite;animation-delay:var(--d)}
+@keyframes flip{0%,90%{transform:rotateX(0)}95%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.ticker{overflow:hidden;white-space:nowrap;margin:0 -16px;padding:8px 0;background:var(--accent);color:var(--on-accent);font:800 12px var(--mono);letter-spacing:.06em}
+.ticker div{display:inline-block;animation:tick 22s linear infinite}@keyframes tick{to{transform:translateX(-50%)}}
+.notes{max-width:1180px;margin:0 auto;padding:0 28px 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:13.5px;line-height:1.55;color:var(--page-muted)}
+.notes h5{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--page-ink);margin-bottom:6px}
+@media (max-width:820px){.intro,.notes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--page:#14171C;--page-ink:#F2F2EE;--page-muted:#9AA0AA;--ink:#F2F2EE;--bg:#14171C;--fg:#F2F2EE;--muted:#9AA0AA;--accent:#FFD400;--on-accent:#14171C;--accent2:#00A85A;--danger:#E5243B;
+      --card:#1D2128;--card-border:1px solid #2B3038;--card-shadow:none;--r:4px;--chip-r:4px;--btn-r:4px;--tabs-r:6px;--bubble-r:4px;--line-r:4px;--bar-r:1px;--sw-r:4px;
+      --chip-border:1px solid #3A404A;--chip-bg:#1D2128;--tabs:#14171CF2;--tab-on:#FFD400;--tab-on-fg:#14171C;--track:#2B3038;--hair:#2B3038;--scrim:#0C0D10E6;--line-bg:#FFD400;--line-fg:#14171C;--line-alt:#F2F2EE;--flip-bg:#0C0D10;--flip-fg:#FFD400;
+      --display:'Archivo',system-ui,sans-serif;--body:'Archivo',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--display-track:-.01em;--display-case:uppercase;--h1:44px;--h2:30px;--h3:16px;
+      --phone-shadow:0 30px 70px #0008;--phone-border:2px solid #2B3038;
+      --map-ground:#1B1F25;--map-sand:#2A2B26;--map-sea:#16212B;--map-path:#30353E;--map-block:#3A404A;--map-stage:#FFD400;--map-stage2:#F2F2EE;--map-stage3:#FFD400;--map-label:#F2F2EE;--route:#FFD400}
+      .hero h1,.top h2,.brand,.sec,.a-meta b{font-stretch:62%;font-weight:900}.intro h1{font-stretch:62%;font-weight:900}
+      .sec{border-top:3px solid var(--accent);padding-top:8px}.route-casing{stroke:#14171C}
+      .board{position:relative;overflow:hidden}.board:after{content:"";position:absolute;left:0;right:0;height:2px;background:#FFD40066;animation:scan 2.6s linear infinite}
+      @keyframes scan{from{top:0}to{top:100%}}.flip{font-size:26px}.hero-art{filter:grayscale(.4) contrast(1.1)}</style></head>
+<body>
+<nav class="nav" style="padding-top:20px"><a class="" href="1-night-poster.html">01 Night Poster</a><a class="" href="2-riso-zine.html">02 Riso Zine</a><a class="on" href="3-signal.html">03 Signal</a><a class="" href="4-orbit.html">04 Orbit</a><a href="index.html">all</a></nav>
+<section class="intro"><div><span class="num">Direction 03 · StageFlow for NIBIRU 2026</span><h1>Signal</h1><p>The festival as a transit system. Wayfinding-sign yellow on slate, pictograms, a split-flap departure board, and the emergency mode in real exit-sign green. Utility first: transport, routes and safety get the most emphasis, and the music gets big, honest type.</p></div>
+<div class="spec"><div class="sw"><i style="background:#14171C" title="#14171C"></i><i style="background:#FFD400" title="#FFD400"></i><i style="background:#00A85A" title="#00A85A"></i><i style="background:#F2F2EE" title="#F2F2EE"></i><i style="background:#2B3038" title="#2B3038"></i></div><div><b>Type</b> Archivo Extra Condensed → Expanded (one variable family for display and body) · JetBrains Mono (times, platform numbers)</div><div><b>Motion</b> Split-flap digits on the departure board, a scanning line under live data, route segments that light up in order. Mechanical, no easing curves that feel "AI".</div></div></section>
+<main class="strip"><div class="shot"><h4>Live</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><span class="brand">STAGEFLOW</span><span class="chip ghost">Offline ready ✓</span></header>
+    
+    <section class="hero card">
+      <div class="hero-art"><svg class="art" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="KRONOS 808 (placeholder art)">
+  <defs>
+    <linearGradient id="a0g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(330 25% 28%)"/><stop offset="1" stop-color="hsl(260 20% 12%)"/></linearGradient>
+    <pattern id="a0p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="320" height="220" fill="url(#a0g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="64,0 102.4,0 198.4,220 115.19999999999999,220"/>
+    <polygon points="224,0 249.60000000000002,0 160,220 108.80000000000001,220"/>
+  </g>
+  <text x="307.2" y="224.4" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="209" fill="#0c0d10" opacity=".55">K</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="22.857142857142858" cy="215.6" r="22.400000000000002"/><circle cx="68.57142857142857" cy="215.6" r="24.400000000000002"/><circle cx="114.28571428571429" cy="215.6" r="26.400000000000002"/><circle cx="160" cy="215.6" r="22.400000000000002"/><circle cx="205.71428571428572" cy="215.6" r="24.400000000000002"/><circle cx="251.42857142857144" cy="215.6" r="26.400000000000002"/><circle cx="297.1428571428571" cy="215.6" r="22.400000000000002"/></g>
+  <rect width="320" height="220" fill="url(#a0p)"/>
+</svg></div>
+      <div class="hero-body"><small class="eyebrow">Up next · your favourite</small><h1>KRONOS 808</h1>
+      <p class="muted">Nibiru Arena · 01:45–03:00</p>
+      <div class="row"><div class="big"><span class="count">25</span><small>min</small></div><button class="cta">Route · 2 min</button></div></div>
+    </section>
+    <h3 class="sec">Now playing</h3>
+    <div class="np"><div class="np-i card" style="--d:0ms"><div class="np-art"><svg class="art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mara Lux (placeholder art)">
+  <defs>
+    <linearGradient id="a1g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(20 25% 28%)"/><stop offset="1" stop-color="hsl(340 20% 12%)"/></linearGradient>
+    <pattern id="a1p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="120" height="90" fill="url(#a1g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="24,0 38.4,0 74.4,90 43.199999999999996,90"/>
+    <polygon points="84,0 93.60000000000001,0 60,90 40.800000000000004,90"/>
+  </g>
+  <text x="115.19999999999999" y="91.8" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="85.5" fill="#0c0d10" opacity=".55">M</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="8.571428571428571" cy="88.2" r="8.4"/><circle cx="25.714285714285715" cy="88.2" r="10.4"/><circle cx="42.857142857142854" cy="88.2" r="12.4"/><circle cx="60" cy="88.2" r="8.4"/><circle cx="77.14285714285714" cy="88.2" r="10.4"/><circle cx="94.28571428571428" cy="88.2" r="12.4"/><circle cx="111.42857142857143" cy="88.2" r="8.4"/></g>
+  <rect width="120" height="90" fill="url(#a1p)"/>
+</svg></div><small>Central Stage</small><b>Mara Lux</b><i class="prog" style="--p:72%"></i></div><div class="np-i card" style="--d:80ms"><div class="np-art"><svg class="art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="DJ Sirena (placeholder art)">
+  <defs>
+    <linearGradient id="a2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(190 25% 28%)"/><stop offset="1" stop-color="hsl(250 20% 12%)"/></linearGradient>
+    <pattern id="a2p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="120" height="90" fill="url(#a2g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="24,0 38.4,0 74.4,90 43.199999999999996,90"/>
+    <polygon points="84,0 93.60000000000001,0 60,90 40.800000000000004,90"/>
+  </g>
+  <text x="115.19999999999999" y="91.8" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="85.5" fill="#0c0d10" opacity=".55">S</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="8.571428571428571" cy="88.2" r="8.4"/><circle cx="25.714285714285715" cy="88.2" r="10.4"/><circle cx="42.857142857142854" cy="88.2" r="12.4"/><circle cx="60" cy="88.2" r="8.4"/><circle cx="77.14285714285714" cy="88.2" r="10.4"/><circle cx="94.28571428571428" cy="88.2" r="12.4"/><circle cx="111.42857142857143" cy="88.2" r="8.4"/></g>
+  <rect width="120" height="90" fill="url(#a2p)"/>
+</svg></div><small>The Bus Music Spot</small><b>DJ Sirena</b><i class="prog" style="--p:40%"></i></div><div class="np-i card" style="--d:160ms"><div class="np-art"><svg class="art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vlad Ardeal (placeholder art)">
+  <defs>
+    <linearGradient id="a3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(45 25% 28%)"/><stop offset="1" stop-color="hsl(10 20% 12%)"/></linearGradient>
+    <pattern id="a3p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="120" height="90" fill="url(#a3g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="24,0 38.4,0 74.4,90 43.199999999999996,90"/>
+    <polygon points="84,0 93.60000000000001,0 60,90 40.800000000000004,90"/>
+  </g>
+  <text x="115.19999999999999" y="91.8" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="85.5" fill="#0c0d10" opacity=".55">V</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="8.571428571428571" cy="88.2" r="8.4"/><circle cx="25.714285714285715" cy="88.2" r="10.4"/><circle cx="42.857142857142854" cy="88.2" r="12.4"/><circle cx="60" cy="88.2" r="8.4"/><circle cx="77.14285714285714" cy="88.2" r="10.4"/><circle cx="94.28571428571428" cy="88.2" r="12.4"/><circle cx="111.42857142857143" cy="88.2" r="8.4"/></g>
+  <rect width="120" height="90" fill="url(#a3p)"/>
+</svg></div><small>Nibiru Arena</small><b>Vlad Ardeal</b><i class="prog" style="--p:58%"></i></div></div>
+    <h3 class="sec">Getting home <span class="muted">· live</span></h3>
+    <div class="card tr-mini"><span class="line">S1</span><div><b>Constanța Gară</b><small class="muted">Bus Station · 9 min walk</small></div><span class="mins">12<small>min</small></span></div>
+    <h3 class="sec">From @nibiru.universe</h3>
+    <div class="feed"><div class="post card"><div class="post-img"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilinca B. (placeholder art)">
+  <defs>
+    <linearGradient id="a4g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(280 25% 28%)"/><stop offset="1" stop-color="hsl(200 20% 12%)"/></linearGradient>
+    <pattern id="a4p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a4g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">I</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a4p)"/>
+</svg><span class="src instagram">IG</span></div><p>Gates open 17:00 tonight. Bring your cup for the deposit.</p><small class="muted">12 min</small></div><div class="post card"><div class="post-img"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Nova Ra (placeholder art)">
+  <defs>
+    <linearGradient id="a5g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(160 25% 28%)"/><stop offset="1" stop-color="hsl(220 20% 12%)"/></linearGradient>
+    <pattern id="a5p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a5g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">N</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a5p)"/>
+</svg><span class="src tiktok">TT</span></div><p>Arena soundcheck, 40 s preview</p><small class="muted">1 h</small></div></div>
+    <nav class="tabs"><b class="on">Live</b><b class="">Map</b><b class="">AI</b><b class="">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>Line-up</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Line-up</h2><span class="chip">Sat 13</span></header>
+    <div class="chips"><span class="chip on">All</span><span class="chip">Arena</span><span class="chip">Central</span><span class="chip">Bus Spot</span><span class="chip">★ Mine</span></div>
+    <div class="grid"><article class="artist card" style="--d:0ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="KRONOS 808 (placeholder art)">
+  <defs>
+    <linearGradient id="a6g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(330 25% 28%)"/><stop offset="1" stop-color="hsl(260 20% 12%)"/></linearGradient>
+    <pattern id="a6p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a6g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">K</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a6p)"/>
+</svg><div class="a-meta"><b>KRONOS 808</b><small>01:45 · Nibiru Arena</small></div><span class="fav">★</span></article><article class="artist card" style="--d:70ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mara Lux (placeholder art)">
+  <defs>
+    <linearGradient id="a7g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(20 25% 28%)"/><stop offset="1" stop-color="hsl(340 20% 12%)"/></linearGradient>
+    <pattern id="a7p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a7g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">M</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a7p)"/>
+</svg><div class="a-meta"><b>Mara Lux</b><small>00:30 · Central Stage</small></div></article><article class="artist card" style="--d:140ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="DJ Sirena (placeholder art)">
+  <defs>
+    <linearGradient id="a8g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(190 25% 28%)"/><stop offset="1" stop-color="hsl(250 20% 12%)"/></linearGradient>
+    <pattern id="a8p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a8g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">S</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a8p)"/>
+</svg><div class="a-meta"><b>DJ Sirena</b><small>23:15 · The Bus Music Spot</small></div></article><article class="artist card" style="--d:210ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vlad Ardeal (placeholder art)">
+  <defs>
+    <linearGradient id="a9g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(45 25% 28%)"/><stop offset="1" stop-color="hsl(10 20% 12%)"/></linearGradient>
+    <pattern id="a9p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a9g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">V</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a9p)"/>
+</svg><div class="a-meta"><b>Vlad Ardeal</b><small>00:00 · Nibiru Arena</small></div></article><article class="artist card" style="--d:280ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Nova Ra (placeholder art)">
+  <defs>
+    <linearGradient id="a10g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(160 25% 28%)"/><stop offset="1" stop-color="hsl(220 20% 12%)"/></linearGradient>
+    <pattern id="a10p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a10g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">N</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a10p)"/>
+</svg><div class="a-meta"><b>Nova Ra</b><small>02:10 · Central Stage</small></div></article><article class="artist card" style="--d:350ms"><svg class="art" viewBox="0 0 160 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilinca B. (placeholder art)">
+  <defs>
+    <linearGradient id="a11g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(280 25% 28%)"/><stop offset="1" stop-color="hsl(200 20% 12%)"/></linearGradient>
+    <pattern id="a11p" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.25" fill="#0c0d10" opacity=".35"/></pattern>
+  </defs>
+  <rect width="160" height="200" fill="url(#a11g)"/>
+  <g fill="#fff" opacity=".16">
+    <polygon points="32,0 51.2,0 99.2,200 57.599999999999994,200"/>
+    <polygon points="112,0 124.80000000000001,0 80,200 54.400000000000006,200"/>
+  </g>
+  <text x="153.6" y="204" text-anchor="end" font-family="var(--display)" font-weight="900" font-size="190" fill="#0c0d10" opacity=".55">I</text>
+  <g fill="#0c0d10" opacity=".8"><circle cx="11.428571428571429" cy="196" r="11.200000000000001"/><circle cx="34.285714285714285" cy="196" r="13.200000000000001"/><circle cx="57.142857142857146" cy="196" r="15.200000000000001"/><circle cx="80" cy="196" r="11.200000000000001"/><circle cx="102.85714285714286" cy="196" r="13.200000000000001"/><circle cx="125.71428571428572" cy="196" r="15.200000000000001"/><circle cx="148.57142857142856" cy="196" r="11.200000000000001"/></g>
+  <rect width="160" height="200" fill="url(#a11p)"/>
+</svg><div class="a-meta"><b>Ilinca B.</b><small>03:00 · The Bus Music Spot</small></div></article></div>
+    <p class="credit muted">Photos: placeholders. Real artist photos come from the organizer's CDN with rights cleared.</p>
+    <nav class="tabs"><b class="on">Live</b><b class="">Map</b><b class="">AI</b><b class="">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>Map</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Map</h2><span class="round">⚠</span></header>
+    <div class="chips"><span class="chip on">All</span><span class="chip">Food</span><span class="chip">Stages</span><span class="chip">Water</span><span class="chip">Toilets</span></div>
+    <div class="mapwrap card"><svg class="map" viewBox="0 0 340 420" role="img" aria-label="Festival map">
+  <rect width="340" height="420" fill="var(--map-ground)"/>
+  <path d="M0 360 C 80 340, 160 372, 340 350 L340 420 L0 420Z" fill="var(--map-sand)"/>
+  <path d="M0 392 C 90 380, 200 404, 340 386 L340 420 L0 420Z" fill="var(--map-sea)"/>
+  <g fill="none" stroke="var(--map-path)" stroke-width="10" stroke-linecap="round">
+    <path d="M 20 300 H 320"/><path d="M 168 40 V 340"/><path d="M 40 96 C 120 120, 220 90, 320 70"/><path d="M 60 200 C 140 230, 250 200, 320 220"/>
+  </g>
+  <g fill="var(--map-block)"><rect x="196" y="236" width="20" height="11" rx="3"/><rect x="222" y="236" width="20" height="11" rx="3"/><rect x="248" y="236" width="20" height="11" rx="3"/><rect x="196" y="254" width="20" height="11" rx="3"/><rect x="222" y="254" width="20" height="11" rx="3"/><rect x="248" y="254" width="20" height="11" rx="3"/><rect x="196" y="272" width="20" height="11" rx="3"/><rect x="222" y="272" width="20" height="11" rx="3"/><rect x="248" y="272" width="20" height="11" rx="3"/>
+  <rect x="28" y="150" width="18" height="11" rx="3"/><rect x="52" y="150" width="18" height="11" rx="3"/><rect x="76" y="150" width="18" height="11" rx="3"/><rect x="28" y="168" width="18" height="11" rx="3"/><rect x="52" y="168" width="18" height="11" rx="3"/><rect x="76" y="168" width="18" height="11" rx="3"/></g>
+  <g class="stages">
+    <circle cx="300" cy="118" r="26" fill="var(--map-stage)"/><circle cx="96" cy="70" r="20" fill="var(--map-stage2)"/><circle cx="250" cy="330" r="22" fill="var(--map-stage3)"/>
+  </g>
+  <g class="map-labels" font-size="9" font-weight="700">
+    <text x="300" y="80" text-anchor="middle">CENTRAL STAGE</text><text x="96" y="40" text-anchor="middle">BUS MUSIC SPOT</text><text x="250" y="298" text-anchor="middle">NIBIRU ARENA</text>
+  </g>
+  <path d="M 96 300 C 120 270, 150 262, 168 236 S 205 190, 238 176 S 280 150, 300 118" class="route-casing"/><path d="M 96 300 C 120 270, 150 262, 168 236 S 205 190, 238 176 S 280 150, 300 118" class="route"/>
+  <g class="pin" transform="translate(300 118)"><path d="M0 0 C -4 -8 -12 -12 -12 -22 A 12 12 0 1 1 12 -22 C 12 -12 4 -8 0 0Z" fill="var(--route)" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/></g>
+  <g class="q"><rect x="186" y="214" width="40" height="18" rx="9"/><circle cx="196" cy="223" r="3.5" fill="#2BD47D"/><text x="210" y="227">4m</text></g>
+  <g class="q"><rect x="250" y="250" width="40" height="18" rx="9"/><circle cx="260" cy="259" r="3.5" fill="#FFB020"/><text x="274" y="263">11m</text></g>
+  <g class="q"><rect x="30" y="128" width="40" height="18" rx="9"/><circle cx="40" cy="137" r="3.5" fill="#FF4D4D"/><text x="54" y="141">22m</text></g>
+  <g transform="translate(96 300)"><circle r="16" class="pulse" fill="var(--route)" opacity=".25"/><circle r="7" fill="var(--route)" stroke="#fff" stroke-width="3"/></g>
+</svg><div class="map-ctl"><i>⤢</i><i>+</i><i>−</i><i>◎</i></div></div>
+    <div class="card sheet"><div class="row"><span class="route-ico">➤</span><div><small class="eyebrow">Walking route · follows the walkways</small><b>To Mici &amp; Grill East</b><small class="muted">220 m · 4 min · queue 4 min</small></div></div><button class="cta wide">Start route</button></div>
+    <nav class="tabs"><b class="">Live</b><b class="on">Map</b><b class="">AI</b><b class="">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>Emergency</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Map</h2><span class="round alert">⚠</span></header>
+    <div class="mapwrap card tall"><svg class="map" viewBox="0 0 340 420" role="img" aria-label="Festival map">
+  <rect width="340" height="420" fill="var(--map-ground)"/>
+  <path d="M0 360 C 80 340, 160 372, 340 350 L340 420 L0 420Z" fill="var(--map-sand)"/>
+  <path d="M0 392 C 90 380, 200 404, 340 386 L340 420 L0 420Z" fill="var(--map-sea)"/>
+  <g fill="none" stroke="var(--map-path)" stroke-width="10" stroke-linecap="round">
+    <path d="M 20 300 H 320"/><path d="M 168 40 V 340"/><path d="M 40 96 C 120 120, 220 90, 320 70"/><path d="M 60 200 C 140 230, 250 200, 320 220"/>
+  </g>
+  <g fill="var(--map-block)"><rect x="196" y="236" width="20" height="11" rx="3"/><rect x="222" y="236" width="20" height="11" rx="3"/><rect x="248" y="236" width="20" height="11" rx="3"/><rect x="196" y="254" width="20" height="11" rx="3"/><rect x="222" y="254" width="20" height="11" rx="3"/><rect x="248" y="254" width="20" height="11" rx="3"/><rect x="196" y="272" width="20" height="11" rx="3"/><rect x="222" y="272" width="20" height="11" rx="3"/><rect x="248" y="272" width="20" height="11" rx="3"/>
+  <rect x="28" y="150" width="18" height="11" rx="3"/><rect x="52" y="150" width="18" height="11" rx="3"/><rect x="76" y="150" width="18" height="11" rx="3"/><rect x="28" y="168" width="18" height="11" rx="3"/><rect x="52" y="168" width="18" height="11" rx="3"/><rect x="76" y="168" width="18" height="11" rx="3"/></g>
+  <g class="stages">
+    <circle cx="300" cy="118" r="26" fill="var(--map-stage)"/><circle cx="96" cy="70" r="20" fill="var(--map-stage2)"/><circle cx="250" cy="330" r="22" fill="var(--map-stage3)"/>
+  </g>
+  <g class="map-labels" font-size="9" font-weight="700">
+    <text x="300" y="80" text-anchor="middle">CENTRAL STAGE</text><text x="96" y="40" text-anchor="middle">BUS MUSIC SPOT</text><text x="250" y="298" text-anchor="middle">NIBIRU ARENA</text>
+  </g>
+  <rect width="340" height="420" fill="#000" opacity=".45"/>
+  <path d="M 96 300 C 82 270, 70 236, 58 204 S 44 140, 40 96" class="route-casing"/><path d="M 96 300 C 82 270, 70 236, 58 204 S 44 140, 40 96" class="route exit"/>
+  <g transform="translate(40 92)"><rect x="-22" y="-12" width="44" height="22" rx="4" fill="#00A85A" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">EXIT</text></g>
+  <g class="staff"><circle cx="150" cy="250" r="9" fill="#FF4747"/><text x="150" y="254" text-anchor="middle">+</text>
+  <circle cx="120" cy="180" r="9" fill="#4F8BFF"/><text x="120" y="184" text-anchor="middle">P</text>
+  <circle cx="60" cy="150" r="9" fill="#FF8A1F"/><text x="60" y="154" text-anchor="middle">F</text>
+  <circle cx="200" cy="300" r="9" fill="#D9A800"/><text x="200" y="304" text-anchor="middle">S</text></g>
+  <g transform="translate(96 300)"><circle r="16" class="pulse" fill="var(--route)" opacity=".25"/><circle r="7" fill="var(--route)" stroke="#fff" stroke-width="3"/></g>
+</svg></div>
+    <div class="card emerg"><small class="eyebrow red">Emergency mode</small><b class="em-title">Nearest exit: Main Entrance</b><small class="muted">378 m · about 6 min · follow the green line</small>
+    <div class="chips tight"><span class="chip s-med">Medical 74 m</span><span class="chip s-pol">Police 223 m</span><span class="chip s-fire">Fire 180 m</span><span class="chip s-stw">Stewards 29 m</span></div>
+    <div class="row"><button class="cta red">Call 112</button><button class="cta ghost">Nearest medic</button></div></div>
+    <nav class="tabs"><b class="">Live</b><b class="on">Map</b><b class="">AI</b><b class="">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>AI</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Ask</h2><span class="chip ghost">uses live data</span></header>
+    <div class="chat">
+      <div class="msg me">How do I get to Constanța after Kronos?</div>
+      <div class="msg ai"><p>Kronos ends 03:00. The last S1 is too early, so take the <b>03:20 night bus</b> from the Bus Station (9 min walk).</p>
+        <div class="ans card"><div class="dep"><span class="line">S1</span><b>03:20</b><small class="muted">Constanța Gară · calm</small></div><div class="dep"><span class="line alt">TX</span><b>~18 min</b><small class="muted">Rideshare pickup · Gate B</small></div><button class="cta small">Route to Bus Station</button></div></div>
+      <div class="msg me">anything new from the organizers?</div>
+      <div class="msg ai"><p>Two updates in the last hour:</p><div class="ans card news"><span class="src instagram">IG</span><p>Gates open 17:00. Bring your cup for the deposit.</p></div></div>
+      <div class="msg me">my friend fainted near the plaza</div>
+      <div class="msg ai urgent"><p><b>Call 112 now.</b> Nearest medic is 74 m away, Medical Tent North-West.</p><div class="row"><button class="cta red small">Call 112</button><button class="cta small">Show on map</button></div></div>
+      <div class="typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="composer"><span>Ask about sets, food, transport…</span><b>🎙</b></div>
+    <nav class="tabs"><b class="">Live</b><b class="">Map</b><b class="on">AI</b><b class="">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>Wallet</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Wallet</h2><div class="seg"><b class="on">Budget</b><b>My Plan</b></div></header>
+    <section class="card wal-hero"><small class="eyebrow">Left tonight</small><div class="amount"><span>68.80</span><small>RON of 150</small></div>
+      <div class="meter"><i style="--p:54%"></i></div></section>
+    <section class="card"><small class="eyebrow">By category</small>
+      <div class="cat"><span>Food</span><i class="cbar" style="--p:82%"></i><b>41.20</b></div><div class="cat"><span>Drinks</span><i class="cbar" style="--p:30%"></i><b>15.00</b></div><div class="cat"><span>Transport</span><i class="cbar" style="--p:50%"></i><b>25.00</b></div><div class="cat"><span>Other</span><i class="cbar" style="--p:0%"></i><b>0.00</b></div></section>
+    <section class="card"><small class="eyebrow">Spend by hour</small><div class="chart"><i class="bar" style="--h:0%;--d:0ms" title="0 RON"></i><i class="bar" style="--h:32%;--d:60ms" title="8 RON"></i><i class="bar" style="--h:48%;--d:120ms" title="12 RON"></i><i class="bar" style="--h:0%;--d:180ms" title="0 RON"></i><i class="bar" style="--h:100%;--d:240ms" title="25 RON"></i><i class="bar" style="--h:60%;--d:300ms" title="15 RON"></i><i class="bar" style="--h:45%;--d:360ms" title="11.2 RON"></i><i class="bar" style="--h:0%;--d:420ms" title="0 RON"></i><i class="bar" style="--h:40%;--d:480ms" title="10 RON"></i></div><div class="axis"><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>00</span><span>01</span><span>02</span></div></section>
+    <section class="card list"><div class="exp"><div><b>Toast cu Halloumi</b><small class="muted">Food · Veggie Lab East · 23:41</small></div><b>−11.20</b></div><div class="exp"><div><b>Bere Draft 400 ml</b><small class="muted">Drinks · Bar Litoral West · 22:20</small></div><b>−15.00</b></div><div class="exp"><div><b>Shuttle S1</b><small class="muted">Transport · 19:30</small></div><b>−25.00</b></div></section>
+    <nav class="tabs"><b class="">Live</b><b class="">Map</b><b class="">AI</b><b class="on">Wallet</b></nav></div></div></div>
+<div class="shot"><h4>Transport</h4><div class="phone"><div class="screen"><div class="sb"><span>23:58</span><span>NIBIRU · Costinești</span><span>● ● ▮</span></div>
+    <header class="top"><h2>Transport</h2><span class="chip ghost">Bus Station · 9 min</span></header>
+    <section class="board card"><div class="dep-row" style="--d:0ms"><span class="line ">S1</span><div><b>Constanța Gară</b><small class="muted">01:30 · Busy</small></div><span class="flip">12</span></div><div class="dep-row" style="--d:90ms"><span class="line ">S2</span><div><b>Mangalia</b><small class="muted">01:45 · Calm</small></div><span class="flip">27</span></div><div class="dep-row" style="--d:180ms"><span class="line alt">TR</span><div><b>CFR Costinești Tabără</b><small class="muted">02:05 · Calm</small></div><span class="flip">47</span></div><div class="dep-row" style="--d:270ms"><span class="line ">S1</span><div><b>Constanța Gară</b><small class="muted">02:00 · Calm</small></div><span class="flip">42</span></div></section>
+    <section class="card"><small class="eyebrow">Crowd at the Bus Station</small><div class="chart small"><i class="bar crowd" style="--h:20%;--d:0ms" title="20 RON"></i><i class="bar crowd" style="--h:35%;--d:60ms" title="35 RON"></i><i class="bar crowd" style="--h:60%;--d:120ms" title="60 RON"></i><i class="bar crowd" style="--h:88%;--d:180ms" title="88 RON"></i><i class="bar crowd" style="--h:95%;--d:240ms" title="95 RON"></i><i class="bar crowd" style="--h:70%;--d:300ms" title="70 RON"></i><i class="bar crowd" style="--h:45%;--d:360ms" title="45 RON"></i><i class="bar crowd" style="--h:30%;--d:420ms" title="30 RON"></i></div><div class="axis"><span>00</span><span>00:30</span><span>01</span><span>01:30</span><span>02</span><span>02:30</span><span>03</span><span>03:30</span></div><small class="muted">Leave before 01:15 or after 02:45 to skip the peak.</small></section>
+    <section class="card tr-mini"><span class="line alt">TX</span><div><b>Rideshare pickup</b><small class="muted">Gate B · ~18 min wait</small></div><span class="mins">→</span></section>
+    <nav class="tabs"><b class="on">Live</b><b class="">Map</b><b class="">AI</b><b class="">Wallet</b></nav></div></div></div></main>
+<section class="notes"><div><h5>Why this works</h5>It borrows a visual language people already trust in a crowd (station signs). It makes the transport and emergency features the hero, as the brief asks.</div><div><h5>Data on screen</h5>Every number comes from the real app model: queue minutes, walking metres, shuttle departures, wallet categories in the fixed order (Food, Drinks, Transport, Other, zeros shown), vendor names on expenses, a My Plan segment.</div><div><h5>Not final</h5>Artist photos are generated placeholders; real ones come from the organizer CDN with rights cleared. Social posts mock the official @nibiru.universe accounts until the backend feed exists.</div></section>
+</body></html>

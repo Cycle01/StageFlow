@@ -1,5 +1,17 @@
 # Bogdan — Backend 2 (Community Backend & Organizer Web) + Lead
 
+## 🌙 Night box, 12 Dec 2026
+
+- [ ] **Blocker:** Railway serves a build from before Darius's merge (`/ai/chat` → 503 "The AI copilot is not deployed yet.", text that is no longer in `main`). Redeploy and smoke-test.
+- [ ] Merge `feat/ai-frontend`; Pana's uncommitted copy already includes it plus the map/layout work.
+
+- [ ] Review Pana's map rework (`docs/MAP_UPDATE_2026-12-12.md`) before it is committed; it adds `expo-screen-orientation` and sets `app.json` orientation to `default`.
+- [ ] **Social feed** for the app and the AI: posts from the official @nibiru.universe (Instagram) and @nibiru (TikTok). Use organizer-curated posts in the panel or an official API; no scraping. Proposed shape: `GET /news?include=social` items with `source`, `url`, `image_url`, `published_at`.
+- [ ] **Emergency staff positions:** fire crews, stewards, help desks editable in the organizer panel (x, y on the 0..1000 grid) → in `/live-state` or `/bootstrap`. The app uses demo positions until then (`mobile/data/emergencyStaff.ts`).
+- [ ] **Emergency broadcast** button in the organizer panel → every phone opens the map in emergency mode.
+- [ ] MAP.md contract changes for Darius's transport/news/emergency cards (see his night box).
+
+
 **MAP.md role:** Agent 3 — Community Backend & Organizer Web, plus Team Lead · **Branch:** `feat/organizer`
 **Read first:** `MAP.md` §2.2–§2.5 (tokens, thresholds), §3 (fence + `contracts.py` seam rules), §4.1 (dynamic tables), §5.1, §5.7–§5.9 (your payloads), §6.1 (effective queue rule), §8, boot prompt §9.3. Overview: [ARCHITECTURE.md §2.2, §3.2](../ARCHITECTURE.md).
 

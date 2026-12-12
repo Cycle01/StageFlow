@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { localTime } from '../../services/clock';
-import { openMap, openMenu } from '../../services/navigation';
+import { openEmergencyMap, openMap, openMenu } from '../../services/navigation';
 import { formatRon } from '../../services/offline/foodFilter';
 import { useFestival } from '../../stores/festival';
 import { color, queueColor } from '../../theme/tokens';
@@ -126,7 +126,8 @@ export function Actions({ actions, plan, onMode, onSave }: Controls & { actions:
       case 'report_queue': return () => setReport(action.vendor_id);
       case 'open_wallet': return () => router.navigate('/wallet');
       case 'open_transport': return () => router.push({ pathname: '/transport', params: { routeId: action.route_id } });
-      case 'open_emergency': return () => router.push('/emergency');
+      // Emergency answers open the map in emergency mode: exit routes, medics, police, fire crews, stewards.
+      case 'open_emergency': return openEmergencyMap;
       case 'call_112': return confirmCall;
       case 'set_mode': return () => onMode?.(action.mode);
       case 'save_plan': if (plan && onSave) return async () => {
@@ -153,5 +154,7 @@ export function Result({ data, ...controls }: Controls & { data: ResultCard }) {
     {'walking_minutes' in data && data.type !== 'food_option' &&
       <View style={ui.row}><Icon name="navigation" size={16} tint={color.cyan} /><Label variant="caption" tint={color.cyan}>{data.walking_minutes} min walk</Label></View>}
     <Actions actions={data.actions} plan={data.type === 'plan' ? data : undefined} {...controls} />
+    {data.type === 'safety' && !data.actions.some((a) => a.type === 'open_emergency') &&
+      <Action title="Exits & help on the map" icon="map" secondary onPress={openEmergencyMap} />}
   </Card>;
 }

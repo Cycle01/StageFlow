@@ -1,13 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Emergency } from '../../components/ai/Emergency';
 import { Actions, Result, Timeline } from '../../components/ai/Result';
 import { SmartFinder } from '../../components/ai/SmartFinder';
 import { Atmosphere } from '../../components/ui/Atmosphere';
 import { OfflineBanner } from '../../components/ui/Header';
+import { Reveal, TypingDots } from '../../components/ui/motion';
 import { Action, Card, FloatingDockInset, Icon, Label, Panel, Pill, RoundButton, Segments, Sparkle, ui } from '../../components/ui/primitives';
 import { VoiceRecorder } from '../../components/voice/VoiceRecorder';
 import { aiChat, aiVoice, currentPlan, mockMode, savePlan } from '../../services/api';
@@ -153,7 +154,7 @@ function Conversation() {
       <View style={[styles.header, { paddingTop: top + 14 }]}>
         <View style={ui.between}>
           <View style={{ flex: 1, gap: 5 }}>
-            <Label accessibilityRole="header" variant="displayXl" style={{ fontSize: 33, lineHeight: 39 }}>Ask StageFlow</Label>
+            <Label accessibilityRole="header" variant="displayXl" style={{ fontSize: 38, lineHeight: 44 }}>Ask StageFlow</Label>
             <Pressable accessibilityRole="button" onPress={() => useSession.setState({ zonePicker: true })} style={ui.row}>
               <Icon name="map-pin" size={14} tint={color.accent} />
               <Label variant="caption" numberOfLines={1} style={{ flexShrink: 1 }} tint={color.textMuted}>{pack.zones.find(z => z.id === zoneId)?.name}</Label>
@@ -191,30 +192,32 @@ function Conversation() {
               requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, y - 10), animated: true }));
             }
           }}>
-          <View style={styles.bubble}><Label tint={color.onAccent}>{voice ? data?.transcript ?? (error || data ? 'Voice question' : 'Listening…') : input.message}</Label></View>
+          <Reveal><View style={styles.bubble}><Label tint={color.onAccent} style={{ fontFamily: 'Inter_600' }}>{voice ? data?.transcript ?? (error || data ? 'Voice question' : 'Listening…') : input.message}</Label></View></Reveal>
           {error ? <Card>
             <Label tint={color.amber}>{error}</Label>
             {voice ? <Label>Hold the mic to try again, or type your question.</Label> :
               <Action secondary disabled={disabled} title="Retry" onPress={() => void send(input.message, input.demo_prompt_id)} />}
           </Card> : data ? <>
-            <View style={[ui.row, { alignItems: 'flex-start', gap: 12 }]}>
-              <Sparkle /><Label accessibilityLiveRegion="polite" style={{ flex: 1 }}>{data.reply}</Label>
-            </View>
+            <Reveal><View style={styles.answer}>
+              <View style={ui.row}><Sparkle size={16} /><Label variant="micro" tint={color.accent}>StageFlow</Label></View>
+              <Label accessibilityLiveRegion="polite">{data.reply}</Label>
+            </View></Reveal>
             <Constraints data={data} />
             {(data.results.length ? data.results : data.near_misses ?? []).map((card, index) =>
-              <Result key={index} data={card} onMode={switchMode} onSave={save} />)}
+              <Reveal key={index} index={index + 1}><Result data={card} onMode={switchMode} onSave={save} /></Reveal>)}
             <Actions actions={data.actions} onMode={switchMode} />
-          </> : <View style={ui.row}><ActivityIndicator color={color.accent} /><Label tint={color.textMuted}>Checking the festival…</Label></View>}
+          </> : <View style={[styles.answer, ui.row]}><TypingDots /><Label tint={color.textMuted} variant="caption">Checking the festival…</Label></View>}
         </View>)}
         {canChat && <View style={{ gap: 9 }}>
           <Label variant="micro" tint={color.textMuted}>{empty ? 'Try asking' : 'Ask something else'}</Label>
-          {prompts.map((prompt, index) => <Pressable key={prompt.id} accessibilityRole="button" disabled={disabled}
+          {prompts.map((prompt, index) => <Reveal key={prompt.id} index={index}><Pressable accessibilityRole="button" disabled={disabled}
             onPress={() => void send(prompt.text, prompt.id)}
-            style={({ pressed }) => [styles.suggestion, { opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}>
-            <Icon name={mode === 'planner' ? 'calendar' : mode === 'emergency' ? 'plus-square' : (['coffee', 'users', 'truck'] as const)[index]} tint={color.accent} size={18} />
+            style={({ pressed }) => [styles.suggestion, { opacity: disabled ? 0.45 : 1 }, pressed && styles.pressed]}>
+            <Label style={styles.promptNo}>{String(index + 1).padStart(2, '0')}</Label>
+            <Icon name={mode === 'planner' ? 'calendar' : mode === 'emergency' ? 'plus-square' : (['coffee', 'users', 'truck'] as const)[index] ?? 'message-circle'} tint={color.accent} size={17} />
             <Label variant="caption" style={{ flex: 1 }}>{prompt.text}</Label>
             <Icon name="arrow-up-right" tint={color.textMuted} size={17} />
-          </Pressable>)}
+          </Pressable></Reveal>)}
         </View>}
       </ScrollView>
       <View style={{ paddingBottom: keyboard ? 8 : dock + 12, paddingHorizontal: 18 }}>
@@ -237,12 +240,16 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.canvas },
   header: { gap: 14, paddingHorizontal: 18, paddingBottom: 8 },
   messages: { gap: 18, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 18 },
-  bubble: { alignSelf: 'flex-end', maxWidth: '87%', backgroundColor: color.accent, paddingVertical: 12, paddingHorizontal: 16,
-    borderRadius: 22, borderBottomRightRadius: 5 },
-  suggestion: { ...ui.row, gap: 12, padding: 14, minHeight: 54, borderRadius: 20, borderWidth: 1,
-    borderColor: color.hairline, backgroundColor: color.glass },
+  bubble: { alignSelf: 'flex-end', maxWidth: '87%', backgroundColor: color.accent, paddingVertical: 11, paddingHorizontal: 14,
+    borderRadius: radius.md, borderBottomRightRadius: 0 },
+  answer: { gap: 8, padding: 14, borderRadius: radius.md, borderTopLeftRadius: 0, backgroundColor: color.surface,
+    borderWidth: 1, borderColor: color.hairline, borderLeftWidth: 3, borderLeftColor: color.accent },
+  suggestion: { ...ui.row, gap: 12, padding: 14, minHeight: 54, borderRadius: radius.md, borderWidth: 1,
+    borderColor: color.hairline, backgroundColor: color.surface },
+  promptNo: { fontFamily: 'Anton_400', fontSize: 16, color: color.textMuted, width: 22 },
+  pressed: { transform: [{ scale: 0.97 }], opacity: 0.85 },
   composer: { ...ui.row, gap: 10, paddingTop: 8 },
-  input: { ...type.body, flex: 1, minHeight: 56, color: color.text, borderRadius: radius.pill, borderWidth: 1,
+  input: { ...type.body, flex: 1, minHeight: 56, color: color.text, borderRadius: radius.md, borderWidth: 1,
     borderColor: color.hairline, backgroundColor: color.surface, paddingVertical: 8, paddingHorizontal: 18 },
-  send: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,9 +1,9 @@
-import type { selectMap, selectRoute } from '../../selectors/map';
+import type { EmergencyVM, MapRoute, selectMap } from '../../selectors/map';
 import type { MapTarget } from '../../stores/session';
 import type { Point } from '../../types/api';
 
 export type Map3DData = ReturnType<typeof selectMap>;
-export type Map3DRoute = ReturnType<typeof selectRoute>;
+export type Map3DRoute = MapRoute | null;
 
 export interface FestivalMap3DProps {
   data: Map3DData;
@@ -13,6 +13,11 @@ export interface FestivalMap3DProps {
   onSelect: (target: MapTarget) => void;
   focus: Point | null;
   onFallback: (reason: string) => void;
+  /** Emergency mode: exit route in exit green, help staff instead of shops. */
+  emergency?: EmergencyVM | null;
+  fill?: boolean;
+  onFullscreen?: () => void;
+  fullscreenIcon?: 'maximize-2' | 'minimize-2';
 }
 
 /**
@@ -79,11 +84,27 @@ export interface Map3DOverlayState {
     category: string;
     wx: number;
     wz: number;
+    staff?: boolean;
   }>;
+  exits: Array<{ id: string; name: string; wx: number; wz: number }>;
   route: {
     key: string;
     points: Array<[number, number]>;
+    /** Hex colour of the route tube (walking blue, or exit green in emergency mode). */
+    color: string;
   } | null;
+}
+
+/** Thin a dense walkway polyline to points at least ~3 m apart so the tube stays smooth and cheap. */
+function thin(points: Point[]): Point[] {
+  const out: Point[] = [];
+  for (const p of points) {
+    const last = out[out.length - 1];
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 3.5) out.push(p);
+  }
+  const end = points[points.length - 1];
+  if (end && out[out.length - 1] !== end) out.push(end);
+  return out;
 }
 
 export function buildOverlayState(
@@ -91,7 +112,11 @@ export function buildOverlayState(
   zoneId: string,
   highlightStages: boolean,
   route: Map3DRoute,
+  emergency: EmergencyVM | null = null,
 ): Map3DOverlayState {
+  const exit = emergency?.exits[0];
+  const path = emergency ? exit?.walk?.grid : route?.walk?.grid ?? route?.points;
+  const toWorld = (pt: Point): [number, number] => { const [wx, , wz] = gridToWorld(pt.x, pt.y, 0); return [wx, wz]; };
   return {
     zoneId,
     highlightStages,
@@ -107,7 +132,7 @@ export function buildOverlayState(
         isCurrent: z.id === zoneId,
       };
     }),
-    vendors: data.vendors.map((v) => {
+    vendors: emergency ? [] : data.vendors.map((v) => {
       const [wx, , wz] = gridToWorld(v.x, v.y, 0);
       const mins = v.queue?.estimated_minutes;
       return {
@@ -121,26 +146,26 @@ export function buildOverlayState(
         isOpen: v.is_open,
       };
     }),
-    pois: data.pois.map((p) => {
-      const [wx, , wz] = gridToWorld(p.x, p.y, 0);
-      return {
-        id: p.id,
-        name: p.name,
-        category: p.category,
-        wx,
-        wz,
-      };
-    }),
-    route:
-      route && route.points.length > 1
-        ? {
-            key: route.path_zone_ids.join('>'),
-            points: route.points.map((pt) => {
-              const [wx, , wz] = gridToWorld(pt.x, pt.y, 0);
-              return [wx, wz];
-            }),
-          }
-        : null,
+    pois: emergency
+      ? emergency.staff.slice(0, 18).map((item) => {
+        const [wx, wz] = toWorld(item.grid);
+        return { id: item.id, name: item.name, category: item.kind, wx, wz, staff: true };
+      })
+      : data.pois.map((p) => {
+        const [wx, , wz] = gridToWorld(p.x, p.y, 0);
+        return { id: p.id, name: p.name, category: p.category, wx, wz };
+      }),
+    exits: emergency ? emergency.exits.map((item) => {
+      const [wx, wz] = toWorld(item.point);
+      return { id: item.id, name: item.name, wx, wz };
+    }) : [],
+    route: path && path.length > 1
+      ? {
+        key: emergency ? `exit:${exit?.id}:${zoneId}` : route?.key ?? path.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join('>'),
+        points: thin(path).map(toWorld),
+        color: emergency ? '#FF2D3D' : '#2F5BFF',
+      }
+      : null,
   };
 }
 

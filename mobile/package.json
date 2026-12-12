@@ -7,11 +7,13 @@
     "sync-fixtures": "node scripts/sync-fixtures.mjs",
     "start": "expo start",
     "pixel": "node scripts/pixel.mjs",
+    "build:three-webview": "node scripts/build-webview-three.mjs",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@expo-google-fonts/anton": "^0.4.2",
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -26,6 +28,7 @@
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.0",
+    "expo-screen-orientation": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

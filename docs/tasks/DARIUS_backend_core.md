@@ -1,5 +1,15 @@
 # Darius — Backend 1 (Food Engine & AI Orchestrator)
 
+## 🌙 Night box, 12 Dec 2026: AI connected to transport, news, emergency (proposal, needs a MAP.md change via Bogdan)
+
+- [x] Your `feat/ai-frontend` is integrated in Pana's working copy. `open_emergency` now opens the **emergency map**; safety cards also show "Exits & help on the map".
+
+- [ ] **Transport intent:** "how do I get to Constanța after Kronos" → use `transport` routes/departures + the set end time; reply with a `transport` card `{ route_id, departure_local, from_zone_id: "shuttle_hub", walking_minutes, alternatives[] }`.
+- [ ] **News intent:** "anything new?" → latest `/news` items (and later the social feed) → `news` card `{ items: [{ id, source: "organizer"|"instagram"|"tiktok", text, url?, published_at }] }`.
+- [ ] **Emergency intent:** any medical/safety message → `emergency` card with nearest first aid (already in the contract) **plus** `action: "open_emergency_map"`. The app then calls `openEmergencyMap()` (exits, medics, police, fire crews, stewards on the map). Never let the LLM invent locations: positions come from the pack.
+- [ ] Keep walking minutes from the zone graph (the app's drawn walkway route only adds metres).
+
+
 > ## ⚠️ Rewritten 12 Dec 2026: you start from zero on a smaller scope
 >
 > While you were offline, **Bogdan built and tested the whole backend core** to unblock the team. Everything below the "Done by Bogdan" table already exists and runs against the real Supabase. **Throw away any local `main.py` / `core/` you wrote** (or send it to Bogdan if it contains something the canonical core lacks). Your job is now only the food engine and the AI copilot, which are pure Python and testable against the fixtures.

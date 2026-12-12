@@ -130,5 +130,5 @@ export function VoiceRecorder({ disabled, onActive, onClip }: Props) {
 }
 
 const styles = StyleSheet.create({
-  button: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
+  button: { width: 56, height: 56, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
 });
