@@ -52,3 +52,31 @@ npm run setup          # once: backend/.venv + requirements
 npm run dev:backend    # http://localhost:8000/api/v1/health  (Android emulator: http://10.0.2.2:8000)
 npm test
 ```
+
+## Deploy to Railway (G6)
+
+`backend/railway.json` holds the start command, the health check and **1 replica**. `backend/.python-version` pins Python 3.12.
+
+1. Railway → **New Project** → **Deploy from GitHub repo** → `Cycle01/StageFlow`. (Allow the Railway GitHub app access to the repo when asked.)
+2. Service → **Settings**:
+   - **Root Directory:** `backend`
+   - **Branch:** `main`
+   - **Networking → Generate Domain** (gives `https://<name>.up.railway.app`)
+3. Service → **Variables** → **Raw Editor**: paste these lines with the values from `backend/.env`. Do **not** add `PORT`: Railway sets it.
+   ```
+   APP_ENV=demo
+   CORS_ALLOW_ORIGINS=*
+   SUPABASE_URL=
+   SUPABASE_SERVICE_ROLE_KEY=
+   ORGANIZER_KEY=
+   GEMINI_API_KEY=
+   GEMINI_MODEL=
+   GEMINI_MODEL_FALLBACK=
+   GEMINI_AUDIO_MIME=audio/mp4
+   LLM_TOTAL_BUDGET_SECONDS=6.0
+   ```
+4. **Deploy**. When it's green, check `https://<name>.up.railway.app/api/v1/health` shows `"status":"ok"` and `"db":"ok"`.
+5. Run `npm run smoke:api -- https://<name>.up.railway.app` from your laptop: everything must say PASS.
+6. Share the URL: Pana sets `EXPO_PUBLIC_API_URL`, the organizer panel uses it as `VITE_API_URL`, and David uses it for QA. Record it in `docs/DECISIONS.md` (G6).
+
+Every push to `main` redeploys. If `"db":"fixture_fallback"` shows in `/health`, the Supabase variables are wrong (the server booted from the bundled fixture instead).

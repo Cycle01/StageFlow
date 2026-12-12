@@ -11,7 +11,8 @@
     "dev:mobile": "cd mobile && npx expo start",
     "dev:mobile:tunnel": "cd mobile && npx expo start --tunnel",
     "test": "node scripts/py.mjs -m pytest backend/tests -q",
-    "smoke:gemini": "node scripts/py.mjs backend/scripts/smoke_gemini.py"
+    "smoke:gemini": "node scripts/py.mjs backend/scripts/smoke_gemini.py",
+    "smoke:api": "node scripts/py.mjs backend/scripts/smoke_api.py"
   },
   "devDependencies": {
     "concurrently": "^9.2.0"

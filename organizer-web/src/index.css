@@ -36,6 +36,12 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
+/* Projector scaling: every rem (text + spacing) grows with the screen, capped so all 12 stands
+   still fit on one 1080p screen without scrolling. */
+html {
+  font-size: clamp(14px, min(0.9vw, 1.52vh), 26px);
+}
+
 html,
 body,
 #root {

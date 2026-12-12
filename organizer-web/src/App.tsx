@@ -79,9 +79,10 @@ export default function App() {
   const offersByVendor = useMemo(() => new Map((live?.offers ?? []).map((o) => [o.vendor_id, o])), [live]);
   const name = (id: string) => vendors.get(id)?.name ?? id;
   const surging = live?.vendors.filter((v) => v.source === "organizer_override").length ?? 0;
+  const routedTotal = live?.vendors.reduce((sum, v) => sum + v.routed_people_10min, 0) ?? 0;
 
   return (
-    <div className="min-h-screen px-8 py-6 flex flex-col gap-6">
+    <div className="min-h-screen px-8 py-3 flex flex-col gap-4">
       <header className="flex items-center justify-between gap-6">
         <div className="flex items-baseline gap-4">
           <h1 className="display text-5xl font-extrabold tracking-wide">
@@ -89,6 +90,17 @@ export default function App() {
           </h1>
           <span className="display text-2xl text-muted">Organizer</span>
           <span className="text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded-lg border tint-amber">Demo data</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`display text-2xl px-4 py-1 rounded-full border ${surging ? "tint-crimson" : "tint-muted"}`}>
+            <span className="num font-bold">{surging}</span> surging
+          </span>
+          <span className={`display text-2xl px-4 py-1 rounded-full border ${live?.offers.length ? "tint-amber" : "tint-muted"}`}>
+            <span className="num font-bold">{live?.offers.length ?? 0}</span> {live?.offers.length === 1 ? "offer" : "offers"} live
+          </span>
+          <span className="display text-2xl px-4 py-1 rounded-full border tint-muted">
+            <span className="num font-bold text-text">{routedTotal}</span> AI-routed
+          </span>
         </div>
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-2 text-sm">
@@ -100,15 +112,9 @@ export default function App() {
         </div>
       </header>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
-        <main className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between px-1">
-            <h2 className="display text-2xl">Vendors</h2>
-            <span className="text-sm text-muted">
-              <span className="num text-text">{surging}</span> surging · <span className="num text-text">{live?.offers.length ?? 0}</span> offers live
-            </span>
-          </div>
-          <div className="grid grid-cols-[minmax(0,2.2fr)_auto_minmax(0,2fr)_auto_auto] gap-5 px-5 text-xs font-semibold uppercase tracking-wider text-muted">
+      <div className="grid grid-cols-[minmax(0,1fr)_24rem] gap-6 items-start">
+        <main className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-[minmax(0,2.2fr)_auto_minmax(0,2fr)_auto_auto] gap-5 pl-6 pr-5 text-sm font-semibold uppercase tracking-wider text-muted">
             <span>Stand</span>
             <span className="w-24 text-center">Queue</span>
             <span>AI-routed people · 10 min</span>
@@ -136,7 +142,7 @@ export default function App() {
           ))}
         </main>
 
-        <aside className="flex flex-col gap-4">
+        <aside className="flex flex-col gap-4 sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <ClockControl
             clock={live?.clock}
             busy={busy !== null}
