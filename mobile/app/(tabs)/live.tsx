@@ -1,10 +1,14 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { BUS, CAMPING, FAQ, INSTAGRAM_POSTS } from '../../data/festivalInfo';
+import { crowdEstimate, FOOD_BRANDS, nearestStand, useCrowdQueue } from '../../services/foodDirectory';
 import { ArtistArt } from '../../components/ui/ArtistArt';
 import { OfflineBanner } from '../../components/ui/Header';
 import { LiveDot, Meter, Reveal, Ticker, useCountUp } from '../../components/ui/motion';
-import { Action, Card, Icon, Label, Pill, RoundButton, Screen, Sparkle, type IconName, ui } from '../../components/ui/primitives';
+import { PHOTOS, placePhoto } from '../../data/placePhotos';
+import { Action, Card, Icon, Label, Pill, RoundButton, Screen, Springy, type IconName, ui } from '../../components/ui/primitives';
 import { selectLiveTab } from '../../selectors/live';
 import { localTime } from '../../services/clock';
 import { openMap, openMenu } from '../../services/navigation';
@@ -23,7 +27,7 @@ function TopBar({ unread }: { unread: boolean }) {
     <Pressable accessibilityRole="button" accessibilityLabel="StageFlow"
       accessibilityHint={mockMode('liveState') ? 'Long press to toggle the demo surge' : undefined}
       onLongPress={previewSurge} style={styles.brand}>
-      <Sparkle size={24} />
+      <Image source={PHOTOS.logo} style={styles.logo} accessibilityIgnoresInvertColors />
       <Label style={styles.logotype}>STAGEFLOW</Label>
     </Pressable>
     <View style={[ui.row, { gap: 10 }]}>
@@ -39,11 +43,17 @@ function Hero({ hero, artistId }: { hero: LiveVM['hero']; artistId: string | nul
   if (hero.kind !== 'performance') {
     const message = hero.kind === 'before' ? `Festival starts in ${hero.days} days`
       : hero.kind === 'played' ? 'Your favourites have played tonight' : 'Pick your favourite artists';
-    return <Card style={styles.heroEmpty} tint={color.accent}>
-      <Label variant="micro" tint={color.accent2}>Tonight</Label>
-      <Label style={styles.heroTitle}>{message}</Label>
-      <Action title="Open line-up" icon="grid" onPress={() => router.push('/lineup')} style={{ alignSelf: 'flex-start' }} />
-    </Card>;
+    return <View style={styles.heroPhotoCard}>
+      <View style={styles.heroPhoto}>
+        <Image source={PHOTOS.festivalCityNight} style={styles.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <LinearGradient colors={['#110A1000', '#110A1000', '#110A10']} locations={[0, 0.6, 1]} style={styles.fill} pointerEvents="none" />
+      </View>
+      <View style={styles.heroPhotoBody}>
+        <Label variant="micro" tint={color.accent2}>Tonight</Label>
+        <Label style={[styles.heroTitle, styles.heroPhotoTitle]}>{message}</Label>
+        <Action title="Open line-up" icon="grid" onPress={() => router.push('/lineup')} style={{ alignSelf: 'flex-start' }} />
+      </View>
+    </View>;
   }
   return <View style={styles.hero}>
     <View style={styles.heroArt}>
@@ -88,7 +98,8 @@ function NowPlaying({ stages, artistIdOf }: { stages: LiveVM['stages']; artistId
           <Pressable accessibilityRole="button"
             accessibilityLabel={`${stage.stageName}: ${stage.current?.artistName ?? 'between sets'}`}
             onPress={() => showStage(stage.stageZoneId)} style={({ pressed }) => [styles.stage, pressed && styles.pressed]}>
-            <View style={styles.stageArt}>{id && stage.current && <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />}</View>
+            <View style={styles.stageArt}>{id && stage.current ? <ArtistArt id={id} name={stage.current.artistName} style={StyleSheet.absoluteFill} />
+              : placePhoto(stage.stageName) && <Image source={placePhoto(stage.stageName)!} style={styles.fill} resizeMode="cover" />}</View>
             <View style={styles.stageBody}>
               <Label variant="micro" tint={color.textMuted} numberOfLines={1} style={{ fontSize: 10 }}>{stage.stageName}</Label>
               <Label style={styles.artist} numberOfLines={2}>{stage.current?.artistName ?? 'Between sets'}{stage.current?.isFavorite ? ' ★' : ''}</Label>
@@ -117,6 +128,43 @@ function Tile({ name, text, icon, tint, onPress, dot, index }: {
   </Reveal>;
 }
 
+type FeedItem = { key: string; date: string; title: string; body: string; tab: string; icon: IconName; image?: { image: import('react-native').ImageSourcePropType } };
+
+/** "Latest" feed under the Live tab: organizer news, NIBIRU posts and the practical guides, Load more for the rest. */
+function LatestFeed({ news }: { news: { id: string | number; title: string; body?: string | null; created_at: string }[] }) {
+  const [count, setCount] = useState(4);
+  const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+  const today = new Date().toISOString();
+  const items: FeedItem[] = [
+    ...news.map((item) => ({ key: `n${item.id}`, date: day(item.created_at), title: item.title, body: item.body ?? '', tab: 'updates', icon: 'radio' as IconName })),
+    ...INSTAGRAM_POSTS.map((post) => ({ key: post.id, date: day(post.published_at), title: post.artist_name ?? 'From @nibiru.universe', body: post.caption, tab: 'photos', icon: 'instagram' as IconName, image: post })),
+    { key: 'bus', date: day(today), title: '🚌 Bus station map', body: `Check all ${BUS.stops.length} bus stops and plan your ride to and from the festival.`, tab: 'buses', icon: 'truck', image: { image: PHOTOS.transport } },
+    { key: 'camp', date: day(today), title: '⛺ Camping guide', body: `${CAMPING.options.length} ways to stay 200 m from the gates, from your own tent to a tiny house.`, tab: 'camping', icon: 'home', image: { image: PHOTOS.camping } },
+    { key: 'faq', date: day(today), title: '❓ FAQ', body: `${FAQ.length} answers: age limit, tickets, cashless payments, what to bring.`, tab: 'faq', icon: 'help-circle' },
+  ];
+  return <View style={{ gap: 14 }}>
+    <View style={ui.between}>
+      <Label accessibilityRole="header" variant="displayLg">Latest</Label>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/news')} hitSlop={10} style={ui.row}>
+        <Label variant="caption" tint={color.accent}>All news</Label><Icon name="arrow-right" size={16} tint={color.accent} />
+      </Pressable>
+    </View>
+    {items.slice(0, count).map((item, index) => <Reveal key={item.key} index={index}>
+      <Springy scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${item.title}. See more`}
+        onPress={() => router.push({ pathname: '/news', params: { tab: item.tab } })} style={styles.feedItem}>
+        {item.image && <Image source={item.image.image} style={styles.feedImage} resizeMode="cover" />}
+        <View style={styles.feedBody}>
+          <Label variant="micro" tint={color.accent}>{item.date}</Label>
+          <Label style={styles.feedTitle} numberOfLines={2}>{item.title}</Label>
+          {!!item.body && <Label tint={color.textMuted} numberOfLines={3}>{item.body}</Label>}
+          <View style={[ui.row, { marginTop: 4 }]}><Label variant="micro" tint={color.text}>See more</Label><Icon name="arrow-right" size={15} tint={color.accent} /></View>
+        </View>
+      </Springy>
+    </Reveal>)}
+    {count < items.length && <Action title="Load more" onPress={() => setCount(count + 4)} />}
+  </View>;
+}
+
 export default function LiveScreen() {
   const pack = useFestival((state) => state.pack);
   const live = useLive((state) => state.data);
@@ -127,13 +175,19 @@ export default function LiveScreen() {
   const vm = selectLiveTab({ pack, live, zoneId, favorites: settings.favorite_artist_ids, festivalNow, realNow, newsSeenAt });
   const stale = !offlineForced && !networkDown && savedAt && realNow - Date.parse(savedAt) > 20_000 ? localTime(savedAt) : null;
   const offer = vm.offer;
+  const reports = useCrowdQueue((state) => state.reports);
+  // Food tile: the real stand with the shortest reported queue, else the nearest one with a menu.
+  const foodPick = FOOD_BRANDS.filter((brand) => brand.category !== 'drinks')
+    .map((brand) => ({ brand, queue: crowdEstimate(reports[brand.id]), stand: nearestStand(brand, pack, zoneId) }))
+    .filter((row) => row.stand && (row.queue || row.brand.menu.length))
+    .sort((a, b) => (a.queue?.minutes ?? 99) - (b.queue?.minutes ?? 99) || a.stand!.metres - b.stand!.metres)[0];
   const artistIdOf = (name?: string) => (name ? pack.artists.find((item) => item.name === name)?.id ?? null : null);
   const ticker = [
     vm.hero.kind === 'performance' ? `${vm.hero.live ? 'Now' : `In ${vm.hero.minutes} min`}: ${vm.hero.artistName} · ${vm.hero.stageName}` : null,
     vm.news.latest?.title ?? null,
     vm.transport ? `${vm.transport.routeName} · ${vm.transport.time}` : null,
     offer ? `${offer.title} · ${offer.endsInMinutes} min left` : null,
-    vm.food ? `Shortest queue: ${vm.food.name} · ${vm.food.minutes} min` : null,
+    foodPick?.queue ? `Shortest queue: ${foodPick.brand.name} · ${foodPick.queue.minutes} min` : null,
   ].filter((item): item is string => !!item);
 
   return <Screen safeTop contentContainerStyle={{ gap: 22 }}
@@ -163,7 +217,7 @@ export default function LiveScreen() {
     </View>
     <View style={styles.grid}>
       <Tile index={5} name="Food Court" icon="coffee" tint={color.amber} onPress={() => router.push('/food')}
-        text={vm.food ? `${vm.food.name} · ${vm.food.minutes}m` : 'Browse stands'} />
+        text={foodPick ? `${foodPick.brand.name} · ${foodPick.queue ? `${foodPick.queue.minutes}m queue` : `${foodPick.stand!.minutes} min walk`}` : `${FOOD_BRANDS.length} stands`} />
       <Tile index={6} name="News" icon="radio" tint={color.accent2} dot={vm.news.unread > 0} onPress={() => router.push('/news')}
         text={vm.news.latest?.title ?? 'Festival updates'} />
     </View>
@@ -177,6 +231,7 @@ export default function LiveScreen() {
         <Icon name="arrow-right" size={18} tint={color.crimson} />
       </Pressable>
     </Reveal>
+    <LatestFeed news={live.news.length ? live.news : pack.news} />
   </Screen>;
 }
 
@@ -186,6 +241,14 @@ const styles = StyleSheet.create({
   unread: { position: 'absolute', left: 36, top: 4, width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
   hero: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.hairline },
   heroEmpty: { gap: 16, paddingTop: 24 },
+  heroPhotoCard: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#110A10',
+    borderWidth: 1, borderColor: color.accent + '55', boxShadow: `0 0 28px ${color.accent}33` },
+  heroPhoto: { width: '100%', aspectRatio: 4 / 3 },
+  heroPhotoBody: { paddingHorizontal: 20, paddingBottom: 20, marginTop: -28, gap: 12 },
+  heroPhotoTitle: { fontSize: 40, lineHeight: 44 },
+  logo: { width: 38, height: 38, borderRadius: 10 },
+  // Photos fill their card edge to edge (absoluteFill alone leaves web images at their own size).
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   heroArt: { height: 190, justifyContent: 'flex-start' },
   heroBadges: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14 },
   tag: { backgroundColor: color.accent, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
@@ -205,6 +268,10 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', gap: 12 },
   tile: { flex: 1, padding: 16, gap: 8, paddingTop: 18 },
   tileName: { fontFamily: 'Anton_400', fontSize: 19, lineHeight: 24, textTransform: 'uppercase', letterSpacing: 0.3, color: color.text },
+  feedItem: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surface, borderWidth: 1, borderColor: color.hairline },
+  feedImage: { width: '100%', height: 250 },
+  feedBody: { padding: 16, gap: 6 },
+  feedTitle: { fontFamily: 'Anton_400', fontSize: 24, lineHeight: 30, textTransform: 'uppercase', color: color.text, letterSpacing: 0.3 },
   sos: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.md, borderWidth: 1.5,
     borderColor: color.crimson + '88', backgroundColor: color.crimson + '14' },
 });

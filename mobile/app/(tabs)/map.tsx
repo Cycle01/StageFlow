@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { FestivalMap } from '../../components/map/FestivalMap';
 import { EmergencyPanel, PlacePanel, RouteCard, walkText } from '../../components/map/MapPanels';
 import { useMapModel } from '../../components/map/useMapModel';
 import { FestivalMap3D } from '../../components/map3d/FestivalMap3D';
+import { CrowdQueueSheet } from '../../components/sheets/CrowdQueueSheet';
 import { ReportQueueSheet } from '../../components/sheets/ReportQueueSheet';
+import { brandById } from '../../services/foodDirectory';
 import { OfflineBanner } from '../../components/ui/Header';
-import { Action, Chip, Label, Panel, Pill, RoundButton, Screen, Segments, TitleBar, ui } from '../../components/ui/primitives';
-import { MAP_FILTERS, selectRoute } from '../../selectors/map';
+import { Action, Chip, HScroll, Label, Panel, Pill, RoundButton, Screen, Segments, TitleBar, ui } from '../../components/ui/primitives';
+import { MAP_FILTER_ICON, MAP_FILTERS, selectRoute } from '../../selectors/map';
 import { useSession, type MapTarget } from '../../stores/session';
 import { color, queueColor, radius } from '../../theme/tokens';
 
@@ -40,12 +42,13 @@ export default function MapScreen() {
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
         }} />} />
     <OfflineBanner />
-    {!emergency && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
-      {MAP_FILTERS.map((item) => <Chip key={item} title={item} selected={mapUi.filter === item} onPress={() => mapUi.set({ filter: item })} />)}
-    </ScrollView>}
+    {!emergency && <HScroll contentContainerStyle={styles.chips} style={styles.chipRow}>
+      {MAP_FILTERS.map((item) => <Chip key={item} title={MAP_FILTER_ICON[item] ? `${MAP_FILTER_ICON[item]} ${item}` : item}
+        selected={mapUi.filter === item} onPress={() => mapUi.set({ filter: item, showOfficial: true })} />)}
+    </HScroll>}
     <View style={ui.row}>
       <View style={{ flex: 1 }}>
-        <Segments options={[{ value: '2d', label: '2D official' }, { value: '3d', label: '3D' }] as const}
+        <Segments options={[{ value: '2d', label: '2D' }, { value: '3d', label: '3D' }] as const}
           value={mapUi.viewMode} onChange={(viewMode) => mapUi.set({ viewMode })} />
       </View>
       <Chip title={mapUi.showOfficial ? 'NIBIRU places ✓' : 'NIBIRU places'} selected={mapUi.showOfficial}
@@ -75,6 +78,7 @@ export default function MapScreen() {
         mapUi.set({ walkingTo: target, focus: { x: suggestion.item.x, y: suggestion.item.y } });
       }} />
     </Panel>}
+    {mapUi.crowdId && <CrowdQueueSheet brandId={mapUi.crowdId} name={brandById(mapUi.crowdId)?.name ?? 'Stand'} onClose={() => mapUi.set({ crowdId: null })} />}
     {reporting && <ReportQueueSheet vendorId={reporting.id} vendorName={reporting.name} onClose={() => mapUi.set({ reportId: null })} />}
   </Screen>;
 }

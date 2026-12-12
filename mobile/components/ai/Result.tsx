@@ -8,7 +8,9 @@ import { useFestival } from '../../stores/festival';
 import { color, queueColor } from '../../theme/tokens';
 import type { Mode } from '../../types/api';
 import type { FoodCard, ResultCard, SafeAction, SavedPlan } from '../../types/ai';
+import { brandById } from '../../services/foodDirectory';
 import { ReportQueueSheet } from '../sheets/ReportQueueSheet';
+import { BrandBadge } from '../ui/BrandBadge';
 import { Action, Card, Icon, Label, Pill, ui } from '../ui/primitives';
 import { confirmCall } from './Emergency';
 
@@ -104,6 +106,25 @@ function Details({ data }: { data: ResultCard }) {
       <Label variant="displayMd">{data.title}</Label><Label>{data.body}</Label>
       {data.type === 'safety' && <Label variant="caption" tint={color.textMuted}>{data.disclaimer}</Label>}
     </>;
+    case 'food_brand': {
+      const brand = brandById(data.brand_id);
+      return <>
+        <View style={[ui.row, { gap: 12 }]}>
+          {brand && <BrandBadge brand={brand} size={46} />}
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label variant="displayLg" numberOfLines={1}>{data.name}</Label>
+            <Label variant="caption" tint={color.textMuted}>{data.emoji} {data.category_label}{data.stands > 1 ? ` · ${data.stands} stands` : ''}</Label>
+          </View>
+          {data.price_min_bani != null && <Label variant="numberMd" tint={color.accent}>{formatRon(data.price_min_bani)}+</Label>}
+        </View>
+        {data.menu.slice(0, 4).map((item) => <View key={item.name} style={ui.between}>
+          <Label variant="caption" style={{ flex: 1 }} numberOfLines={1}>{item.name}</Label>
+          <Label variant="caption" tint={color.accent}>{formatRon(item.price_bani)}</Label>
+        </View>)}
+        {!data.menu.length && <Label variant="caption" tint={color.textMuted}>Menu not published yet.</Label>}
+        {brand?.positions[0] && <Action title="Show on map" icon="map-pin" secondary onPress={() => openMap({ kind: 'official', id: brand.positions[0].id })} />}
+      </>;
+    }
     case 'news': return <>
       <Label variant="micro" tint={color.textMuted}>Latest from the festival</Label>
       {data.items.slice(0, 4).map((item) => <Pressable key={item.id} disabled={!item.url} accessibilityRole={item.url ? 'link' : undefined}
@@ -163,7 +184,8 @@ export function Actions({ actions, plan, onMode, onSave }: Controls & { actions:
 }
 
 export function Result({ data, ...controls }: Controls & { data: ResultCard }) {
-  return <Card tint={data.type === 'safety' ? color.crimson : color.plum} style={{ padding: 16 }}>
+  const tint = data.type === 'safety' ? color.crimson : data.type === 'food_brand' ? data.palette[0] : color.plum;
+  return <Card tint={tint} style={{ padding: 16 }}>
     <Details data={data} />
     {'walking_minutes' in data && data.type !== 'food_option' &&
       <View style={ui.row}><Icon name="navigation" size={16} tint={color.cyan} /><Label variant="caption" tint={color.cyan}>{data.walking_minutes} min walk</Label></View>}

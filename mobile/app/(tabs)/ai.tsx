@@ -10,6 +10,7 @@ import { Atmosphere } from '../../components/ui/Atmosphere';
 import { OfflineBanner } from '../../components/ui/Header';
 import { Reveal, TypingDots } from '../../components/ui/motion';
 import { Action, Card, FloatingDockInset, Icon, Label, Panel, Pill, RoundButton, Segments, Sparkle, ui } from '../../components/ui/primitives';
+import { SpeechButton, speechAvailable } from '../../components/voice/SpeechButton';
 import { VoiceRecorder } from '../../components/voice/VoiceRecorder';
 import { aiChat, aiVoice, currentPlan, mockMode, savePlan } from '../../services/api';
 import { ApiError } from '../../services/http';
@@ -146,7 +147,9 @@ function Conversation() {
   }
 
   const prompts = pack.demo_prompts.filter(p => p.mode === mode);
-  const mic = focused && !offline && !mock && mode !== 'emergency' && pack.constants.voice_enabled && Platform.OS !== 'web';
+  // On-device speech-to-text when the phone (or browser) has it; otherwise the Gemini voice recorder (native only).
+  const onDevice = speechAvailable();
+  const mic = focused && !offline && !mock && mode !== 'emergency' && (onDevice || (pack.constants.voice_enabled && Platform.OS !== 'web'));
   const empty = !visible.length;
   const canChat = !offline && !(mock && mode !== 'copilot');
   return <View style={styles.screen}><Atmosphere>
@@ -211,7 +214,7 @@ function Conversation() {
         {canChat && <View style={{ gap: 9 }}>
           <Label variant="micro" tint={color.textMuted}>{empty ? 'Try asking' : 'Ask something else'}</Label>
           {prompts.map((prompt, index) => <Reveal key={prompt.id} index={index}><Pressable accessibilityRole="button" disabled={disabled}
-            onPress={() => void send(prompt.text, prompt.id)}
+            onPress={() => void send(prompt.text, mock ? prompt.id : null)}
             style={({ pressed }) => [styles.suggestion, { opacity: disabled ? 0.45 : 1 }, pressed && styles.pressed]}>
             <Label style={styles.promptNo}>{String(index + 1).padStart(2, '0')}</Label>
             <Icon name={mode === 'planner' ? 'calendar' : mode === 'emergency' ? 'plus-square' : (['coffee', 'users', 'truck'] as const)[index] ?? 'message-circle'} tint={color.accent} size={17} />
@@ -224,11 +227,13 @@ function Conversation() {
         {canChat && <View style={styles.composer}>
           <TextInput value={question} onChangeText={setQuestion} maxLength={500} editable={!disabled}
             onSubmitEditing={() => void send(question)} returnKeyType="send" accessibilityLabel="Ask StageFlow"
-            placeholder={recording ? 'Release to send…' : mic ? 'Type or hold the mic…' : 'Ask a question…'}
+            placeholder={recording ? (onDevice ? 'Listening… tap ■ to send' : 'Release to send…') : mic ? (onDevice ? 'Type or tap the mic…' : 'Type or hold the mic…') : 'Ask a question…'}
             placeholderTextColor={color.textMuted} style={styles.input} />
-          {question.trim() || !mic ? <Pressable accessibilityRole="button" accessibilityLabel="Send"
+          {(question.trim() && !recording) || !mic ? <Pressable accessibilityRole="button" accessibilityLabel="Send"
             disabled={disabled || !question.trim()} style={[styles.send, (!question.trim() || disabled) && { opacity: 0.5 }]}
             onPress={() => void send(question)}><Icon name="arrow-up" tint={color.onAccent} size={23} /></Pressable>
+            : onDevice ? <SpeechButton key={mode} language={persona?.language === 'ro' ? 'ro' : 'en'} disabled={pending}
+              onActive={setRecording} onPartial={setQuestion} onFinal={text => { setQuestion(''); void send(text); }} />
             : <VoiceRecorder key={mode} disabled={pending} onActive={setRecording} onClip={uri => send('', null, uri)} />}
         </View>}
       </View>

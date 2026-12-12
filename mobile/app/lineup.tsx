@@ -1,10 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArtistArt } from '../components/ui/ArtistArt';
 import { LiveDot, Reveal } from '../components/ui/motion';
-import { Chip, Icon, Label, Screen, ui } from '../components/ui/primitives';
+import { Chip, HScroll, Icon, Label, Screen, ui } from '../components/ui/primitives';
 import { localTime } from '../services/clock';
 import { openMap } from '../services/navigation';
 import { writeCache } from '../services/storage';
@@ -26,7 +26,8 @@ export default function LineupScreen() {
   const pack = useFestival((state) => state.pack);
   const favorites = useSession((state) => state.settings.favorite_artist_ids);
   const { festivalNow } = useClock();
-  const { width } = useWindowDimensions();
+  // Measured, not derived from the window: the phone column, padding and web zoom all change the real width.
+  const [gridWidth, setGridWidth] = useState(0);
   const [filter, setFilter] = useState<string>('all');
   const stages = pack.zones.filter((zone) => zone.kind === 'stage');
 
@@ -42,21 +43,21 @@ export default function LineupScreen() {
   }).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)), [pack, festivalNow]);
 
   const shown = sets.filter((set) => filter === 'all' || (filter === 'mine' ? favorites.includes(set.artist_id) : set.stage_zone_id === filter));
-  const cardWidth = (Math.min(width, 540) - 48 - 12) / 2;
+  const cardWidth = gridWidth ? Math.floor((gridWidth - 12) / 2) : 0;
 
   return <Screen contentContainerStyle={{ gap: 16 }}>
     <View style={{ gap: 4 }}>
       <Label variant="displayXl" accessibilityRole="header">Line-up</Label>
       <Label variant="caption" tint={color.textMuted}>{pack.festival.name} · {sets.length} sets · tap a set for its stage</Label>
     </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chips}>
+    <HScroll style={styles.chipRow} contentContainerStyle={styles.chips}>
       <Chip title="All" selected={filter === 'all'} onPress={() => setFilter('all')} />
       {stages.map((stage) => <Chip key={stage.id} title={stage.name} selected={filter === stage.id} onPress={() => setFilter(stage.id)} />)}
       <Chip title={`★ Mine (${favorites.length})`} selected={filter === 'mine'} onPress={() => setFilter('mine')} />
-    </ScrollView>
+    </HScroll>
     {!shown.length && <Label tint={color.textMuted}>No sets here yet. Tap ☆ on an artist to save it.</Label>}
-    <View style={styles.grid}>
-      {shown.map((set, index) => {
+    <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+      {cardWidth > 0 && shown.map((set, index) => {
         const fav = favorites.includes(set.artist_id);
         return <Reveal key={set.id} index={index} style={{ width: cardWidth }}>
           <View style={[styles.card, { height: cardWidth * 1.22 }, set.done && styles.done]}>

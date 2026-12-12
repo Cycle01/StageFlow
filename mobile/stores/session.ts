@@ -3,6 +3,8 @@ import { bundledPack } from '../services/api';
 import { writeCache } from '../services/storage';
 import type { Persona, SessionSettings } from '../types/api';
 
+export type EmergencyKind = 'medical' | 'fire' | 'security' | 'lost' | 'evacuate';
+
 /** 'official' = a place, partner, facility or help point from the official NIBIRU map layer (data/nibiru_places.generated.json, data/emergencyStaff.ts). */
 export type MapTarget = { id: string; kind: 'zone' | 'vendor' | 'poi' | 'official' };
 const defaultPersona = bundledPack.personas.find((persona) => persona.id === process.env.EXPO_PUBLIC_DEFAULT_PERSONA_ID)
@@ -27,6 +29,9 @@ interface SessionStore {
   toast: string | null;
   /** Emergency mode: the map dims, shows exit routes and help staff; set by the AI, the Emergency screen or the map. */
   emergency: boolean;
+  /** What the emergency is: decides where the red route goes (first aid by default). */
+  emergencyKind: EmergencyKind;
+  setEmergencyKind: (kind: EmergencyKind) => void;
   setEmergency: (on: boolean) => void;
   chooseZone: (id: string) => void;
   choosePersona: (persona: Persona) => void;
@@ -49,7 +54,9 @@ export const useSession = create<SessionStore>((set, get) => ({
   mapTarget: null,
   toast: null,
   emergency: false,
-  setEmergency: (on) => set({ emergency: on }),
+  emergencyKind: 'medical',
+  setEmergencyKind: (kind) => set({ emergencyKind: kind }),
+  setEmergency: (on) => set(on ? { emergency: true } : { emergency: false, emergencyKind: 'medical' }),
   chooseZone: (id) => {
     set({ zoneId: id, zonePicker: false });
     void writeCache('zone_id', id);

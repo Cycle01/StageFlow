@@ -1,13 +1,15 @@
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from 'expo-router';
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { createContext, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import {
   Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
-  type ScrollViewProps, type StyleProp, type TextProps, type ViewStyle,
+  type PressableProps, type ScrollViewProps, type StyleProp, type TextProps, type ViewStyle,
 } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop, LinearGradient as SvgGradient } from 'react-native-svg';
 import { aurora, color, radius, space, type } from '../../theme/tokens';
 import { Atmosphere, Frost, type GlassTarget } from './Atmosphere';
 
@@ -20,6 +22,96 @@ export function Sparkle({ size = 20, tint = color.accent, outline }: { size?: nu
       fill={outline ? 'none' : tint} stroke={outline ? tint : 'none'} strokeWidth={1.8} strokeLinejoin="round" />
   </Svg>;
 }
+/** The NIBIRU planet: a glowing pink sphere with a tilted ring, used as the brand mark next to STAGEFLOW. */
+export function PlanetLogo({ size = 34 }: { size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
+    <Defs>
+      <RadialGradient id="planetBody" cx="36%" cy="30%" r="75%">
+        <Stop offset="0" stopColor="#FFE3F1" /><Stop offset="0.45" stopColor={color.accent} /><Stop offset="1" stopColor="#7A2E6B" />
+      </RadialGradient>
+      <RadialGradient id="planetGlow" cx="50%" cy="50%" r="50%">
+        <Stop offset="0.55" stopColor={color.accent} stopOpacity={0.45} /><Stop offset="1" stopColor={color.accent} stopOpacity={0} />
+      </RadialGradient>
+      <SvgGradient id="planetRing" x1="0" y1="0" x2="1" y2="0">
+        <Stop offset="0" stopColor="#8EDBF5" /><Stop offset="0.5" stopColor="#FFFFFF" /><Stop offset="1" stopColor={color.accent2} />
+      </SvgGradient>
+    </Defs>
+    <Circle cx="24" cy="24" r="23" fill="url(#planetGlow)" />
+    {/* back half of the ring, behind the planet */}
+    <Path d="M5 27.5 C 6 21, 42 15.5, 43 20.5" fill="none" stroke="url(#planetRing)" strokeWidth={2.6} strokeLinecap="round" opacity={0.55} />
+    <Circle cx="24" cy="24" r="12.5" fill="url(#planetBody)" />
+    <Ellipse cx="20" cy="19" rx="4" ry="2.4" fill="#FFFFFF" opacity={0.35} transform="rotate(-25 20 19)" />
+    {/* front half of the ring, over the planet */}
+    <Path d="M43 20.5 C 44 26, 8 33.5, 5 27.5" fill="none" stroke="url(#planetRing)" strokeWidth={2.8} strokeLinecap="round" />
+    <Circle cx="39" cy="9" r="1.4" fill="#FFFFFF" /><Circle cx="9" cy="12" r="0.9" fill="#FFFFFF" opacity={0.7} />
+  </Svg>;
+}
+
+/** Soft coloured glow around buttons and highlighted cards (box-shadow works on web and the new RN architecture). */
+export function glow(tint: string, strength: 'soft' | 'strong' = 'soft'): ViewStyle {
+  const shadow = strength === 'strong' ? `0px 0px 22px ${tint}80, 0px 6px 18px ${tint}40` : `0px 0px 14px ${tint}40`;
+  return { boxShadow: shadow } as ViewStyle;
+}
+
+/** A Pressable that springs down a little under the finger and back when released. */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+export function Springy({ style, children, scaleTo = 0.95, onPressIn, onPressOut, ...props }: PressableProps & {
+  style?: StyleProp<ViewStyle>; scaleTo?: number; children?: ReactNode;
+}) {
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <AnimatedPressable {...props}
+    onPressIn={(event) => { scale.value = withSpring(scaleTo, { damping: 18, stiffness: 420 }); onPressIn?.(event); }}
+    onPressOut={(event) => { scale.value = withSpring(1, { damping: 12, stiffness: 260 }); onPressOut?.(event); }}
+    style={[style, animated]}>{children}</AnimatedPressable>;
+}
+
+/**
+ * Horizontal chip row. Touch scrolling works everywhere; on web (mouse) the wheel scrolls sideways and
+ * the row can be dragged, so every category is reachable without a trackpad.
+ */
+export function HScroll({ children, style, contentContainerStyle }: {
+  children: ReactNode; style?: StyleProp<ViewStyle>; contentContainerStyle?: StyleProp<ViewStyle>;
+}) {
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const node = (ref.current as unknown as { getScrollableNode?: () => HTMLElement })?.getScrollableNode?.();
+    if (!node) return;
+    let down = false, startX = 0, startLeft = 0, moved = false;
+    const wheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || node.scrollWidth <= node.clientWidth) return;
+      event.preventDefault(); node.scrollLeft += event.deltaY;
+    };
+    const press = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      down = true; moved = false; startX = event.clientX; startLeft = node.scrollLeft;
+    };
+    const move = (event: PointerEvent) => {
+      if (!down) return;
+      const dx = event.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      node.scrollLeft = startLeft - dx;
+    };
+    const release = () => { down = false; };
+    // A drag must not also click the chip it started on.
+    const click = (event: MouseEvent) => { if (moved) { event.stopPropagation(); event.preventDefault(); moved = false; } };
+    node.addEventListener('wheel', wheel, { passive: false });
+    node.addEventListener('pointerdown', press);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', release);
+    node.addEventListener('click', click, true);
+    node.style.cursor = 'grab';
+    return () => {
+      node.removeEventListener('wheel', wheel); node.removeEventListener('pointerdown', press);
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', release);
+      node.removeEventListener('click', click, true);
+    };
+  }, []);
+  return <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} style={style}
+    contentContainerStyle={[{ gap: 8, alignItems: 'center' }, contentContainerStyle]}>{children}</ScrollView>;
+}
+
 export function Icon({ name, size = 20, tint = color.text }: { name: IconName; size?: number; tint?: string }) {
   return <Feather name={name} size={size} color={tint} />;
 }
@@ -32,10 +124,11 @@ export function Label({ variant = 'body', tint = color.text, style, ...props }: 
   return <Text {...props} style={[type[variant], { color: tint }, style]} />;
 }
 
-/** Flat ink card (Night Poster layout). A tint draws a 3 px colour bar along the top edge. */
+/** Ink card. A tint gives it a coloured rim and a faint glow of that colour (no bar along the top). */
 export function Card({ children, style, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; tint?: string }) {
-  return <View style={[styles.card, style]}>
-    {tint && <View pointerEvents="none" style={[styles.cardBar, { backgroundColor: tint }]} />}
+  return <View style={[styles.card, tint && { borderColor: tint + '55', ...glow(tint) }, style]}>
+    {tint && <LinearGradient colors={[tint + '1F', tint + '00']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 0.8 }}
+      pointerEvents="none" style={StyleSheet.absoluteFill} />}
     {children}
   </View>;
 }
@@ -76,15 +169,19 @@ export function LiquidFill({ tone = 'quiet', pressed = false }: {
   </View>;
 }
 
-export function PageIntro({ title, note, icon }: { title: string; note?: string; icon?: IconName }) {
+export function PageIntro({ title, note, icon, onIconPress, iconLabel }: {
+  title: string; note?: string; icon?: IconName; onIconPress?: () => void; iconLabel?: string;
+}) {
   return <View style={styles.intro}>
     <View style={{ flex: 1, gap: 5 }}>
       <Label variant="displayXl" accessibilityRole="header">{title}</Label>
       {note && <Label variant="caption" tint={color.textMuted}>{note}</Label>}
     </View>
-    {icon && <Glass style={styles.introIcon} intensity={24}>
-      <Icon name={icon} tint={color.cyan} size={22} />
-    </Glass>}
+    {icon && (onIconPress
+      ? <Springy accessibilityRole="button" accessibilityLabel={iconLabel ?? title} onPress={onIconPress} style={[styles.introIcon, styles.introButton, glow(color.cyan)]}>
+        <LiquidFill /><Icon name={icon} tint={color.cyan} size={22} />
+      </Springy>
+      : <Glass style={styles.introIcon} intensity={24}><Icon name={icon} tint={color.cyan} size={22} /></Glass>)}
   </View>;
 }
 
@@ -107,11 +204,10 @@ export function TitleBar({ title, note, onNotePress, action }: {
 export function RoundButton({ icon, label, onPress, tint = color.text, children }: {
   icon?: IconName; label: string; onPress: () => void; tint?: string; children?: ReactNode;
 }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-    style={({ pressed }) => [styles.round, pressed && styles.pressed]}>
+  return <Springy accessibilityRole="button" accessibilityLabel={label} onPress={onPress} scaleTo={0.9} style={styles.round}>
     <LiquidFill />
     {icon ? <Icon name={icon} tint={tint} size={20} /> : children}
-  </Pressable>;
+  </Springy>;
 }
 
 /** The plum glass hero panel with a blush glow in its top-right corner. */
@@ -119,7 +215,6 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, style]}>
     <LinearGradient colors={[color.panelTop, color.panelBottom]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }}
       pointerEvents="none" style={StyleSheet.absoluteFill} />
-    <View pointerEvents="none" style={[styles.cardBar, { backgroundColor: color.accent, height: 4 }]} />
     {children}
   </View>;
 }
@@ -132,11 +227,11 @@ export function Pill({ children, tint = color.textMuted, icon }: { children: Rea
 }
 
 export function Chip({ title, selected, onPress }: { title: string; selected: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} style={styles.chipHit}>
-    {({ pressed }) => <View style={[styles.chip, selected && styles.chipOn, pressed && styles.pressed]}>
-      <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} style={selected && styles.strong}>{title}</Label>
-    </View>}
-  </Pressable>;
+  return <Springy onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} style={styles.chipHit} scaleTo={0.93}>
+    <View style={[styles.chip, selected && [styles.chipOn, glow(color.accent)]]}>
+      <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} style={selected && styles.strong} numberOfLines={1}>{title}</Label>
+    </View>
+  </Springy>;
 }
 
 export function Segments<Value extends string>({ options, value, onChange }: {
@@ -146,7 +241,7 @@ export function Segments<Value extends string>({ options, value, onChange }: {
     {options.map((option) => {
       const selected = value === option.value;
       return <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected }}
-        onPress={() => onChange(option.value)} style={[styles.segment, selected && styles.chipOn]}>
+        onPress={() => onChange(option.value)} style={[styles.segment, selected && [styles.chipOn, glow(color.accent)]]}>
         {({ pressed }) => <>
           {!selected && pressed && <LiquidFill pressed />}
           <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} numberOfLines={1} style={selected && styles.strong}>{option.label}</Label>
@@ -165,15 +260,15 @@ export function Action({ title, label, icon, onPress, secondary, disabled, style
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  return <Pressable
+  return <Springy
     accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [styles.action, secondary ? styles.actionGhost : styles.actionSolid, style, pressed && styles.pressed, disabled && styles.disabled]}
+    style={[styles.action, secondary ? styles.actionGhost : [styles.actionSolid, !disabled && glow(color.accent, 'strong')], style, disabled && styles.disabled]}
   >
-    {() => <>
-      {icon && <Icon name={icon} size={18} tint={secondary ? color.text : color.onAccent} />}
-      <Label variant="caption" tint={secondary ? color.text : color.onAccent} style={styles.actionLabel}>{title}</Label>
-    </>}
-  </Pressable>;
+    {!secondary && <LinearGradient colors={['#FFC4E1', color.accent, '#F27DB8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      pointerEvents="none" style={StyleSheet.absoluteFill} />}
+    {icon && <Icon name={icon} size={18} tint={secondary ? color.text : color.onAccent} />}
+    <Label variant="caption" tint={secondary ? color.text : color.onAccent} style={styles.actionLabel}>{title}</Label>
+  </Springy>;
 }
 
 export function IconButton({ icon, label, onPress, tint = color.text }: {
@@ -192,11 +287,13 @@ export const FloatingDockInset = createContext(0);
 export function Screen({ contentContainerStyle, children, safeTop, footer, ...props }: ScrollViewProps & { safeTop?: boolean; footer?: ReactNode }) {
   const dockInset = useContext(FloatingDockInset);
   const { bottom, top } = useSafeAreaInsets();
+  // Stack screens have a transparent header floating over them (Back button on the page's own gradient).
+  const header = useContext(HeaderHeightContext) ?? 0;
   const focused = useIsFocused();
   return <View style={styles.screen} aria-hidden={!focused} importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}><Atmosphere>
     <ScrollView {...props} showsVerticalScrollIndicator={false} contentContainerStyle={[
       styles.screenContent, { paddingBottom: space['2xl'] + Math.max(dockInset, bottom) + (footer ? 80 : 0) },
-      safeTop && { paddingTop: top + space.xl }, contentContainerStyle,
+      safeTop && { paddingTop: top + space.xl }, header > 0 && { paddingTop: header + space.sm }, contentContainerStyle,
     ]}>
       {children}
     </ScrollView>
@@ -243,6 +340,7 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', left: space.xl, right: space.xl },
   intro: { minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 8 },
   introIcon: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  introButton: { ...liquidRim, borderColor: color.cyan + '66' },
   segments: { flexDirection: 'row', borderRadius: radius.md, padding: 4, gap: 4 },
   segment: { flex: 1, minHeight: 48, paddingHorizontal: 12, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center',
     ...liquidRim, borderColor: 'transparent', borderTopColor: 'transparent', borderBottomColor: 'transparent' },
@@ -257,7 +355,7 @@ const styles = StyleSheet.create({
   action: { minHeight: 50, paddingVertical: 10, paddingHorizontal: 18, borderRadius: radius.pill, gap: 8, overflow: 'hidden',
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   actionSolid: { backgroundColor: color.accent },
-  actionGhost: { borderWidth: 1.5, borderColor: color.accent2 + '66', backgroundColor: 'transparent' },
+  actionGhost: { borderWidth: 1.5, borderColor: color.accent2 + '66', backgroundColor: '#FFEAF508' },
   actionLabel: { fontFamily: 'Inter_700', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'center' },
   disabled: { opacity: 0.45 },
   pressed: { transform: [{ scale: 0.96 }], opacity: 0.9 },

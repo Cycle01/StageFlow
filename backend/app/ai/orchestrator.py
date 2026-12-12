@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 from starlette.concurrency import run_in_threadpool
 
-from app.ai import intent_rules, llm, phrasing, planner, tools
+from app.ai import food_directory, intent_rules, llm, phrasing, planner, tools
 from app.ai.schemas import ChatRequest, Intent
 from app.core import config, contracts
 from app.core.errors import ApiError
@@ -253,6 +253,22 @@ def assemble(req, intent, persona_id, meta, voice, clock):
     if meta["fallback_reason"] == "stt_failed":
         result["reply"] = phrasing.TEXT[intent.language]["fallback.stt_failed"]
         return result
+    # Questions that name a real NIBIRU stand or a kind of food are answered from the official stand list and
+    # press-reported menus (app/ai/food_directory.py). Questions that need live queues, a deadline before a set or
+    # dietary/allergen matching stay with the solver, which only has that data for the pack's stands.
+    solver_only = bool(intent.deadline_minutes or intent.artist_query or intent.dietary_all or intent.special_diners
+                       or intent.avoid_allergens or intent.intent == "queue_status")
+    if not req.demo_prompt_id and not solver_only and intent.intent in {"food_search", "route", "offers", "unknown", "smalltalk"}:
+        budget = int(intent.budget_lei * 100) if intent.budget_lei is not None else None
+        if budget is not None and intent.budget_scope == "per_person":
+            budget *= intent.group_size or 1
+        with timed("food_directory"):
+            real = food_directory.answer(intent.transcript or req.message, intent.language, budget,
+                                         intent.group_size or 1, specific_only=True)
+        if real is not None:
+            result.update(real)
+            result["intent"] = "food_search"
+            return result
     if intent.intent == "food_search":
         with timed("food"):
             answer = food_answer(req, intent, persona_id, profile, clock)

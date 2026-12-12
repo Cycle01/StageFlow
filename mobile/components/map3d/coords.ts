@@ -1,6 +1,8 @@
 import type { EmergencyVM, MapRoute, selectMap } from '../../selectors/map';
 import type { MapTarget } from '../../stores/session';
 import type { Point } from '../../types/api';
+import { brandForPlace } from '../../services/foodDirectory';
+import { pxToGrid } from '../../services/offline/walkRoute';
 
 export type Map3DData = ReturnType<typeof selectMap>;
 export type Map3DRoute = MapRoute | null;
@@ -86,6 +88,8 @@ export interface Map3DOverlayState {
     wz: number;
     staff?: boolean;
   }>;
+  /** Official NIBIRU places (stands with their brand badge, shops, sports, services), same layer as the 2D map. */
+  places: Array<{ id: string; name: string; kind: string; wx: number; wz: number; tint: string; badge: string; brand: boolean }>;
   exits: Array<{ id: string; name: string; wx: number; wz: number }>;
   route: {
     key: string;
@@ -107,6 +111,17 @@ function thin(points: Point[]): Point[] {
   return out;
 }
 
+const PLACE_TINT: Record<string, string> = {
+  food: '#FF7A3D', coffee: '#A8703F', bar: '#EC4AA4', shop: '#8B5CF6', beauty: '#E470B2', activity: '#22B268', entertainment: '#3F8FE0',
+  venue: '#F6C53C', medical: '#EF4646', toilets: '#12B6C9', entrance: '#F2A133', service: '#6B7A90', partner: '#B4669F', police: '#4F8BFF',
+  help_desk: '#45D2FF', atm: '#6B7A90', top_up: '#6B7A90', locker: '#6B7A90', tickets: '#F2A133', vip: '#F6C53C', deposit: '#6B7A90',
+  sport: '#FF7A1A', lidl: '#0050AA',
+};
+const PLACE_GLYPH: Record<string, string> = {
+  shop: 'S', beauty: '✿', activity: '★', entertainment: '★', venue: '♪', medical: '+', toilets: 'WC', entrance: '→', service: 'i',
+  partner: '●', police: 'P', help_desk: 'i', atm: '$', top_up: '₤', locker: 'L', tickets: 'T', vip: 'V', deposit: '♻', sport: '⚽', lidl: 'L',
+};
+
 export function buildOverlayState(
   data: Map3DData,
   zoneId: string,
@@ -114,7 +129,7 @@ export function buildOverlayState(
   route: Map3DRoute,
   emergency: EmergencyVM | null = null,
 ): Map3DOverlayState {
-  const exit = emergency?.exits[0];
+  const exit = emergency?.primary;
   const path = emergency ? exit?.walk?.grid : route?.walk?.grid ?? route?.points;
   const toWorld = (pt: Point): [number, number] => { const [wx, , wz] = gridToWorld(pt.x, pt.y, 0); return [wx, wz]; };
   return {
@@ -155,13 +170,19 @@ export function buildOverlayState(
         const [wx, , wz] = gridToWorld(p.x, p.y, 0);
         return { id: p.id, name: p.name, category: p.category, wx, wz };
       }),
+    places: emergency ? [] : data.official.map((item) => {
+      const brand = ['food', 'coffee', 'bar'].includes(item.kind) ? brandForPlace(item.id) : null;
+      const [wx, wz] = toWorld(pxToGrid(item.px, item.py));
+      return { id: item.id, name: brand?.name ?? item.name, kind: item.kind, wx, wz,
+        tint: brand?.palette[0] ?? PLACE_TINT[item.kind] ?? '#6B7A90', badge: brand ? brand.badge.slice(0, 3) : PLACE_GLYPH[item.kind] ?? '•', brand: !!brand };
+    }),
     exits: emergency ? emergency.exits.map((item) => {
       const [wx, wz] = toWorld(item.point);
       return { id: item.id, name: item.name, wx, wz };
     }) : [],
     route: path && path.length > 1
       ? {
-        key: emergency ? `exit:${exit?.id}:${zoneId}` : route?.key ?? path.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join('>'),
+        key: emergency ? `sos:${exit?.id}:${zoneId}` : route?.key ?? path.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join('>'),
         points: thin(path).map(toWorld),
         color: emergency ? '#FF2D3D' : '#2F5BFF',
       }

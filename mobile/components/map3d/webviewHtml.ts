@@ -210,15 +210,8 @@ function updateOverlays(state) {
       entries.push({ full: sp, pinned: true, priority: 80 });
     }
     if (z.isCurrent) {
-      for (let i = 0; i < 2; i++) {
-        const pr = new THREE.Mesh(new THREE.RingGeometry(9, 11.5, 40), new THREE.MeshBasicMaterial({ color: 0x2f5bff, side: THREE.DoubleSide, transparent: true, opacity: 0.7, depthWrite: false }));
-        pr.rotation.x = -Math.PI / 2; pr.position.y = 1.5; pr.userData = { phaseOffset: i * 0.5 }; g.add(pr); beaconRings.push(pr);
-      }
-      const dot = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 1.2, 28), new THREE.MeshBasicMaterial({ color: 0x2f5bff }));
-      dot.position.y = 1.6; g.add(dot);
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 1, 28), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      rim.position.y = 1.3; g.add(rim);
-      const here = labelSprite('here', {}, H.here, 8); g.add(here);
+      sfYouMarker(THREE, g, beaconRings);
+      const here = labelSprite('here', {}, H.here, 36); g.add(here);
       entries.push({ full: here, pinned: true, priority: 90 });
     }
     overlayGroup.add(g);
@@ -256,6 +249,14 @@ function updateOverlays(state) {
     const kind = p.staff && p.id.indexOf('fa_') !== 0 && p.id.indexOf('sec_') !== 0 ? 'official' : 'poi';
     sp.userData.target = { kind, id: p.id }; g.add(sp); clickable.push(sp);
     entries.push({ full: sp, priority: p.staff ? 85 : p.category === 'first_aid' ? 40 : 20 });
+    overlayGroup.add(g);
+  }
+
+  for (const pl of (state.places || [])) {
+    const g = new THREE.Group(); g.position.set(pl.wx, 0, pl.wz);
+    const sp = labelSprite('place', { tint: pl.tint, badge: pl.badge, brand: pl.brand }, H.place, 2);
+    sp.userData.target = { kind: 'official', id: pl.id }; g.add(sp); clickable.push(sp);
+    entries.push({ full: sp, priority: pl.brand ? 18 : 10 });
     overlayGroup.add(g);
   }
 
@@ -362,6 +363,7 @@ function animate(now) {
     const sc = s.baseScale + c * 1.4;
     s.mesh.scale.set(sc, sc, 1); s.mesh.material.opacity = (1 - c) * 0.85;
   }
+  sfYouAnimate(t);
   for (const br of beaconRings) {
     const c = (t * 0.75 + (br.userData.phaseOffset || 0)) % 1;
     const sc = 0.7 + c * 2.1;

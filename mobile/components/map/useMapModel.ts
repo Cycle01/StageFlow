@@ -12,7 +12,7 @@ import { pxToGrid } from '../../services/offline/walkRoute';
 export function useMapModel() {
   const pack = useFestival((state) => state.pack);
   const live = useLive((state) => state.data);
-  const { zoneId, mapTarget, emergency, offlineForced, networkDown } = useSession();
+  const { zoneId, mapTarget, emergency, emergencyKind, offlineForced, networkDown } = useSession();
   const { realNow, festivalNow } = useClock();
   const ui = useMapUi();
 
@@ -34,7 +34,8 @@ export function useMapModel() {
   const route = useMemo(() => routeFor(ui.walkingTo), [routeFor, ui.walkingTo]);
   const pinRoute = useMemo(() => routeFor(ui.pin), [routeFor, ui.pin]);
   const staffKey = (live.staff ?? []).map((item) => `${item.id}:${item.px}:${item.py}:${item.kind}`).join('|');
-  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId, live.staff) : null, [emergency, pack, zoneId, staffKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId, live.staff, live.emergency?.active ? 'evacuate' : emergencyKind) : null,
+    [emergency, emergencyKind, live.emergency?.active, pack, zoneId, staffKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pin = ui.pin;
   const point = pin && describeTarget(pack, pin);

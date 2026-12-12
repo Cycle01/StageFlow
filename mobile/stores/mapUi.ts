@@ -13,6 +13,8 @@ interface MapUiStore {
   showOfficial: boolean;
   /** Vendor whose Report Queue sheet is open. */
   reportId: string | null;
+  /** Real NIBIRU brand whose crowd queue sheet is open. */
+  crowdId: string | null;
   set: (patch: Partial<Omit<MapUiStore, 'set'>>) => void;
 }
 
@@ -22,7 +24,8 @@ export const useMapUi = create<MapUiStore>((set) => ({
   walkingTo: null,
   focus: null,
   viewMode: '2d',
-  showOfficial: false,
+  showOfficial: true,
   reportId: null,
+  crowdId: null,
   set: (patch) => set(patch),
 }));

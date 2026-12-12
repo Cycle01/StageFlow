@@ -57,7 +57,7 @@ Darius a făcut motorul; contractul trebuie actualizat ca app-ul și AI-ul să v
 
 ## 🔵 5. Lucruri mai vechi, încă deschise
 
-- [ ] **Organizer panel pe Vercel** (`organizer-web/README.md`).
+- [x] **Organizer panel pe Railway** (nu Vercel): serviciul `organizer` din același proiect, https://organizer-production-1c155f36.up.railway.app . Cheia de organizator nu mai e în JavaScript: panoul o cere o dată și o ține în browser (`organizer-web/README.md`).
 - [x] **G4 audio:** testat cu un clip `.m4a` sintetic: transcriere corectă cu `gemini-3.5-flash-lite` + `audio/mp4`, dar azi Gemini audio e lent (28–40 s, 503 high demand). Am separat bugetul: `VOICE_BUDGET_SECONDS=13`, telefonul așteaptă 15 s. Propunere: recunoaștere vocală pe telefon în APK. când trimite Pana clipul `.m4a`: `npm run smoke:gemini -- clip.m4a`; setează `GEMINI_AUDIO_MIME` sau `VOICE_ENABLED=false`.
 - [x] **David și DB:** `0005` + `0006` aplicate pe 12 dec (174 locuri, 37 parteneri, 86 prețuri, `verified=false`), plus `0007` (social, staff, emergency). după review, dă-i OK lui David să aplice `0005` + `0006` (magazine, parteneri, prețuri NIBIRU). Toate prețurile au `verified=false`; David le confirmă cu standurile.
 
@@ -70,6 +70,6 @@ Darius a făcut motorul; contractul trebuie actualizat ca app-ul și AI-ul să v
 - [x] PR `feat/Frontend` → `main` revizuit și merge-uit
 - [x] MAP.md: `open_emergency`, carduri `transport` + `news`, §5.10
 - [x] Feed social + poziții staff + broadcast (organizer)
-- [ ] Vercel
+- [x] Organizer panel hostat (Railway)
 - [x] G4 audio (merge, dar lent azi)
 - [x] `0005`/`0006`/`0007` aplicate
