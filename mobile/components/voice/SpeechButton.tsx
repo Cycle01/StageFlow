@@ -28,6 +28,16 @@ try {
   speech = null; // Expo Go or a browser without speech recognition.
 }
 
+const ERRORS: Record<string, string> = {
+  'not-allowed': 'The microphone is blocked. Allow it for this app or site, then try again.',
+  'service-not-allowed': 'Speech recognition is turned off on this device. Type your question instead.',
+  'audio-capture': 'No microphone found.',
+  network: 'Speech recognition needs internet. Type your question instead.',
+  'language-not-supported': 'This language is not supported by the speech service on this device.',
+  'no-speech': 'Did not catch anything. Tap the mic and speak.',
+  busy: 'The microphone is busy in another app.',
+};
+
 /** True when this device can turn speech into text locally. */
 export const speechAvailable = () => speech !== null;
 
@@ -37,6 +47,11 @@ export function SpeechButton({ language, disabled, onPartial, onFinal, onActive 
 }) {
   const [listening, setListening] = useState(false);
   const latest = useRef('');
+  const active = useRef(false);
+  // Listeners are registered once; read the newest callbacks through a ref so a finished question is sent
+  // with the screen's current state, not the state from when the button first appeared.
+  const callbacks = useRef({ onPartial, onFinal, onActive });
+  callbacks.current = { onPartial, onFinal, onActive };
   const toast = useSession((state) => state.showToast);
   const pulse = useSharedValue(1);
   const ring = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }], opacity: 2 - pulse.value }));
@@ -47,12 +62,15 @@ export function SpeechButton({ language, disabled, onPartial, onFinal, onActive 
       speech.addListener('result', (event) => {
         const text = event.results?.[0]?.transcript ?? '';
         latest.current = text;
-        onPartial(text);
+        callbacks.current.onPartial(text);
         if (event.isFinal) finish();
       }),
       speech.addListener('end', () => finish()),
       speech.addListener('error', (event) => {
-        if (event.error !== 'aborted' && event.error !== 'no-speech') toast('Could not hear that. Try again or type.');
+        const message = ERRORS[event.error as string];
+        if (message) toast(message);
+        else if (event.error !== 'aborted') toast('Could not hear that. Try again or type.');
+        latest.current = '';
         stopUi();
       }),
     ];
@@ -60,14 +78,17 @@ export function SpeechButton({ language, disabled, onPartial, onFinal, onActive 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function stopUi() {
-    setListening(false); onActive(false);
+    active.current = false;
+    setListening(false); callbacks.current.onActive(false);
     pulse.value = withTiming(1, { duration: 150 });
   }
   function finish() {
+    if (!active.current) return;
     const text = latest.current.trim();
     latest.current = '';
     stopUi();
-    if (text) onFinal(text);
+    if (text) callbacks.current.onFinal(text);
+    else toast('Did not catch anything. Tap the mic and speak.');
   }
 
   async function toggle() {
@@ -76,9 +97,16 @@ export function SpeechButton({ language, disabled, onPartial, onFinal, onActive 
     const { granted } = await speech.requestPermissionsAsync();
     if (!granted) { toast('Allow the microphone to ask by voice.'); return; }
     latest.current = '';
-    speech.start({ lang: language === 'ro' ? 'ro-RO' : 'en-US', interimResults: true, continuous: false, maxAlternatives: 1,
+    active.current = true;
+    try {
+      speech.start({ lang: language === 'ro' ? 'ro-RO' : 'en-US', interimResults: true, continuous: false, maxAlternatives: 1,
       contextualStrings: ['NIBIRU', 'Beach Please', 'shaorma', 'mici', 'Burgerini', 'KFC', 'Nibiru Arena', 'Central Stage'] });
-    setListening(true); onActive(true);
+    } catch {
+      active.current = false;
+      toast('Voice input is not available here. Type your question.');
+      return;
+    }
+    setListening(true); callbacks.current.onActive(true);
     pulse.value = withRepeat(withSequence(withTiming(1.35, { duration: 700 }), withTiming(1, { duration: 0 })), -1, false);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }
