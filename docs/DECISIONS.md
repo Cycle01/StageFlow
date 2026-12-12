@@ -14,10 +14,10 @@
 |---|---|---|---|
 | **G1** Expo Go | Agent 1 (Pana) | PENDING | — |
 | **G2** `expo-audio` Recorder | Agent 1 (Pana) | PENDING | — |
-| **G3** Gemini Text Intent | Agent 2 (Darius) | PENDING | — |
-| **G4** Gemini Audio STT + Intent | Agent 2 (Darius) | PENDING | Winning `GEMINI_AUDIO_MIME` to be recorded here. |
-| **G5** Supabase Schema & Seed | Agent 4 (David) | **PASSED** | Applied `0001_schema.sql`, `0002_seed_static.sql`, and `0003_reset_baseline.sql` on `iklyjzqfnopygiasrril` (`eu-north-1`, Postgres 17). Publishable key confirmed `[]` on `/rest/v1/zones` (RLS blocking public reads). Secret-key curl check pending `backend/.env` pull. |
-| **G6** Public Backend Deploy (`/health`) | Agent 2 (Darius) | PENDING | — |
+| **G3** Gemini Text Intent | Bogdan (core takeover) | **PASSED** | `backend/scripts/smoke_gemini.py`: both chips return a valid intent JSON on both models. Primary takes about 1 s; fallback takes about 31 s with default thinking, so `llm.py` must use the lowest thinking setting. |
+| **G4** Gemini Audio STT + Intent | Bogdan (core takeover) | PENDING | Waiting for Pana's `.m4a` clip (G2). Winning `GEMINI_AUDIO_MIME` to be recorded here. |
+| **G5** Supabase Schema & Seed | Agent 4 (David) | **PASSED** | Applied `0001_schema.sql`, `0002_seed_static.sql`, and `0003_reset_baseline.sql` on `iklyjzqfnopygiasrril` (`eu-north-1`, Postgres 17). Publishable key confirmed `[]` on `/rest/v1/zones` (RLS blocking public reads). Secret key reads all 10 zones (verified by Bogdan, 12 Dec). |
+| **G6** Public Backend Deploy (`/health`) | Bogdan (core takeover) | PENDING | Railway deploy of `backend/` with the `Procfile`. |
 
 ### Gate G5 Verified Row Counts (`2026-12-12`)
 

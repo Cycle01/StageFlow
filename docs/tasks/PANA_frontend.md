@@ -86,7 +86,7 @@ The same five rules apply to all four tabs, so that a page built on mocks switch
 - [ ] Set up the Android emulator preview beside VS Code per §8.1.1 (Android Studio + Pixel AVD, optional EmbeDroid extension); press `a` in the Expo terminal to open the app.
 - [ ] Create the app with `npx create-expo-app@latest`; confirm `expo` major is **58** in `package.json`.
 - [ ] **Gate G1:** blank app opens in store Expo Go on one iPhone and one Android over the venue network (tunnel mode if needed; never downgrade SDK).
-- [ ] **Gate G2:** record a 3-second `expo-audio` clip on both phones; send the `.m4a` to Darius (for his G4 audio test).
+- [ ] **Gate G2:** record a 3-second `expo-audio` clip on both phones; send the `.m4a` to Bogdan (for the G4 audio test).
 - [ ] `theme/tokens.ts` — colors, spacing, radius, typography exactly as §2.2–§2.4.
 - [ ] Fonts via `expo-font` with `@expo-google-fonts/barlow-condensed` and `@expo-google-fonts/inter`.
 - [ ] `scripts/sync-fixtures.mjs` — copies `../shared/fixtures/*.json` into `mobile/mocks/`.

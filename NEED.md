@@ -4,8 +4,8 @@ Bogdan (Lead) has pushed the whole backend core to `main`. See "What's on `main`
 
 ## David — database, prompts, QA
 
-- [ ] **Push your Supabase work** (`supabase/migrations/0001_schema.sql`, `supabase/seed/0002_seed_static.sql`, `supabase/seed/0003_reset_baseline.sql`). **Pull first** (`git pull --rebase origin main`): `main` now has `shared/`, `backend/` and root files, and you touch none of them, so there are no conflicts.
-- [ ] **Don't rename anything in the schema.** The backend now reads these exact names, verbatim from MAP §4.1:
+- [x] **Push your Supabase work** (`supabase/migrations/0001_schema.sql`, `supabase/seed/0002_seed_static.sql`, `supabase/seed/0003_reset_baseline.sql`). **Pull first** (`git pull --rebase origin main`): `main` now has `shared/`, `backend/` and root files, and you touch none of them, so there are no conflicts.
+- [x] **Don't rename anything in the schema.** The backend now reads these exact names, verbatim from MAP §4.1:
   - every static table, including `festival_meta` and `persona_favorite_artists.priority`
   - `demo_clock` row `id = 1`
   - `queue_reports.reporter_key`
@@ -16,11 +16,11 @@ Bogdan (Lead) has pushed the whole backend core to `main`. See "What's on `main`
   - `plans.persona_id` (unique)
   
   Any change goes through the contract process, as a new migration `0004_…`.
-- [ ] **Keep the seed ids** of MAP §4.4: vendor, zone and POI ids, and the 3 persona UUIDs. Auth accepts only the persona ids found in the DB.
+- [x] **Keep the seed ids** of MAP §4.4: vendor, zone and POI ids, and the 3 persona UUIDs. Auth accepts only the persona ids found in the DB.
 - [ ] **Tell the team before you re-run the schema or seed** on the shared project. The live DB is already seeded (12 vendors, 3 personas, 2 news, 1 clock row, 6 wallet rows) and the backend is reading it.
 - [ ] **Fixtures are already done.** Bogdan generated all 9 from MAP.md into `shared/fixtures/` (Track 2). Don't recreate them: review them, and if one disagrees with your seed, fix it in place and say so in chat.
-- [ ] **Prompts, still yours** (`backend/app/ai/prompts/`): `intent_system.md`, `intent_schema.json`, `phrasing_ro.json`, `phrasing_en.json`. Darius needs them for the AI. `demo_prompts.json` (9 chips + pre-parsed intents) and `safety_guidance.json` already exist: review them, and edit if needed.
-- [ ] **G5 numbers** in `docs/DECISIONS.md` (D-03). Also add the Gemini result: G3 passed. Primary `gemini-3.5-flash-lite` takes about 1 s; fallback `gemini-3.8-flash` takes about 31 s with default thinking.
+- [x] **Prompts, still yours** (`backend/app/ai/prompts/`): `intent_system.md`, `intent_schema.json`, `phrasing_ro.json`, `phrasing_en.json`. Darius needs them for the AI. `demo_prompts.json` (9 chips + pre-parsed intents) and `safety_guidance.json` already exist: review them, and edit if needed.
+- [x] **G5 numbers** in `docs/DECISIONS.md` (D-03). Also add the Gemini result: G3 passed (G3 row added by Bogdan). Primary `gemini-3.5-flash-lite` takes about 1 s; fallback `gemini-3.8-flash` takes about 31 s with default thinking.
 
 ## Pana — mobile
 
