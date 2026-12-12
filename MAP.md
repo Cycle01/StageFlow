@@ -840,8 +840,8 @@ Decorative layers (static SVG in `mobile/components/map/`, same grid, not data):
 |---|---|
 | Sea | Polygon `sea` below, fill `#A9D4E7` |
 | Beach | The two polygons of `beach` below, fill `#F3E7CC` |
-| Camping | Polygon `camping` below (north of the venue), fill `#A3FE8E` |
-| Venue outline | Closed polyline `venue_outline` below (the real festival park boundary, replaces the old rectangular fence), stroke `#272730`, width 3. Entrances are the zone anchors `main_entrance` (north-west) and `gate_b` (south-east). |
+| Camping | Polygon of `camping` below (north of the venue), fill `#A3FE8E` |
+| Venue outline | Closed polyline of `venue_outline` below (the real festival park boundary, replaces the old rectangular fence), stroke `#272730`, width 3. Entrances are the zone anchors `main_entrance` (north-west) and `gate_b` (south-east). |
 | Walkways | One polyline per entry of `walkways` below (the real footpaths, not straight lines between anchors), stroke `#F7EDE1`, width 6, round caps |
 | Railway | Polylines of `railway` below, stroke `#272730`, width 2 (between the Bus Station and the Main Entrance) |
 | Route highlight | Polyline through the zone anchors of the path, stroke `#CCFF00`, width 8, round joins, drawn above walkways and below pins |
@@ -853,8 +853,8 @@ Decorative geometry (grid units, exactly `decorative` in `map3d/data/mapmd_spec.
 
 ```json
 {
-  "venue_outline": [[809,334],[865,338],[862,366],[806,362],[801,425],[856,428],[853,465],[799,464],[769,782],[831,785],[827,825],[747,820],[749,797],[724,794],[726,758],[642,756],[652,626],[615,625],[615,640],[598,640],[589,754],[533,752],[524,895],[454,893],[463,750],[439,749],[426,891],[399,891],[412,748],[386,748],[376,890],[325,886],[336,746],[235,743],[231,778],[208,777],[198,886],[150,883],[213,297],[450,302],[449,342],[743,349],[748,293],[810,297],[809,334]],
-  "camping": [[243,29],[239,103],[879,116],[885,45],[243,29]],
+  "venue_outline": [[[809,334],[865,338],[862,366],[806,362],[801,425],[856,428],[853,465],[799,464],[769,782],[831,785],[827,825],[747,820],[749,797],[724,794],[726,758],[642,756],[652,626],[615,625],[615,640],[598,640],[589,754],[533,752],[524,895],[454,893],[463,750],[439,749],[426,891],[399,891],[412,748],[386,748],[376,890],[325,886],[336,746],[235,743],[231,778],[208,777],[198,886],[150,883],[213,297],[450,302],[449,342],[743,349],[748,293],[810,297],[809,334]]],
+  "camping": [[[243,29],[239,103],[879,116],[885,45],[243,29]]],
   "beach": [
     [[1000,519],[1000,437],[1000,441],[1000,517],[1000,591],[1000,637],[1000,671],[1000,753],[1000,798],[1000,828],[950,931],[931,915],[956,865],[1000,777],[1000,519]],
     [[645,1000],[633,1000],[646,1000],[675,1000],[702,1000],[712,1000],[806,1000],[838,1000],[931,915],[950,931],[878,1000],[849,1000],[824,1000],[773,1000],[718,1000],[693,1000],[667,1000],[651,1000],[645,1000]]
@@ -1748,7 +1748,7 @@ The endpoint is stateless (no conversation history). Response `200` (also `share
       "vendor_id": "veggie_lab_east",
       "vendor_name": "Veggie Lab East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "vle_halloumi_toast", "name": "Toast cu Halloumi", "quantity": 3, "unit_price_bani": 1400, "unit_price_final_bani": 1120, "dietary_tags": ["vegetarian"], "allergens": ["gluten", "milk"]},
         {"menu_item_id": "vle_falafel_bowl", "name": "Bowl Hummus & Falafel", "quantity": 1, "unit_price_bani": 1600, "unit_price_final_bani": 1280, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["sesame"]}
@@ -1764,10 +1764,52 @@ The endpoint is stateless (no conversation history). Response `200` (also `share
         "discount_percent": 20,
         "ends_at": "2026-12-13T10:30:30Z"
       },
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 2,
       "queue_minutes_projected": 2,
+      "queue_level": "short",
+      "queue_source": "baseline",
+      "prep_minutes": 4,
+      "time_to_food_minutes": 10,
+      "deadline": {
+        "deadline_minutes": 25,
+        "destination_zone_id": "main_stage",
+        "eat_mode": "sit",
+        "eat_minutes": 10,
+        "return_walking_minutes": 4,
+        "total_minutes": 24,
+        "slack_minutes": 1
+      },
+      "routed_people_10min": 0,
+      "load_level": "low",
+      "allergens_unverified": false,
+      "warnings": [],
+      "actions": [
+        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
+        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
+      ]
+    },
+    {
+      "type": "food_option",
+      "rank": 2,
+      "vendor_id": "wrap_roll_west",
+      "vendor_name": "Wrap & Roll West",
+      "zone_id": "food_west",
+      "zone_name": "Food Corner North",
+      "picks": [
+        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
+      ],
+      "subtotal_bani": 5600,
+      "discount_bani": 0,
+      "total_bani": 5600,
+      "budget_bani": 6000,
+      "budget_left_bani": 400,
+      "offer": null,
+      "walking_minutes": 2,
+      "path_zone_ids": ["hydration_central", "food_west"],
+      "queue_minutes_now": 3,
+      "queue_minutes_projected": 3,
       "queue_level": "short",
       "queue_source": "baseline",
       "prep_minutes": 4,
@@ -1785,48 +1827,6 @@ The endpoint is stateless (no conversation history). Response `200` (also `share
       "load_level": "low",
       "allergens_unverified": false,
       "warnings": [],
-      "actions": [
-        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
-        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
-      ]
-    },
-    {
-      "type": "food_option",
-      "rank": 2,
-      "vendor_id": "wrap_roll_west",
-      "vendor_name": "Wrap & Roll West",
-      "zone_id": "food_west",
-      "zone_name": "Food Court West",
-      "picks": [
-        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
-      ],
-      "subtotal_bani": 5600,
-      "discount_bani": 0,
-      "total_bani": 5600,
-      "budget_bani": 6000,
-      "budget_left_bani": 400,
-      "offer": null,
-      "walking_minutes": 3,
-      "path_zone_ids": ["hydration_central", "food_west"],
-      "queue_minutes_now": 3,
-      "queue_minutes_projected": 3,
-      "queue_level": "short",
-      "queue_source": "baseline",
-      "prep_minutes": 4,
-      "time_to_food_minutes": 10,
-      "deadline": {
-        "deadline_minutes": 25,
-        "destination_zone_id": "main_stage",
-        "eat_mode": "walk",
-        "eat_minutes": 0,
-        "return_walking_minutes": 8,
-        "total_minutes": 18,
-        "slack_minutes": 7
-      },
-      "routed_people_10min": 0,
-      "load_level": "low",
-      "allergens_unverified": false,
-      "warnings": ["eat_on_the_way"],
       "actions": [
         {"type": "view_on_map", "label": "View on Map", "vendor_id": "wrap_roll_west"},
         {"type": "open_menu", "label": "Open Menu", "vendor_id": "wrap_roll_west"}
