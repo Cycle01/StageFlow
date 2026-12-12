@@ -1,8 +1,12 @@
-# env files (backend/.env is tracked on purpose at the team's request; everything else stays local)
-.env.local
-.env.*.local
-mobile/.env
-organizer-web/.env
+# Secrets stay local, including production and developer environment variants.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.keystore
+*.jks
+*.pem
+*.key
 
 # python
 __pycache__/

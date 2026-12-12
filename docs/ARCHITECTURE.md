@@ -344,7 +344,7 @@ New dependencies, config constants and `contracts.py` changes go through Bogdan.
 
 ## 5. Environments and secrets
 
-Real `.env` files are **never committed**, with one exception: `backend/.env` is on `main` at the team's request while the repo is private. Rotate the Supabase service-role key and the Gemini key before the repo is ever made public. David created the Supabase project and the Google AI Studio key.
+Real `.env` files are **never committed**, including `backend/.env`, whether the repository is private or public. Use ignored local files for development and Railway service variables for deployment. Supabase secret keys and Gemini keys belong only on the backend. Revoke any previously exposed credentials at their providers; old commits and external copies can retain them.
 
 | File | Keys | Values come from |
 |---|---|---|
@@ -354,7 +354,7 @@ Real `.env` files are **never committed**, with one exception: `backend/.env` is
 | `mobile/.env` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_USE_MOCKS`, `EXPO_PUBLIC_LIVE_POLL_MS`, `EXPO_PUBLIC_DEFAULT_PERSONA_ID` | Bogdan (deployed URL) |
 | `organizer-web/.env` | `VITE_API_URL`, `VITE_ORGANIZER_KEY`, `VITE_POLL_MS` | Bogdan (deployed URL) |
 
-Railway needs no variables: the committed `backend/.env` is loaded by the app.
+Configure the backend credentials in Railway's Variables tab. Never depend on a committed environment file for deployment.
 
 ## 6. Local development (§8.1)
 

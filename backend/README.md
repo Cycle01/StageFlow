@@ -69,6 +69,6 @@ Settings used. Railway no longer applies `railway.json` to new services (config-
 | Scale → Region / Replicas | EU West (Amsterdam), **1** replica |
 | Networking → Public domain | generated, target port `8080` |
 
-Variables: none needed. The committed `backend/.env` is inside the deployed folder and the app loads it. Variables set in Railway's **Variables** tab override it (e.g. to rotate a key without a commit).
+Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and `ORGANIZER_KEY` in Railway's **Variables** tab. For local development, copy `backend/.env.example` to `backend/.env` and fill in the values privately. Real environment files are ignored and must never be committed. Supabase secret keys belong only on the backend, never in `EXPO_PUBLIC_*` or `VITE_*` variables. If a key has been exposed, revoke it at its provider; deleting the file from Git does not remove older commits or copies.
 
 Check after any deploy: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` (everything PASS). If `/health` shows `"db":"fixture_fallback"`, the server couldn't reach Supabase and booted from the bundled fixture.
