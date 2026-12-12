@@ -65,6 +65,6 @@ flowchart LR
 1. Stay inside your fence (paths in your task file). Run your fence check before every merge; it must print nothing.
 2. Nobody edits `MAP.md` or `backend/app/core/contracts.py` on a feature branch. Changes go to team chat with the exact diff, then a `contract: <summary>` PR.
 3. Merge at checkpoints: fetch → rebase on `origin/main` → fence check → local smoke → PR → merge commit.
-4. Never commit `.env` files or keys. Share secrets privately. Exception: `backend/.env` is on `main` at the team's request while the repo is private; rotate both keys before it is ever made public.
+4. Never commit `.env` files or keys, including `backend/.env`. Use ignored local environment files and Railway service variables. Revoke previously exposed credentials at their providers.
 5. A red deploy on `main` is fixed or reverted within 15 minutes by whoever merged last.
 6. If MAP.md is ambiguous or impossible, stop and ask in chat. Don't invent a contract.

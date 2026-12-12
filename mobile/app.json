@@ -21,13 +21,19 @@
         {
           "microphonePermission": "Ask StageFlow a question with your voice.",
           "speechRecognitionPermission": "Turn your spoken question into text on this phone.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
         }
       ]
     ],
     "web": {
       "bundler": "metro",
       "output": "single"
+    },
+    "android": {
+      "package": "com.anonymous.stageflow"
     }
   }
 }

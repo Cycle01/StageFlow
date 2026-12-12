@@ -71,7 +71,7 @@
    git checkout -b feat/ai-engine
    ```
    If you have a local `main.py` / `core/` from before, don't merge it. Keep it in a separate folder, and tell Bogdan if it has something the pushed core lacks.
-2. **Install and run:** `npm run setup` (creates `backend/.venv`, installs requirements, organizer-web deps), then `npm test` (48 tests should pass), then `npm run dev:backend` (port 8000, real Supabase from the committed `backend/.env`).
+2. **Install and run:** `npm run setup` (creates `backend/.venv`, installs requirements, organizer-web deps), then `npm test`, then `npm run dev:backend` (port 8000). Copy `backend/.env.example` to the ignored `backend/.env` and configure local credentials privately; production uses Railway service variables.
 3. **Check it works:** `curl -H "X-Demo-Persona: a1111111-1111-4111-8111-111111111111" localhost:8000/api/v1/bootstrap`. `/ai/chat` answers `503` until you replace `ai/router.py`.
 4. **Gemini check:** `npm run smoke:gemini`. Both models pass G3. The fallback takes about 31 s with default thinking, so set the lowest thinking setting in `llm.py`.
 5. **Test against the fixtures first**, no DB needed: `shared/fixtures/bootstrap.json` (every static table), `live_state.json` / `live_state_surge.json`, and `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json` (the exact outputs you must reproduce). Write pure functions over plain data, then wire them to the live services in one thin layer.

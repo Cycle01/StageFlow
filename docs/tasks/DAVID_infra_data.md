@@ -93,7 +93,7 @@ You own the **database**: schema, seed data, the reset script, and proving it's 
 - **Verified 12 Dec 2026 (Bogdan):** schema identical to MAP §4.1; live DB row counts, integrity checks, demo spot-checks and the reset baseline all match. Track 1 is done except the junk-row reset test and the team-chat post, which can't be checked from the repo.
 
 - Supabase project created: `https://iklyjzqfnopygiasrril.supabase.co`.
-- Secret (service-role) key and Gemini key are in `backend/.env` on `main`.
+- Secret (service-role) and Gemini keys belong in ignored local `backend/.env` files and Railway service variables, never in Git. Revoke keys previously exposed in repository history.
 
 ---
 
