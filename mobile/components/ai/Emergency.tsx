@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Alert, Linking, Platform } from 'react-native';
-import { openMap } from '../../services/navigation';
+import { openEmergencyMap, openMap } from '../../services/navigation';
 import { getRouteLocal } from '../../services/offline/dijkstra';
 import { useFestival } from '../../stores/festival';
 import { useSession } from '../../stores/session';
@@ -34,6 +34,7 @@ export function Emergency({ full = false }: { full?: boolean }) {
       {aid && <Label>First aid · {aid.name} · {aid.walk} min walk</Label>}
       {security && <Label variant="caption" tint={color.textMuted}>Security · {security.name} · {security.walk} min walk</Label>}
       <Action title="Call 112" icon="phone" onPress={confirmCall} />
+      <Action title="Exits & help on the map" icon="map" secondary onPress={openEmergencyMap} />
       {aid && <Action title="Show path to first aid" icon="navigation" secondary onPress={() => openMap({ kind: 'poi', id: aid.id })} />}
     </Card>
     {full ? <>

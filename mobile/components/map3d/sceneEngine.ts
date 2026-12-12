@@ -13,6 +13,7 @@ import {
   resolveTargetFromName,
   type Map3DOverlayState,
 } from './coords';
+import { LABEL_JS, LABEL_SCREEN_HEIGHT } from './labelTextures';
 
 // Module-level cache so the GLB is parsed once and reused across 2D/3D toggles.
 let cachedGltfPromise: Promise<THREE.Group> | null = null;
@@ -114,225 +115,15 @@ function loadVenueModelCached(): Promise<THREE.Group> {
   return cachedGltfPromise;
 }
 
-function shortLabel(name: string, maxLen = 15): string {
-  const cleaned = name
-    .replace(/\s*\([^)]*\)/g, '')
-    .replace(/\s+(West|East|North|South)$/i, '')
-    .trim();
-  return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen - 1)}…` : cleaned;
-}
-
-function createRoundedRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function createShopCardTexture(
-  name: string,
-  minutesLabel: string,
-  tintHex: string,
-  isSurge: boolean,
-  hasOffer: boolean,
-): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 112;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Outer glow shadow
-  ctx.save();
-  ctx.shadowColor = tintHex;
-  ctx.shadowBlur = isSurge ? 22 : 12;
-  createRoundedRectPath(ctx, 14, 18, 292, 78, 22);
-  ctx.fillStyle = 'rgba(20, 9, 20, 0.90)';
-  ctx.fill();
-  ctx.restore();
-
-  // Glass border
-  createRoundedRectPath(ctx, 14, 18, 292, 78, 22);
-  ctx.strokeStyle = tintHex;
-  ctx.lineWidth = isSurge ? 4.5 : 3;
-  ctx.stroke();
-
-  // Left queue pill badge
-  createRoundedRectPath(ctx, 26, 30, 82, 54, 16);
-  ctx.fillStyle = tintHex + '2E';
-  ctx.fill();
-  ctx.strokeStyle = tintHex + 'AA';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = tintHex;
-  ctx.font = '700 28px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(minutesLabel, 67, 58);
-
-  // Shop name
-  ctx.fillStyle = '#FFF4FA';
-  ctx.font = '600 22px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(shortLabel(name, 14), 120, 46);
-
-  // Sub-caption
-  ctx.fillStyle = isSurge ? '#FF7A72' : '#D3B3C7';
-  ctx.font = '600 15px Inter, system-ui, sans-serif';
-  ctx.fillText(isSurge ? 'SURGE QUEUE' : hasOffer ? 'FLASH OFFER' : 'TAP FOR MENU', 120, 72);
-
-  // Offer badge chip in top-right corner
-  if (hasOffer) {
-    ctx.save();
-    ctx.shadowColor = color.amber;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(294, 24, 20, 0, Math.PI * 2);
-    ctx.fillStyle = color.amber;
-    ctx.fill();
-    ctx.restore();
-
-    ctx.fillStyle = '#1A0B14';
-    ctx.font = '800 24px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('⚡', 294, 25);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createStageBadgeTexture(name: string, highlighted: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 360;
-  canvas.height = 84;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const border = highlighted ? '#FF9ACB' : '#FFC4E1';
-  ctx.save();
-  ctx.shadowColor = '#FF69B4';
-  ctx.shadowBlur = highlighted ? 22 : 12;
-  createRoundedRectPath(ctx, 14, 14, 332, 56, 28);
-  ctx.fillStyle = highlighted ? 'rgba(64, 18, 52, 0.94)' : 'rgba(26, 11, 24, 0.88)';
-  ctx.fill();
-  ctx.restore();
-
-  createRoundedRectPath(ctx, 14, 14, 332, 56, 28);
-  ctx.strokeStyle = border;
-  ctx.lineWidth = highlighted ? 4 : 2.5;
-  ctx.stroke();
-
-  ctx.fillStyle = '#FF9ACB';
-  ctx.font = '700 26px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('♫', 34, 43);
-
-  ctx.fillStyle = '#FFF4FA';
-  ctx.font = '700 22px Inter, system-ui, sans-serif';
-  ctx.fillText(shortLabel(name, 20).toUpperCase(), 68, 43);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createPoiBadgeTexture(category: string): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 112;
-  canvas.height = 112;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, 112, 112);
-
-  const isUrgent = category === 'first_aid' || category === 'security';
-  const tint = isUrgent ? color.crimson : color.cyan;
-
-  ctx.save();
-  ctx.shadowColor = tint;
-  ctx.shadowBlur = 14;
-  ctx.beginPath();
-  ctx.arc(56, 56, 38, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(22, 10, 22, 0.92)';
-  ctx.fill();
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.arc(56, 56, 38, 0, Math.PI * 2);
-  ctx.strokeStyle = tint;
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  ctx.fillStyle = tint;
-  ctx.font = '800 32px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const symbol =
-    category === 'first_aid'
-      ? '+'
-      : category === 'water'
-        ? '💧'
-        : category === 'toilets'
-          ? 'WC'
-          : category === 'shuttle_stop'
-            ? 'S'
-            : category === 'rideshare'
-              ? 'R'
-              : '!';
-  ctx.fillText(symbol, 56, 58);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createHereBadgeTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 72;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, 256, 72);
-
-  ctx.save();
-  ctx.shadowColor = color.accent;
-  ctx.shadowBlur = 16;
-  createRoundedRectPath(ctx, 16, 12, 224, 48, 24);
-  ctx.fillStyle = color.accent;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = '#2A0A1F';
-  ctx.font = '800 22px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('● YOU ARE HERE', 128, 37);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
+type LabelKind = 'vendor' | 'chip' | 'stage' | 'poi' | 'here' | 'exit';
+interface LabelEntry { full: THREE.Sprite; compact?: THREE.Sprite; pinned?: boolean; priority: number }
+// Same label code as the phone WebView (labelTextures.ts), evaluated once here.
+const labelApi = new Function(`${LABEL_JS}; return { sfLabel, sfDeclutter, sfFade };`)() as {
+  sfLabel: (kind: LabelKind, options: Record<string, unknown>) => { canvas: HTMLCanvasElement; aspect: number };
+  sfDeclutter: (entries: LabelEntry[], camera: THREE.Camera, w: number, h: number, three: typeof THREE, far: boolean) => void;
+  sfFade: (entries: LabelEntry[], dt: number) => void;
+};
+const sfLabel = labelApi.sfLabel;
 
 interface FlyToState {
   startTime: number;
@@ -453,6 +244,9 @@ export async function mountMap3DEngine(
   let clickableObjects: THREE.Object3D[] = [];
   let surgePulses: SurgePulseEntry[] = [];
   let floatEntries: FloatEntry[] = [];
+  let labelEntries: LabelEntry[] = [];
+  let declutterDue = 0;
+  let lastFrame = 0;
   let beaconRings: THREE.Mesh[] = [];
   let routeAnim: RouteAnimState | null = null;
   let currentRouteKey = '';
@@ -482,8 +276,25 @@ export async function mountMap3DEngine(
     for (const m of disposableMaterials.splice(0)) m.dispose();
   }
 
+  function labelSprite(kind: LabelKind, options: Record<string, unknown>, height: number, y: number): THREE.Sprite {
+    const { canvas, aspect } = sfLabel(kind, options);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    disposableTextures.push(tex);
+    // sizeAttenuation false: the label keeps the same on-screen size at every zoom level.
+    const sprite = new THREE.Sprite(trackMat(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false })));
+    sprite.center.set(0.5, 0);
+    sprite.scale.set(height * aspect, height, 1);
+    sprite.position.y = y;
+    sprite.renderOrder = 10;
+    sprite.userData = { baseOpacity: 1, targetOpacity: 1 };
+    (sprite.material as THREE.SpriteMaterial).opacity = 0; // fades in (sfFade)
+    return sprite;
+  }
+
   function rebuildRoute(route: Map3DOverlayState['route']): void {
-    const nextKey = route ? route.key : '';
+    const nextKey = route ? `${route.key}|${route.color}` : '';
     if (nextKey === currentRouteKey) return;
     currentRouteKey = nextKey;
     clearGroup(routeGroup);
@@ -491,73 +302,51 @@ export async function mountMap3DEngine(
 
     if (!route || route.points.length < 2) return;
 
-    const pts = route.points.map(([wx, wz]) => new THREE.Vector3(wx, 4.0, wz));
-    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.25);
-    const tubularSegments = Math.max(48, pts.length * 24);
+    const pts = route.points.map(([wx, wz]) => new THREE.Vector3(wx, 3.2, wz));
+    // Low tension: the dense walkway polyline already has the right shape; the curve only rounds corners.
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.1);
+    const tubularSegments = Math.min(1200, Math.max(64, pts.length * 4));
 
-    // Core glowing pink tube
-    const coreGeo = new THREE.TubeGeometry(curve, tubularSegments, 2.2, 8, false);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0xffb3da,
-      transparent: true,
-      opacity: 0.96,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    // The coloured core rides 1.8 m higher than the white casing so it shows on top from any angle.
+    const coreCurve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p.x, p.y + 1.8, p.z)), false, 'centripetal', 0.1);
+    const coreGeo = new THREE.TubeGeometry(coreCurve, tubularSegments, 2.4, 8, false);
+    const coreMesh = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(route.color) }));
     coreGeo.setDrawRange(0, 0);
+    coreMesh.renderOrder = 3;
     routeGroup.add(coreMesh);
 
-    // Additive outer pink aura tube
-    const glowGeo = new THREE.TubeGeometry(curve, tubularSegments, 5.2, 8, false);
-    const glowMat = new THREE.MeshBasicMaterial({
-      color: 0xff4fa3,
-      transparent: true,
-      opacity: 0.34,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    // White casing under the coloured core, like a printed map route (no additive glow).
+    const glowGeo = new THREE.TubeGeometry(curve, tubularSegments, 3.8, 8, false);
+    const casing = new THREE.Mesh(glowGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
     glowGeo.setDrawRange(0, 0);
-    routeGroup.add(glowMesh);
+    casing.renderOrder = 2;
+    routeGroup.add(casing);
 
-    // Animated directional orbs flowing along the path
     const orbs: THREE.Mesh[] = [];
-    const orbGeo = new THREE.SphereGeometry(3.4, 12, 12);
-    const orbMat = new THREE.MeshBasicMaterial({ color: 0xfff0f8 });
-    for (let i = 0; i < 5; i += 1) {
+    const orbGeo = new THREE.SphereGeometry(2.6, 12, 12);
+    const orbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = 0; i < 6; i += 1) {
       const orb = new THREE.Mesh(orbGeo, orbMat);
       orb.position.copy(pts[0]);
       routeGroup.add(orb);
       orbs.push(orb);
     }
 
-    // Destination reticle
     const endPt = pts[pts.length - 1];
-    const destRingGeo = new THREE.RingGeometry(9, 13.5, 32);
-    const destRingMat = new THREE.MeshBasicMaterial({
-      color: 0xff9acb,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const destRing = new THREE.Mesh(destRingGeo, destRingMat);
+    const destRing = new THREE.Mesh(
+      new THREE.RingGeometry(7, 10.5, 32),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(route.color), side: THREE.DoubleSide, transparent: true, opacity: 0.95 }),
+    );
     destRing.rotation.x = -Math.PI / 2;
     destRing.position.set(endPt.x, 1.8, endPt.z);
     routeGroup.add(destRing);
 
-    routeAnim = {
-      key: nextKey,
-      startTime: performance.now(),
-      coreGeo,
-      glowGeo,
-      curve,
-      orbs,
-      destRing,
-    };
+    routeAnim = { key: nextKey, startTime: performance.now(), coreGeo, glowGeo, curve: coreCurve, orbs, destRing };
 
-    // Smoothly frame the midpoint of the route
-    const mid = curve.getPoint(0.5);
-    const span = pts[0].distanceTo(endPt);
-    flyToWorld(mid.x, mid.z, Math.max(220, Math.min(460, span * 1.45)));
+    const box = new THREE.Box3().setFromPoints(pts);
+    const mid = box.getCenter(new THREE.Vector3());
+    const span = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+    flyToWorld(mid.x, mid.z, Math.max(200, Math.min(560, span * 1.6)));
   }
 
   function updateOverlays(state: Map3DOverlayState): void {
@@ -567,32 +356,15 @@ export async function mountMap3DEngine(
     surgePulses = [];
     floatEntries = [];
     beaconRings = [];
+    const H = LABEL_SCREEN_HEIGHT;
+    const entries: LabelEntry[] = [];
+    const add = (entry: LabelEntry) => entries.push(entry);
 
-    // 1. Zones & Stages + Current-Zone Beacon
     for (const zone of state.zones) {
       const group = new THREE.Group();
       group.position.set(zone.wx, 0, zone.wz);
-
       const isHighlightedStage = zone.isStage && state.highlightStages;
-      const ringRadius = zone.isStage ? 20 : 12;
-      const ringColor = zone.isCurrent || isHighlightedStage ? 0xff9acb : 0xc97fb2;
 
-      const baseRing = new THREE.Mesh(
-        trackGeo(new THREE.RingGeometry(ringRadius - 2.2, ringRadius, 36)),
-        trackMat(
-          new THREE.MeshBasicMaterial({
-            color: ringColor,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: zone.isCurrent || zone.isStage ? 0.85 : 0.45,
-          }),
-        ),
-      );
-      baseRing.rotation.x = -Math.PI / 2;
-      baseRing.position.y = 1.1;
-      group.add(baseRing);
-
-      // Generous invisible tap target
       const hitMesh = new THREE.Mesh(
         trackGeo(new THREE.SphereGeometry(zone.isStage ? 24 : 16, 12, 12)),
         trackMat(new THREE.MeshBasicMaterial({ visible: false })),
@@ -603,48 +375,18 @@ export async function mountMap3DEngine(
       clickableObjects.push(hitMesh);
 
       if (zone.isStage) {
-        // Holographic stage marquee floating above stage roof
-        const stem = new THREE.Mesh(
-          trackGeo(new THREE.CylinderGeometry(0.45, 0.45, 28, 6)),
-          trackMat(
-            new THREE.MeshBasicMaterial({
-              color: 0xff9acb,
-              transparent: true,
-              opacity: 0.65,
-            }),
-          ),
-        );
-        stem.position.y = 14;
-        group.add(stem);
-
-        const tex = createStageBadgeTexture(zone.name, isHighlightedStage);
-        disposableTextures.push(tex);
-        const sprite = new THREE.Sprite(
-          trackMat(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })),
-        );
-        sprite.position.y = 32;
-        sprite.scale.set(62, 14.5, 1);
-        sprite.userData = { target: { kind: 'zone', id: zone.id } satisfies MapTarget };
+        const sprite = labelSprite('stage', { name: zone.name, highlighted: isHighlightedStage }, H.stage, 22);
+        sprite.userData = { ...sprite.userData, target: { kind: 'zone', id: zone.id } satisfies MapTarget };
         group.add(sprite);
         clickableObjects.push(sprite);
-        floatEntries.push({ obj: sprite, baseY: 32, phase: zone.wx * 0.03 });
+        add({ full: sprite, pinned: true, priority: 80 });
       }
 
       if (zone.isCurrent) {
-        // "You are here" pulsing sonar rings + vertical neon light pillar + badge
         for (let i = 0; i < 2; i += 1) {
           const pulse = new THREE.Mesh(
-            trackGeo(new THREE.RingGeometry(10, 13.5, 36)),
-            trackMat(
-              new THREE.MeshBasicMaterial({
-                color: 0xff9acb,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.75,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-              }),
-            ),
+            trackGeo(new THREE.RingGeometry(9, 11.5, 40)),
+            trackMat(new THREE.MeshBasicMaterial({ color: 0x2f5bff, side: THREE.DoubleSide, transparent: true, opacity: 0.7, depthWrite: false })),
           );
           pulse.rotation.x = -Math.PI / 2;
           pulse.position.y = 1.5;
@@ -652,60 +394,27 @@ export async function mountMap3DEngine(
           group.add(pulse);
           beaconRings.push(pulse);
         }
-
-        const beam = new THREE.Mesh(
-          trackGeo(new THREE.CylinderGeometry(2.8, 7.5, 42, 16, 1, true)),
-          trackMat(
-            new THREE.MeshBasicMaterial({
-              color: 0xff9acb,
-              transparent: true,
-              opacity: 0.24,
-              side: THREE.DoubleSide,
-              blending: THREE.AdditiveBlending,
-              depthWrite: false,
-            }),
-          ),
-        );
-        beam.position.y = 21;
-        group.add(beam);
-
-        const hereTex = createHereBadgeTexture();
-        disposableTextures.push(hereTex);
-        const hereSprite = new THREE.Sprite(
-          trackMat(new THREE.SpriteMaterial({ map: hereTex, transparent: true, depthTest: false })),
-        );
-        hereSprite.position.y = 44;
-        hereSprite.scale.set(44, 12.5, 1);
-        hereSprite.userData = { target: { kind: 'zone', id: zone.id } satisfies MapTarget };
-        group.add(hereSprite);
-        clickableObjects.push(hereSprite);
-        floatEntries.push({ obj: hereSprite, baseY: 44, phase: 0 });
+        const dot = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(6, 6, 1.2, 28)), trackMat(new THREE.MeshBasicMaterial({ color: 0x2f5bff })));
+        dot.position.y = 1.6;
+        group.add(dot);
+        const rim = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(8.2, 8.2, 1, 28)), trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff })));
+        rim.position.y = 1.3;
+        group.add(rim);
+        add({ full: group.add(labelSprite('here', {}, H.here, 8)).children.at(-1) as THREE.Sprite, pinned: true, priority: 90 });
       }
-
       overlayGroup.add(group);
     }
 
-    // 2. Vendor pins (holographic floating shop cards + queue rings + surge pulse + ⚡ offer)
     for (const vendor of state.vendors) {
       const group = new THREE.Group();
       group.position.set(vendor.wx, 0, vendor.wz);
-
       const tintHex = queueColor[vendor.level];
       const tintNum = new THREE.Color(tintHex).getHex();
       const isSurge = vendor.level === 'surge';
-      const opacity = vendor.isOpen ? 1 : 0.4;
 
-      // Ground queue ring
       const ring = new THREE.Mesh(
-        trackGeo(new THREE.RingGeometry(7.2, isSurge ? 11.2 : 9.8, 32)),
-        trackMat(
-          new THREE.MeshBasicMaterial({
-            color: tintNum,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.9 * opacity,
-          }),
-        ),
+        trackGeo(new THREE.RingGeometry(4.5, 6.8, 32)),
+        trackMat(new THREE.MeshBasicMaterial({ color: tintNum, side: THREE.DoubleSide, transparent: true, opacity: vendor.isOpen ? 0.95 : 0.4 })),
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 1.3;
@@ -713,17 +422,8 @@ export async function mountMap3DEngine(
 
       if (isSurge && vendor.isOpen) {
         const pulseRing = new THREE.Mesh(
-          trackGeo(new THREE.RingGeometry(10, 13.5, 32)),
-          trackMat(
-            new THREE.MeshBasicMaterial({
-              color: tintNum,
-              side: THREE.DoubleSide,
-              transparent: true,
-              opacity: 0.8,
-              blending: THREE.AdditiveBlending,
-              depthWrite: false,
-            }),
-          ),
+          trackGeo(new THREE.RingGeometry(7, 9.5, 32)),
+          trackMat(new THREE.MeshBasicMaterial({ color: tintNum, side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false })),
         );
         pulseRing.rotation.x = -Math.PI / 2;
         pulseRing.position.y = 1.45;
@@ -731,103 +431,53 @@ export async function mountMap3DEngine(
         surgePulses.push({ mesh: pulseRing, baseScale: 1 });
       }
 
-      // Holographic vertical tether from shop to floating UI card
-      const stem = new THREE.Mesh(
-        trackGeo(new THREE.CylinderGeometry(0.4, 0.85, 20, 8)),
-        trackMat(
-          new THREE.MeshBasicMaterial({
-            color: tintNum,
-            transparent: true,
-            opacity: 0.65 * opacity,
-          }),
-        ),
-      );
-      stem.position.y = 10;
-      group.add(stem);
-
-      // Glowing shop UI card sprite
-      const cardTex = createShopCardTexture(vendor.name, vendor.minutesLabel, tintHex, isSurge, vendor.hasOffer);
-      disposableTextures.push(cardTex);
-      const cardSprite = new THREE.Sprite(
-        trackMat(
-          new THREE.SpriteMaterial({
-            map: cardTex,
-            transparent: true,
-            opacity,
-            depthTest: false,
-          }),
-        ),
-      );
-      cardSprite.position.y = 24;
-      cardSprite.scale.set(48, 16.8, 1);
-      group.add(cardSprite);
-      floatEntries.push({ obj: cardSprite, baseY: 24, phase: (vendor.wx + vendor.wz) * 0.04 });
+      const opts = { name: vendor.name, minutes: vendor.minutesLabel, tint: tintHex, level: vendor.level, offer: vendor.hasOffer };
+      const card = labelSprite('vendor', opts, H.vendor, 3);
+      const chip = labelSprite('chip', opts, H.chip, 3);
+      const base = vendor.isOpen ? 1 : 0.45;
+      card.userData.baseOpacity = base;
+      chip.userData.baseOpacity = base;
+      group.add(card, chip);
 
       if (vendor.isOpen) {
         const target: MapTarget = { kind: 'vendor', id: vendor.id };
-        cardSprite.userData = { target };
-        clickableObjects.push(cardSprite);
-
-        const hitMesh = new THREE.Mesh(
-          trackGeo(new THREE.SphereGeometry(16, 10, 10)),
-          trackMat(new THREE.MeshBasicMaterial({ visible: false })),
-        );
-        hitMesh.position.y = 14;
+        card.userData.target = target;
+        chip.userData.target = target;
+        clickableObjects.push(card, chip);
+        const hitMesh = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(12, 10, 10)), trackMat(new THREE.MeshBasicMaterial({ visible: false })));
+        hitMesh.position.y = 6;
         hitMesh.userData = { target };
         group.add(hitMesh);
         clickableObjects.push(hitMesh);
       }
-
+      // Busier or discounted stands win the space when labels collide.
+      add({ full: card, compact: chip, priority: 50 + (vendor.isOpen ? 5 : 0) + (isSurge ? 4 : 0) + (vendor.hasOffer ? 3 : 0) });
       overlayGroup.add(group);
     }
 
-    // 3. POI pins
     for (const poi of state.pois) {
       const group = new THREE.Group();
       group.position.set(poi.wx, 0, poi.wz);
-
-      const isUrgent = poi.category === 'first_aid' || poi.category === 'security';
-      const tintNum = new THREE.Color(isUrgent ? color.crimson : color.cyan).getHex();
-
-      const ring = new THREE.Mesh(
-        trackGeo(new THREE.RingGeometry(4.5, 6.8, 24)),
-        trackMat(
-          new THREE.MeshBasicMaterial({
-            color: tintNum,
-            side: THREE.DoubleSide,
-            transparent: true,
-            opacity: 0.78,
-          }),
-        ),
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 1.2;
-      group.add(ring);
-
-      const stem = new THREE.Mesh(
-        trackGeo(new THREE.CylinderGeometry(0.3, 0.3, 14, 6)),
-        trackMat(new THREE.MeshBasicMaterial({ color: tintNum, transparent: true, opacity: 0.55 })),
-      );
-      stem.position.y = 7;
-      group.add(stem);
-
-      const poiTex = createPoiBadgeTexture(poi.category);
-      disposableTextures.push(poiTex);
-      const sprite = new THREE.Sprite(
-        trackMat(new THREE.SpriteMaterial({ map: poiTex, transparent: true, depthTest: false })),
-      );
-      sprite.position.y = 16;
-      sprite.scale.set(17, 17, 1);
-      const target: MapTarget = { kind: 'poi', id: poi.id };
-      sprite.userData = { target };
+      const sprite = labelSprite('poi', { category: poi.category, staff: !!poi.staff }, H.poi, 2);
+      const target: MapTarget = { kind: poi.staff && !poi.id.startsWith('fa_') && !poi.id.startsWith('sec_') ? 'official' : 'poi', id: poi.id };
+      sprite.userData.target = target;
       group.add(sprite);
       clickableObjects.push(sprite);
-      floatEntries.push({ obj: sprite, baseY: 16, phase: poi.wz * 0.05 });
-
+      add({ full: sprite, priority: poi.staff ? 85 : poi.category === 'first_aid' ? 40 : 20 });
       overlayGroup.add(group);
     }
 
-    // 4. Route tube
+    for (const exit of state.exits) {
+      const group = new THREE.Group();
+      group.position.set(exit.wx, 0, exit.wz);
+      const sprite = labelSprite('exit', { name: exit.name }, H.exit, 6);
+      group.add(sprite);
+      add({ full: sprite, pinned: true, priority: 95 });
+      overlayGroup.add(group);
+    }
+
+    labelEntries = entries.sort((a, b) => b.priority - a.priority);
+    declutterDue = 0;
     rebuildRoute(state.route);
   }
 
@@ -982,7 +632,17 @@ export async function mountMap3DEngine(
       mat.opacity = (1 - cycle) * 0.8;
     }
 
-    // 5. Gentle floating hover on holographic UI cards
+    // 5. Declutter labels (every 4th frame) and ease their opacity
+    const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0.016;
+    lastFrame = now;
+    if (declutterDue-- <= 0) {
+      declutterDue = 3;
+      const far = camera.position.distanceTo(controls.target) > 430;
+      labelApi.sfDeclutter(labelEntries, camera, container.clientWidth, container.clientHeight, THREE, far);
+    }
+    labelApi.sfFade(labelEntries, dt);
+
+    // (legacy) floating hover, unused now
     for (const item of floatEntries) {
       item.obj.position.y = item.baseY + Math.sin(t * 2.0 + item.phase) * 1.1;
     }

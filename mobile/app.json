@@ -4,7 +4,7 @@
     "slug": "stageflow",
     "scheme": "stageflow",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#15121D",
     "plugins": [

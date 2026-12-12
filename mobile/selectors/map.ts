@@ -1,6 +1,9 @@
+import places from '../data/nibiru_places.generated.json';
+import { DEMO_STAFF, type StaffPoint } from '../data/emergencyStaff';
 import { getRouteLocal } from '../services/offline/dijkstra';
+import { gridToPx, pxToGrid, walkPath, type WalkPath } from '../services/offline/walkRoute';
 import type { MapTarget } from '../stores/session';
-import type { Bootstrap, LiveState } from '../types/api';
+import type { Bootstrap, LiveState, Point } from '../types/api';
 import { activeOffers } from './live';
 
 export const MAP_FILTERS = ['All', 'Stages', 'Food', 'Drinks', 'Water', 'Toilets', 'Shuttles', 'First Aid'] as const;
@@ -9,15 +12,27 @@ export type MapFilter = typeof MAP_FILTERS[number];
 const poiFilters: Partial<Record<MapFilter, string[]>> = {
   Water: ['water'], Toilets: ['toilets'], Shuttles: ['shuttle_stop', 'rideshare'], 'First Aid': ['first_aid', 'security'],
 };
+const officialFilters: Partial<Record<MapFilter, string[]>> = {
+  Food: ['food', 'coffee'], Drinks: ['bar'], Toilets: ['toilets'], 'First Aid': ['medical', 'police', 'help_desk'],
+};
+
+export type OfficialPlace = { id: string; name: string; kind: string; px: number; py: number };
+export const officialLayer = places as {
+  places: OfficialPlace[]; partners: OfficialPlace[];
+  facilities: OfficialPlace[]; landmarks: (OfficialPlace & { label: string })[];
+};
 
 export function selectMap(pack: Bootstrap, live: LiveState, filter: MapFilter, now: number) {
   const queues = new Map(live.vendors.map((item) => [item.vendor_id, item]));
   const offers = new Set(activeOffers(live, now).map((item) => item.vendor_id));
+  const kinds = officialFilters[filter];
   return {
     zones: pack.zones,
     vendors: pack.vendors.filter((vendor) => filter === 'All' || filter.toLowerCase() === vendor.category)
       .map((vendor) => ({ ...vendor, queue: queues.get(vendor.id), hasOffer: offers.has(vendor.id) })),
     pois: pack.pois.filter((poi) => filter === 'All' || poiFilters[filter]?.includes(poi.category)),
+    official: filter === 'All' ? [...officialLayer.places, ...officialLayer.partners, ...officialLayer.facilities]
+      : kinds ? [...officialLayer.places, ...officialLayer.facilities].filter((item) => kinds.includes(item.kind)) : [],
   };
 }
 
@@ -35,18 +50,103 @@ export function describeTarget(pack: Bootstrap, target: MapTarget) {
       const poi = pack.pois.find((item) => item.id === target.id);
       return poi && { name: poi.name, zoneId: poi.zone_id, point: poi };
     }
+    case 'official': {
+      const item = findOfficial(target.id);
+      if (!item) return undefined;
+      const point = pxToGrid(item.px, item.py);
+      return { name: item.name, zoneId: nearestZone(pack, point).id, point, kind: item.kind };
+    }
   }
 }
 
-export function selectRoute(pack: Bootstrap, from: string, target: MapTarget | null) {
+export function findOfficial(id: string): (OfficialPlace & { demo?: boolean }) | undefined {
+  return officialLayer.places.find((item) => item.id === id) ?? officialLayer.partners.find((item) => item.id === id)
+    ?? officialLayer.facilities.find((item) => item.id === id) ?? officialLayer.landmarks.find((item) => item.id === id)
+    ?? DEMO_STAFF.map((item) => ({ ...item, kind: item.kind as string })).find((item) => item.id === id);
+}
+
+/** Nearest pack zone to a grid point (official places carry no zone, so their minutes use the closest zone). */
+export function nearestZone(pack: Bootstrap, point: Point) {
+  return pack.zones.slice().sort((a, b) => Math.hypot(a.x - point.x, a.y - point.y) - Math.hypot(b.x - point.x, b.y - point.y))[0];
+}
+
+/**
+ * A walking route. Minutes come from the zone graph (MAP.md §4.3, identical to the backend and the AI);
+ * the drawn line (`walk`) follows the real walkways of the official map.
+ */
+/** A walking route. walking_minutes/path_zone_ids come from the zone graph (MAP.md contract, same as backend and AI);
+ *  walk is the drawn line along the real walkways of the official map (services/offline/walkRoute.ts). */
+export interface MapRoute {
+  walking_minutes: number;
+  path_zone_ids: string[];
+  /** Coarse fallback line through zone centres, used only when no walkway path is found. */
+  points: Point[];
+  destination: string;
+  walk: WalkPath | null;
+  key: string;
+}
+
+export function selectRoute(pack: Bootstrap, from: string, target: MapTarget | null): MapRoute | null {
   if (!target) return null;
   const destination = describeTarget(pack, target);
-  if (!destination) return null;
+  const origin = pack.zones.find((item) => item.id === from);
+  if (!destination || !origin) return null;
   const route = getRouteLocal(pack.zone_edges, from, destination.zoneId);
   if (!route) return null;
   const points = route.path_zone_ids.flatMap((id) => {
     const zone = pack.zones.find((item) => item.id === id);
     return zone ? [zone] : [];
   });
-  return { ...route, points, destination: destination.name };
+  const walk = walkPath(origin, destination.point);
+  return { ...route, points, destination: destination.name, walk, key: `${from}>${target.kind}:${target.id}` };
+}
+
+/** Route to any grid point (official stalls, staff, exits). */
+export function selectRouteToPoint(pack: Bootstrap, from: string, point: Point, name: string): MapRoute | null {
+  const origin = pack.zones.find((item) => item.id === from);
+  if (!origin) return null;
+  const zone = nearestZone(pack, point);
+  const route = getRouteLocal(pack.zone_edges, from, zone.id);
+  const walk = walkPath(origin, point);
+  if (!route || !walk) return null;
+  return { ...route, points: [origin, point], destination: name, walk, key: `${from}>pt:${Math.round(point.x)},${Math.round(point.y)}` };
+}
+
+
+const EXIT_ZONES = ['main_entrance', 'gate_b'];
+
+export interface EmergencyVM {
+  exits: Array<{ id: string; name: string; point: Point; minutes: number | null; walk: WalkPath | null }>;
+  staff: Array<StaffPoint & { grid: Point; distanceMetres: number }>;
+  nearestMedic: (StaffPoint & { grid: Point; walk: WalkPath | null }) | null;
+}
+
+/** Everything emergency mode draws: exit routes from where you are, and every help point by distance. */
+export function selectEmergency(pack: Bootstrap, zoneId: string): EmergencyVM {
+  const origin = pack.zones.find((item) => item.id === zoneId) ?? pack.zones[0];
+  const exits = EXIT_ZONES.flatMap((id) => {
+    const zone = pack.zones.find((item) => item.id === id);
+    if (!zone) return [];
+    return [{
+      id, name: zone.name, point: { x: zone.x, y: zone.y },
+      minutes: getRouteLocal(pack.zone_edges, origin.id, id)?.walking_minutes ?? null,
+      walk: walkPath(origin, zone),
+    }];
+  }).sort((a, b) => (a.walk?.metres ?? 1e9) - (b.walk?.metres ?? 1e9));
+  const kindOf: Record<string, StaffPoint['kind'] | undefined> = { medical: 'medic', police: 'police', help_desk: 'help_desk' };
+  const official: StaffPoint[] = officialLayer.facilities.flatMap((item) => {
+    const kind = kindOf[item.kind];
+    return kind ? [{ id: item.id, kind, name: item.name, px: item.px, py: item.py, demo: false }] : [];
+  });
+  const fromPack: StaffPoint[] = pack.pois.filter((poi) => poi.category === 'first_aid' || poi.category === 'security').map((poi) => {
+    const px = gridToPx(poi.x, poi.y);
+    return { id: poi.id, kind: poi.category === 'first_aid' ? 'medic' : 'steward', name: poi.name, px: px.x, py: px.y, demo: false };
+  });
+  const here = gridToPx(origin.x, origin.y);
+  const staff = [...official, ...fromPack, ...DEMO_STAFF].map((item) => ({
+    ...item, grid: pxToGrid(item.px, item.py),
+    distanceMetres: Math.round(Math.hypot(item.px - here.x, item.py - here.y) * 0.289),
+  })).sort((a, b) => a.distanceMetres - b.distanceMetres);
+  const medic = staff.find((item) => item.kind === 'medic') ?? null;
+  return { exits, staff, nearestMedic: medic && { ...medic, walk: walkPath(origin, medic.grid) } };
 }

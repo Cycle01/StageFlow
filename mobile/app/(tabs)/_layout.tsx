@@ -4,7 +4,7 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Atmosphere } from '../../components/ui/Atmosphere';
 import { ZonePickerSheet } from '../../components/ui/Header';
-import { FloatingDockInset, Glass, Icon, Label, LiquidFill, liquidRim, Sparkle, type IconName } from '../../components/ui/primitives';
+import { FloatingDockInset, Glass, Icon, Label, LiquidFill, Sparkle, type IconName } from '../../components/ui/primitives';
 import { refreshLive } from '../../services/sync';
 import { color, radius } from '../../theme/tokens';
 
@@ -36,14 +36,14 @@ export default function TabsLayout() {
         {state.routes.filter((route) => route.name in tabs).map((route) => {
           const item = tabs[route.name];
           const selected = state.routes[state.index].key === route.key;
-          const tint = selected ? color.text : color.textMuted;
+          const tint = selected ? color.onAccent : color.textMuted;
           return <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected }} accessibilityLabel={item.label}
             style={[styles.tab, selected && styles.tabSelected]}
             onPress={() => router.navigate(item.href)}>
             {({ pressed }) => <>
-              {(selected || pressed) && <LiquidFill tone={selected ? 'selected' : 'quiet'} pressed={pressed} />}
+              {!selected && pressed && <LiquidFill pressed />}
               {route.name === 'ai' ? <Sparkle outline size={20} tint={tint} /> : <Icon name={item.icon} size={20} tint={tint} />}
-              <Label variant="caption" tint={tint} style={styles.label}>{item.label}</Label>
+              <Label variant="caption" tint={tint} style={[styles.label, selected && styles.labelOn]}>{item.label}</Label>
             </>}
           </Pressable>;
         })}
@@ -62,10 +62,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   shell: { flex: 1 },
   dockFrame: { position: 'absolute', alignSelf: 'center', left: 24, right: 24, zIndex: 4, alignItems: 'center' },
-  dock: { width: '100%', maxWidth: 380, flexDirection: 'row', padding: 6, borderRadius: radius.pill,
-    backgroundColor: '#1E0E1BC0', gap: 4 },
-  tab: { flex: 1, height: 54, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent', overflow: 'hidden',
+  // Night Poster dock: flat ink bar, the active tab is a solid accent block.
+  dock: { width: '100%', maxWidth: 380, flexDirection: 'row', padding: 5, borderRadius: radius.lg,
+    backgroundColor: '#140912EE', gap: 4 },
+  tab: { flex: 1, height: 52, borderRadius: radius.md, overflow: 'hidden',
     alignItems: 'center', justifyContent: 'center', gap: 3 },
-  tabSelected: { ...liquidRim, borderColor: color.accent + '88', borderTopColor: color.accent + 'AA', borderBottomColor: color.accent + '66' },
-  label: { fontSize: 12, lineHeight: 15 },
+  tabSelected: { backgroundColor: color.accent },
+  label: { fontSize: 11.5, lineHeight: 15, letterSpacing: 0.4, textTransform: 'uppercase' },
+  labelOn: { fontFamily: 'Inter_700' },
 });

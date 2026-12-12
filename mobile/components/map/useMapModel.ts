@@ -1,0 +1,60 @@
+import { useCallback, useEffect, useMemo } from 'react';
+import * as Haptics from 'expo-haptics';
+import { activeOffers, buildNowPlaying } from '../../selectors/live';
+import { describeTarget, findOfficial, selectEmergency, selectMap, selectRoute, selectRouteToPoint } from '../../selectors/map';
+import { useFestival } from '../../stores/festival';
+import { useClock, useLive } from '../../stores/live';
+import { useMapUi } from '../../stores/mapUi';
+import { useSession, type MapTarget } from '../../stores/session';
+import { pxToGrid } from '../../services/offline/walkRoute';
+
+/** Shared state and derived data for the Map tab and the full-screen landscape map. */
+export function useMapModel() {
+  const pack = useFestival((state) => state.pack);
+  const live = useLive((state) => state.data);
+  const { zoneId, mapTarget, emergency, offlineForced, networkDown } = useSession();
+  const { realNow, festivalNow } = useClock();
+  const ui = useMapUi();
+
+  // Deep links from other tabs (AI cards, Live hero, plan items) land here.
+  useEffect(() => {
+    if (!mapTarget) return;
+    const target = describeTarget(pack, mapTarget);
+    if (target) ui.set({ filter: 'All', pin: mapTarget, walkingTo: mapTarget, focus: { x: target.point.x, y: target.point.y } });
+    useSession.setState({ mapTarget: null });
+  }, [mapTarget, pack]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const data = useMemo(() => selectMap(pack, live, ui.filter, realNow), [pack, live, ui.filter, Math.floor(realNow / 30_000)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const routeFor = useCallback((target: MapTarget | null) => {
+    if (!target) return null;
+    if (target.kind !== 'official') return selectRoute(pack, zoneId, target);
+    const item = findOfficial(target.id);
+    return item ? selectRouteToPoint(pack, zoneId, pxToGrid(item.px, item.py), item.name) : null;
+  }, [pack, zoneId]);
+  const route = useMemo(() => routeFor(ui.walkingTo), [routeFor, ui.walkingTo]);
+  const pinRoute = useMemo(() => routeFor(ui.pin), [routeFor, ui.pin]);
+  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId) : null, [emergency, pack, zoneId]);
+
+  const pin = ui.pin;
+  const point = pin && describeTarget(pack, pin);
+  const vendor = pin?.kind === 'vendor' ? pack.vendors.find((item) => item.id === pin.id) ?? null : null;
+  const poi = pin?.kind === 'poi' ? pack.pois.find((item) => item.id === pin.id) ?? null : null;
+  const official = pin?.kind === 'official' ? findOfficial(pin.id) ?? null : null;
+  const zone = point ? pack.zones.find((item) => item.id === point.zoneId) ?? null : null;
+  const queue = vendor ? live.vendors.find((item) => item.vendor_id === vendor.id) ?? null : null;
+  const offer = vendor ? activeOffers(live, realNow).find((item) => item.vendor_id === vendor.id) ?? null : null;
+  const stage = pin?.kind === 'zone' && zone?.kind === 'stage' ? buildNowPlaying(pack, festivalNow).find((item) => item.stageZoneId === zone.id) ?? null : null;
+
+  const select = useCallback((target: MapTarget) => {
+    void Haptics.selectionAsync().catch(() => {});
+    ui.set({ pin: target });
+  }, [ui]);
+  const startRoute = useCallback((target: MapTarget) => ui.set({ walkingTo: target, pin: null }), [ui]);
+
+  return {
+    pack, live, data, zoneId, route, pinRoute, emergency: emergencyVM, ui,
+    pin, point, vendor, poi, official, zone, queue, offer, stage,
+    offline: offlineForced || networkDown, select, startRoute,
+    here: pack.zones.find((item) => item.id === zoneId) ?? null,
+  };
+}

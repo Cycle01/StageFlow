@@ -1,0 +1,5528 @@
+{
+ "generated_by": "map3d/data/build_official_stores.cjs",
+ "sources": {
+  "site": "https://nibiru.net/harta (saved page, 12 Dec 2026)",
+  "map_image": "map3d/reference/official_2d_full.webp (Harta Oficiala 2026)",
+  "coordinates": "nibiru.net map widget stands"
+ },
+ "status": "unpublished — review, then run supabase/migrations/0005 and supabase/seed/0006 (see docs/tasks/DAVID_infra_data.md)",
+ "counts": {
+  "places": 174,
+  "with_position": 126,
+  "partners": 37,
+  "facilities": 62
+ },
+ "places": [
+  {
+   "id": "5_to_go",
+   "name": "5 to Go",
+   "site_category": "Cafea",
+   "kind": "coffee",
+   "legend_numbers": [
+    "food:49",
+    "food:49",
+    "food:49"
+   ],
+   "positions": [
+    {
+     "px": 2623,
+     "py": 856,
+     "grid": [
+      550,
+      449
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:49"
+    },
+    {
+     "px": 2507,
+     "py": 993,
+     "grid": [
+      506,
+      491
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:49"
+    },
+    {
+     "px": 2863,
+     "py": 828,
+     "grid": [
+      634,
+      440
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:49"
+    },
+    {
+     "px": 2847,
+     "py": 812,
+     "grid": [
+      629,
+      435
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96496,
+     "lng": 28.64489
+    },
+    {
+     "px": 2530,
+     "py": 979,
+     "grid": [
+      514,
+      487
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964848,
+     "lng": 28.643576
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "alibaba",
+   "name": "Alibaba",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2021,
+     "py": 483,
+     "grid": [
+      356,
+      332
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96634,
+     "lng": 28.642492
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "altos",
+   "name": "Altos",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "american_ice_cream",
+   "name": "American Ice Cream",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:1",
+    "food:1"
+   ],
+   "positions": [
+    {
+     "px": 2128,
+     "py": 755,
+     "grid": [
+      383,
+      417
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:1"
+    },
+    {
+     "px": 3021,
+     "py": 928,
+     "grid": [
+      685,
+      471
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:1"
+    },
+    {
+     "px": 2983,
+     "py": 921,
+     "grid": [
+      672,
+      469
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964615,
+     "lng": 28.64521
+    },
+    {
+     "px": 2152,
+     "py": 710,
+     "grid": [
+      393,
+      403
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96574,
+     "lng": 28.64263
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 2,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "art_area",
+   "name": "Art Area",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [
+    "fashion:23"
+   ],
+   "positions": [
+    {
+     "px": 2711,
+     "py": 900,
+     "grid": [
+      579,
+      462
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:23"
+    },
+    {
+     "px": 2713,
+     "py": 896,
+     "grid": [
+      580,
+      461
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964886,
+     "lng": 28.64431
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "aryo_gaming_no_name_lounge",
+   "name": "Aryo Gaming / No Name Lounge",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 3023,
+     "py": 1030,
+     "grid": [
+      682,
+      503
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964344,
+     "lng": 28.645203
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "asap_lidl",
+   "name": "ASAP Lidl",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2153,
+     "py": 867,
+     "grid": [
+      388,
+      452
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965397,
+     "lng": 28.642427
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "august_rumenit",
+   "name": "August Rumenit",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:7"
+   ],
+   "positions": [
+    {
+     "px": 2545,
+     "py": 610,
+     "grid": [
+      532,
+      372
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:7"
+    },
+    {
+     "px": 2523,
+     "py": 588,
+     "grid": [
+      525,
+      365
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965702,
+     "lng": 28.644077
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "b10_redbull",
+   "name": "B10 · Redbull",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_01",
+   "name": "BAR 01",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_02",
+   "name": "BAR 02",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_03",
+   "name": "BAR 03",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_05",
+   "name": "BAR 05",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_06",
+   "name": "BAR 06",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_08",
+   "name": "BAR 08",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_09",
+   "name": "BAR 09",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_10",
+   "name": "BAR 10",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_11",
+   "name": "BAR 11",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_12",
+   "name": "BAR 12",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_13",
+   "name": "BAR 13",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_14",
+   "name": "BAR 14",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_15",
+   "name": "BAR 15",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "bar_16_vip",
+   "name": "BAR 16 · VIP",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "barner",
+   "name": "Barner",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:25"
+   ],
+   "positions": [
+    {
+     "px": 2667,
+     "py": 904,
+     "grid": [
+      564,
+      464
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:25"
+    },
+    {
+     "px": 2679,
+     "py": 896,
+     "grid": [
+      568,
+      461
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964912,
+     "lng": 28.644196
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "basketball",
+   "name": "Basketball",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2099,
+     "py": 588,
+     "grid": [
+      379,
+      365
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96605,
+     "lng": 28.642616
+    },
+    {
+     "px": 2207,
+     "py": 598,
+     "grid": [
+      416,
+      368
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96594,
+     "lng": 28.642982
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "basketball_court",
+   "name": "Basketball Court",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2329,
+     "py": 796,
+     "grid": [
+      451,
+      430
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965412,
+     "lng": 28.643131
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bbq_mafia",
+   "name": "BBQ Mafia",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "beer_garden",
+   "name": "Beer Garden",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 1824,
+     "py": 684,
+     "grid": [
+      281,
+      395
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96606,
+     "lng": 28.641539
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "blockbuster_line",
+   "name": "Blockbuster Line",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2209,
+     "py": 582,
+     "grid": [
+      417,
+      363
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965977,
+     "lng": 28.643002
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bogas",
+   "name": "Bogas",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:2"
+   ],
+   "positions": [
+    {
+     "px": 2342,
+     "py": 896,
+     "grid": [
+      452,
+      461
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:2"
+    },
+    {
+     "px": 2352,
+     "py": 854,
+     "grid": [
+      457,
+      448
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965263,
+     "lng": 28.643127
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "book_zone",
+   "name": "Book Zone",
+   "site_category": "Cafea",
+   "kind": "coffee",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2525,
+     "py": 752,
+     "grid": [
+      520,
+      416
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96535,
+     "lng": 28.643866
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "boutique_sweets",
+   "name": "Boutique Sweets",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "food:38"
+   ],
+   "positions": [
+    {
+     "px": 2969,
+     "py": 1195,
+     "grid": [
+      658,
+      554
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:38"
+    },
+    {
+     "px": 2976,
+     "py": 1200,
+     "grid": [
+      660,
+      556
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96401,
+     "lng": 28.644806
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bt",
+   "name": "BT",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [
+    "partner:H"
+   ],
+   "positions": [
+    {
+     "px": 1994,
+     "py": 1001,
+     "grid": [
+      329,
+      494
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:H"
+    },
+    {
+     "px": 2040,
+     "py": 934,
+     "grid": [
+      347,
+      473
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965343,
+     "lng": 28.641947
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bulevard_doner",
+   "name": "Bulevard Doner",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:25"
+   ],
+   "positions": [
+    {
+     "px": 2962,
+     "py": 880,
+     "grid": [
+      666,
+      456
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:25"
+    },
+    {
+     "px": 2946,
+     "py": 864,
+     "grid": [
+      661,
+      451
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964767,
+     "lng": 28.64516
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bumbu",
+   "name": "Bumbu",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:O"
+   ],
+   "positions": [
+    {
+     "px": 2154,
+     "py": 901,
+     "grid": [
+      387,
+      463
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:O"
+    },
+    {
+     "px": 2193,
+     "py": 867,
+     "grid": [
+      402,
+      452
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96536,
+     "lng": 28.64257
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "bump",
+   "name": "Bump",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2114,
+     "py": 803,
+     "grid": [
+      377,
+      432
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96557,
+     "lng": 28.642382
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "burgerini",
+   "name": "Burgerini",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:18"
+   ],
+   "positions": [
+    {
+     "px": 2666,
+     "py": 849,
+     "grid": [
+      565,
+      446
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:18"
+    },
+    {
+     "px": 2668,
+     "py": 822,
+     "grid": [
+      567,
+      438
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96508,
+     "lng": 28.64426
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 5,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "burgr_factory",
+   "name": "Burgr Factory",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:6"
+   ],
+   "positions": [
+    {
+     "px": 2446,
+     "py": 610,
+     "grid": [
+      498,
+      372
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:6"
+    },
+    {
+     "px": 2429,
+     "py": 582,
+     "grid": [
+      493,
+      363
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965797,
+     "lng": 28.643757
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 5,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "bus_stop",
+   "name": "Bus Stop",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "buzz_over",
+   "name": "Buzz Over",
+   "site_category": "Medical",
+   "kind": "medical",
+   "legend_numbers": [
+    "food:32"
+   ],
+   "positions": [
+    {
+     "px": 3036,
+     "py": 1093,
+     "grid": [
+      684,
+      523
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:32"
+    },
+    {
+     "px": 3028,
+     "py": 1107,
+     "grid": [
+      681,
+      527
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964172,
+     "lng": 28.645115
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "camping",
+   "name": "Camping",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "cannoleria",
+   "name": "Cannoleria",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:22"
+   ],
+   "positions": [
+    {
+     "px": 2887,
+     "py": 822,
+     "grid": [
+      642,
+      438
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:22"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "cartofisserie",
+   "name": "Cartofisserie",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:9",
+    "food:9"
+   ],
+   "positions": [
+    {
+     "px": 1700,
+     "py": 638,
+     "grid": [
+      240,
+      381
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:9"
+    },
+    {
+     "px": 2643,
+     "py": 609,
+     "grid": [
+      566,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:9"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 3,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "cocktail_bar_kiss_fm",
+   "name": "Cocktail bar + Kiss FM",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "codite_afro",
+   "name": "Codite Afro by Nazra",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [
+    "place:N"
+   ],
+   "positions": [
+    {
+     "px": 2787,
+     "py": 974,
+     "grid": [
+      603,
+      485
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:N"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "colours_islands",
+   "name": "Colours Islands",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "cort_medical",
+   "name": "Cort Medical",
+   "site_category": "Medical",
+   "kind": "medical",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "dabo",
+   "name": "Dabo",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:19"
+   ],
+   "positions": [
+    {
+     "px": 2699,
+     "py": 837,
+     "grid": [
+      577,
+      443
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:19"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "daiana_dines",
+   "name": "Daiana Dines",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [
+    "food:53"
+   ],
+   "positions": [
+    {
+     "px": 2838,
+     "py": 837,
+     "grid": [
+      625,
+      443
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:53"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "domeniile_mitroi",
+   "name": "Domeniile Mitroi",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "place:S"
+   ],
+   "positions": [
+    {
+     "px": 2252,
+     "py": 618,
+     "grid": [
+      431,
+      374
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:S"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "domeniile_ostrov",
+   "name": "Domeniile Ostrov",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:55"
+   ],
+   "positions": [
+    {
+     "px": 2588,
+     "py": 965,
+     "grid": [
+      534,
+      483
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:55"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "dominos",
+   "name": "Domino's",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:14"
+   ],
+   "positions": [
+    {
+     "px": 2384,
+     "py": 753,
+     "grid": [
+      472,
+      416
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:14"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "dooz",
+   "name": "Dooz",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:36"
+   ],
+   "positions": [
+    {
+     "px": 3068,
+     "py": 1168,
+     "grid": [
+      693,
+      546
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:36"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "eat_here_donuts",
+   "name": "Eat Here Donuts",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:2",
+    "food:2"
+   ],
+   "positions": [
+    {
+     "px": 2154,
+     "py": 754,
+     "grid": [
+      392,
+      417
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:2"
+    },
+    {
+     "px": 3090,
+     "py": 1046,
+     "grid": [
+      704,
+      508
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:2"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 2,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "eau_dubai",
+   "name": "Eau Dubai",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [
+    "fashion:8"
+   ],
+   "positions": [
+    {
+     "px": 2611,
+     "py": 958,
+     "grid": [
+      543,
+      480
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:8"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "emag",
+   "name": "Emag",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "partner:J"
+   ],
+   "positions": [
+    {
+     "px": 2006,
+     "py": 796,
+     "grid": [
+      340,
+      430
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:J"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "energy_games_roller_rink",
+   "name": "Energy Games Roller Rink",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "enterprise",
+   "name": "Enterprise",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "essence",
+   "name": "Essence",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [
+    "partner:K"
+   ],
+   "positions": [
+    {
+     "px": 1987,
+     "py": 837,
+     "grid": [
+      332,
+      443
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:K"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "famous_waffles",
+   "name": "Famous Waffles",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:3",
+    "food:3"
+   ],
+   "positions": [
+    {
+     "px": 2182,
+     "py": 745,
+     "grid": [
+      402,
+      414
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:3"
+    },
+    {
+     "px": 2846,
+     "py": 809,
+     "grid": [
+      629,
+      434
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:3"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 2,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "fda",
+   "name": "FDA",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:14"
+   ],
+   "positions": [
+    {
+     "px": 2714,
+     "py": 974,
+     "grid": [
+      577,
+      485
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:14"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "flash_art",
+   "name": "Flash Art",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:9"
+   ],
+   "positions": [
+    {
+     "px": 2624,
+     "py": 958,
+     "grid": [
+      547,
+      480
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:9"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "floraria_dahlia",
+   "name": "Florăria Dahlia",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:22"
+   ],
+   "positions": [
+    {
+     "px": 2734,
+     "py": 899,
+     "grid": [
+      587,
+      462
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:22"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "fly_tower",
+   "name": "Fly Tower",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "galactic_popcorn",
+   "name": "Galactic Popcorn",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:40"
+   ],
+   "positions": [
+    {
+     "px": 2053,
+     "py": 621,
+     "grid": [
+      362,
+      375
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:40"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 2,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "girl_code",
+   "name": "Girl Code",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:19"
+   ],
+   "positions": [
+    {
+     "px": 2836,
+     "py": 970,
+     "grid": [
+      620,
+      484
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:19"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "gold_baklava",
+   "name": "Gold Baklava",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:42"
+   ],
+   "positions": [
+    {
+     "px": 2552,
+     "py": 1011,
+     "grid": [
+      520,
+      497
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:42"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "grim",
+   "name": "Grim",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:26"
+   ],
+   "positions": [
+    {
+     "px": 2659,
+     "py": 926,
+     "grid": [
+      560,
+      470
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:26"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "gyros",
+   "name": "Gyros",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "hamza",
+   "name": "Hamza",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:20"
+   ],
+   "positions": [
+    {
+     "px": 2833,
+     "py": 898,
+     "grid": [
+      621,
+      462
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:20"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "head_and_shoulders_old_spice",
+   "name": "Head&Shoulders + Old Spice",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "partner:R"
+   ],
+   "positions": [
+    {
+     "px": 2218,
+     "py": 818,
+     "grid": [
+      412,
+      437
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:R"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "help_desk",
+   "name": "Help Desk",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "hook_a_duck",
+   "name": "Hook a Duck",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "house_of_glo",
+   "name": "House of Glo",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "hype_play",
+   "name": "Hype Play",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [
+    "place:E"
+   ],
+   "positions": [
+    {
+     "px": 3038,
+     "py": 1407,
+     "grid": [
+      674,
+      621
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:E"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ice_concept",
+   "name": "ICE Concept",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:7"
+   ],
+   "positions": [
+    {
+     "px": 2559,
+     "py": 958,
+     "grid": [
+      525,
+      480
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:7"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ikaria",
+   "name": "Ikaria",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:44"
+   ],
+   "positions": [
+    {
+     "px": 2720,
+     "py": 999,
+     "grid": [
+      579,
+      493
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:44"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "jagermeister",
+   "name": "Jagermeister",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:S"
+   ],
+   "positions": [
+    {
+     "px": 2412,
+     "py": 1135,
+     "grid": [
+      468,
+      536
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:S"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "japanos",
+   "name": "Japanos",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:41"
+   ],
+   "positions": [
+    {
+     "px": 2541,
+     "py": 988,
+     "grid": [
+      517,
+      490
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:41"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "kaf",
+   "name": "KAF",
+   "site_category": "Cafea",
+   "kind": "coffee",
+   "legend_numbers": [
+    "food:52"
+   ],
+   "positions": [
+    {
+     "px": 2277,
+     "py": 758,
+     "grid": [
+      434,
+      418
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:52"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "kamalion",
+   "name": "Kamalion",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "kent",
+   "name": "Kent",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:V"
+   ],
+   "positions": [
+    {
+     "px": 2846,
+     "py": 1189,
+     "grid": [
+      616,
+      553
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:V"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "kfc",
+   "name": "KFC",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:20"
+   ],
+   "positions": [
+    {
+     "px": 2737,
+     "py": 865,
+     "grid": [
+      589,
+      451
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:20"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "kranz",
+   "name": "Kranz",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:34"
+   ],
+   "positions": [
+    {
+     "px": 3061,
+     "py": 1076,
+     "grid": [
+      693,
+      517
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:34"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "krust",
+   "name": "Krust",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:47"
+   ],
+   "positions": [
+    {
+     "px": 2798,
+     "py": 1011,
+     "grid": [
+      605,
+      497
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:47"
+    },
+    {
+     "px": 2787,
+     "py": 995,
+     "grid": [
+      602,
+      492
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964607,
+     "lng": 28.64443
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "la_balci",
+   "name": "La Bâlci",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:39"
+   ],
+   "positions": [
+    {
+     "px": 2980,
+     "py": 1228,
+     "grid": [
+      660,
+      565
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:39"
+    },
+    {
+     "px": 2988,
+     "py": 1235,
+     "grid": [
+      663,
+      567
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.963924,
+     "lng": 28.644804
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "la_mici",
+   "name": "La Mici",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:10"
+   ],
+   "positions": [
+    {
+     "px": 2690,
+     "py": 609,
+     "grid": [
+      582,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:10"
+    },
+    {
+     "px": 2660,
+     "py": 592,
+     "grid": [
+      572,
+      366
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96559,
+     "lng": 28.644539
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "lainer",
+   "name": "Lainer",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:13"
+   ],
+   "positions": [
+    {
+     "px": 2702,
+     "py": 951,
+     "grid": [
+      574,
+      478
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:13"
+    },
+    {
+     "px": 2710,
+     "py": 950,
+     "grid": [
+      577,
+      478
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96477,
+     "lng": 28.644232
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "le_jambon",
+   "name": "Le Jambon",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:45"
+   ],
+   "positions": [
+    {
+     "px": 2746,
+     "py": 999,
+     "grid": [
+      588,
+      493
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:45"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "lidl",
+   "name": "LIDL",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "partner:D"
+   ],
+   "positions": [
+    {
+     "px": 2147,
+     "py": 960,
+     "grid": [
+      383,
+      481
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:D"
+    },
+    {
+     "px": 3354,
+     "py": 851,
+     "grid": [
+      802,
+      447
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96447,
+     "lng": 28.64658
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "lidl_tower_1",
+   "name": "LIDL Tower #1",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2468,
+     "py": 1174,
+     "grid": [
+      486,
+      548
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96447,
+     "lng": 28.643099
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "lidl_tower_2",
+   "name": "LIDL Tower #2",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2206,
+     "py": 937,
+     "grid": [
+      404,
+      474
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.9652,
+     "lng": 28.64252
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "lobster_pot_line",
+   "name": "Lobster Pot Line",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2160,
+     "py": 588,
+     "grid": [
+      400,
+      365
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.966,
+     "lng": 28.642826
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "lotto",
+   "name": "Lotto",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:35"
+   ],
+   "positions": [
+    {
+     "px": 3090,
+     "py": 1113,
+     "grid": [
+      702,
+      529
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:35"
+    },
+    {
+     "px": 3062,
+     "py": 1126,
+     "grid": [
+      692,
+      533
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.9641,
+     "lng": 28.6452
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "love_beach",
+   "name": "Love Beach",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "macaroni",
+   "name": "Macaroni",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:23"
+   ],
+   "positions": [
+    {
+     "px": 2912,
+     "py": 839,
+     "grid": [
+      650,
+      443
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:23"
+    },
+    {
+     "px": 2881,
+     "py": 825,
+     "grid": [
+      640,
+      439
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964905,
+     "lng": 28.644987
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "made",
+   "name": "Made by Society",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "fashion:4"
+   ],
+   "positions": [
+    {
+     "px": 3100,
+     "py": 1181,
+     "grid": [
+      703,
+      550
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:4"
+    },
+    {
+     "px": 3088,
+     "py": 1184,
+     "grid": [
+      699,
+      551
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.963955,
+     "lng": 28.645208
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "mai",
+   "name": "MAI",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "maws_shop",
+   "name": "Maws Shop",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:17"
+   ],
+   "positions": [
+    {
+     "px": 2761,
+     "py": 974,
+     "grid": [
+      594,
+      485
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:17"
+    },
+    {
+     "px": 2757,
+     "py": 950,
+     "grid": [
+      593,
+      478
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96473,
+     "lng": 28.644394
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "meat_inc",
+   "name": "Meat Inc",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:27"
+   ],
+   "positions": [
+    {
+     "px": 3035,
+     "py": 964,
+     "grid": [
+      688,
+      482
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:27"
+    },
+    {
+     "px": 3025,
+     "py": 960,
+     "grid": [
+      685,
+      481
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964497,
+     "lng": 28.6453
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 5,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "medical",
+   "name": "Medical",
+   "site_category": "Medical",
+   "kind": "medical",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 3260,
+     "py": 1597,
+     "grid": [
+      744,
+      680
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96292,
+     "lng": 28.64525
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "mina_square",
+   "name": "Mina Square",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "miniso",
+   "name": "Miniso",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:21",
+    "fashion:27"
+   ],
+   "positions": [
+    {
+     "px": 2762,
+     "py": 900,
+     "grid": [
+      597,
+      462
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:21"
+    },
+    {
+     "px": 2782,
+     "py": 904,
+     "grid": [
+      603,
+      464
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:27"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "modish",
+   "name": "Modish",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:12"
+   ],
+   "positions": [
+    {
+     "px": 2686,
+     "py": 973,
+     "grid": [
+      568,
+      485
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:12"
+    },
+    {
+     "px": 2701,
+     "py": 947,
+     "grid": [
+      574,
+      477
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96478,
+     "lng": 28.644197
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "muzeul_planetelor",
+   "name": "Muzeul Planetelor",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [
+    "place:G"
+   ],
+   "positions": [
+    {
+     "px": 2238,
+     "py": 1347,
+     "grid": [
+      401,
+      602
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:G"
+    },
+    {
+     "px": 2093,
+     "py": 1254,
+     "grid": [
+      354,
+      573
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.9646,
+     "lng": 28.6417
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "neovista",
+   "name": "Neovista",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:3"
+   ],
+   "positions": [
+    {
+     "px": 2875,
+     "py": 863,
+     "grid": [
+      637,
+      451
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:3"
+    },
+    {
+     "px": 2860,
+     "py": 851,
+     "grid": [
+      632,
+      447
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964867,
+     "lng": 28.644882
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "nibiru_arena",
+   "name": "Nibiru Arena",
+   "site_category": "Evenimente",
+   "kind": "venue",
+   "legend_numbers": [
+    "place:A"
+   ],
+   "positions": [
+    {
+     "px": 2584,
+     "py": 1622,
+     "grid": [
+      510,
+      688
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:A"
+    },
+    {
+     "px": 2597,
+     "py": 1562,
+     "grid": [
+      517,
+      669
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.963524,
+     "lng": 28.643019
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "nibiru_central_stage",
+   "name": "Nibiru Central Stage",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [
+    "place:B"
+   ],
+   "positions": [
+    {
+     "px": 3208,
+     "py": 683,
+     "grid": [
+      758,
+      395
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:B"
+    },
+    {
+     "px": 3174,
+     "py": 675,
+     "grid": [
+      746,
+      392
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964993,
+     "lng": 28.646189
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "nibiru_space_theater",
+   "name": "Nibiru Space Theater",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2842,
+     "py": 1161,
+     "grid": [
+      615,
+      544
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.9642,
+     "lng": 28.6444
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "nikos_greek_taverna",
+   "name": "Nikos Greek Taverna",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:5"
+   ],
+   "positions": [
+    {
+     "px": 2394,
+     "py": 609,
+     "grid": [
+      480,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:5"
+    },
+    {
+     "px": 2385,
+     "py": 579,
+     "grid": [
+      478,
+      362
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96584,
+     "lng": 28.643614
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "noriel",
+   "name": "Noriel",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:5"
+   ],
+   "positions": [
+    {
+     "px": 3272,
+     "py": 1211,
+     "grid": [
+      761,
+      559
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:5"
+    },
+    {
+     "px": 3249,
+     "py": 1225,
+     "grid": [
+      753,
+      564
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.963734,
+     "lng": 28.64571
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "oppo",
+   "name": "Oppo",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "partner:P"
+   ],
+   "positions": [
+    {
+     "px": 2207,
+     "py": 908,
+     "grid": [
+      405,
+      465
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:P"
+    },
+    {
+     "px": 2235,
+     "py": 873,
+     "grid": [
+      416,
+      454
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965313,
+     "lng": 28.642702
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "padel_court",
+   "name": "Padel Court",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "panadrino",
+   "name": "Panadrino",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:28"
+   ],
+   "positions": [
+    {
+     "px": 3058,
+     "py": 985,
+     "grid": [
+      696,
+      489
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:28"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "parc_de_distractii",
+   "name": "Parc de distracții",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [
+    "place:F"
+   ],
+   "positions": [
+    {
+     "px": 2071,
+     "py": 549,
+     "grid": [
+      371,
+      353
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:F"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "parking_1",
+   "name": "Parking 1",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "parking_2",
+   "name": "Parking 2",
+   "site_category": "Info & servicii",
+   "kind": "service",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "party_shop",
+   "name": "Party Shop",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:15"
+   ],
+   "positions": [
+    {
+     "px": 2731,
+     "py": 952,
+     "grid": [
+      584,
+      479
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:15"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "pendul",
+   "name": "Pendul",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "pick_up_coffee",
+   "name": "Pick Up Coffee",
+   "site_category": "Cafea",
+   "kind": "coffee",
+   "legend_numbers": [
+    "food:50"
+   ],
+   "positions": [
+    {
+     "px": 2997,
+     "py": 1044,
+     "grid": [
+      673,
+      507
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:50"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "pizza_mafia",
+   "name": "Pizza Mafia",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:17",
+    "food:17"
+   ],
+   "positions": [
+    {
+     "px": 1699,
+     "py": 691,
+     "grid": [
+      238,
+      397
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:17"
+    },
+    {
+     "px": 2409,
+     "py": 891,
+     "grid": [
+      475,
+      460
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:17"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "pizza_vibe",
+   "name": "Pizza Vibe",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:4"
+   ],
+   "positions": [
+    {
+     "px": 2352,
+     "py": 609,
+     "grid": [
+      465,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:4"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "poarta_acces_1",
+   "name": "Poarta Acces 1",
+   "site_category": "Intrări",
+   "kind": "entrance",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "poarta_acces_2",
+   "name": "Poarta Acces 2",
+   "site_category": "Intrări",
+   "kind": "entrance",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "pokka",
+   "name": "Pokka",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:31"
+   ],
+   "positions": [
+    {
+     "px": 3082,
+     "py": 1008,
+     "grid": [
+      703,
+      496
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:31"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "porc",
+   "name": "PORC",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "fashion:1"
+   ],
+   "positions": [
+    {
+     "px": 2431,
+     "py": 760,
+     "grid": [
+      487,
+      419
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:1"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "pure_vibe",
+   "name": "Pure Vibe",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:30"
+   ],
+   "positions": [
+    {
+     "px": 3027,
+     "py": 1004,
+     "grid": [
+      684,
+      495
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:30"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "rebound_island",
+   "name": "Rebound Island",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "red_bull",
+   "name": "Red Bull",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:U",
+    "partner:U",
+    "partner:U"
+   ],
+   "positions": [
+    {
+     "px": 2069,
+     "py": 772,
+     "grid": [
+      362,
+      422
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    },
+    {
+     "px": 2403,
+     "py": 1283,
+     "grid": [
+      460,
+      582
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    },
+    {
+     "px": 3271,
+     "py": 1141,
+     "grid": [
+      763,
+      538
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "redbull",
+   "name": "RedBull",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:U",
+    "partner:U",
+    "partner:U"
+   ],
+   "positions": [
+    {
+     "px": 2069,
+     "py": 772,
+     "grid": [
+      362,
+      422
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    },
+    {
+     "px": 2403,
+     "py": 1283,
+     "grid": [
+      460,
+      582
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    },
+    {
+     "px": 3271,
+     "py": 1141,
+     "grid": [
+      763,
+      538
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:U"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "reina",
+   "name": "Reina",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:24"
+   ],
+   "positions": [
+    {
+     "px": 2952,
+     "py": 848,
+     "grid": [
+      664,
+      446
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:24"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "republica_pljeskavica",
+   "name": "Republica Pljeskavica",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:48"
+   ],
+   "positions": [
+    {
+     "px": 1742,
+     "py": 623,
+     "grid": [
+      255,
+      376
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:48"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ring_toss",
+   "name": "Ring Toss",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "roata_panoramica",
+   "name": "Roata Panoramică",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [
+    "place:H"
+   ],
+   "positions": [
+    {
+     "px": 2011,
+     "py": 889,
+     "grid": [
+      338,
+      459
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:H"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ruby",
+   "name": "Ruby",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:33"
+   ],
+   "positions": [
+    {
+     "px": 3037,
+     "py": 1117,
+     "grid": [
+      684,
+      530
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:33"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "scena_01",
+   "name": "Scena 01",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "sea_you_noodles",
+   "name": "Sea You Noodles",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:13"
+   ],
+   "positions": [
+    {
+     "px": 2856,
+     "py": 610,
+     "grid": [
+      639,
+      372
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:13"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "secret_fashion_society",
+   "name": "Secret Fashion Society",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:10"
+   ],
+   "positions": [
+    {
+     "px": 2642,
+     "py": 959,
+     "grid": [
+      553,
+      481
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:10"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "shaormeria_baneasa",
+   "name": "Shaormeria Baneasa",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:16"
+   ],
+   "positions": [
+    {
+     "px": 2591,
+     "py": 746,
+     "grid": [
+      543,
+      414
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:16"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "signature",
+   "name": "Signature by G",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:11"
+   ],
+   "positions": [
+    {
+     "px": 2664,
+     "py": 959,
+     "grid": [
+      561,
+      481
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:11"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "sombrero",
+   "name": "Sombrero",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:43"
+   ],
+   "positions": [
+    {
+     "px": 2579,
+     "py": 996,
+     "grid": [
+      530,
+      492
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:43"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "soundwaves_tattoo",
+   "name": "Soundwaves Tattoo",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [
+    "place:M"
+   ],
+   "positions": [
+    {
+     "px": 3100,
+     "py": 1083,
+     "grid": [
+      707,
+      519
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:M"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "southside",
+   "name": "Southside",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:24"
+   ],
+   "positions": [
+    {
+     "px": 2692,
+     "py": 891,
+     "grid": [
+      573,
+      460
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:24"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "splendid_chicken",
+   "name": "Splendid Chicken",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:8"
+   ],
+   "positions": [
+    {
+     "px": 2591,
+     "py": 609,
+     "grid": [
+      548,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:8"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "sprite",
+   "name": "Sprite",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "partner:L"
+   ],
+   "positions": [
+    {
+     "px": 2040,
+     "py": 827,
+     "grid": [
+      351,
+      440
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:L"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "stay_fit",
+   "name": "Stay Fit",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [
+    "partner:T"
+   ],
+   "positions": [
+    {
+     "px": 2425,
+     "py": 1183,
+     "grid": [
+      471,
+      551
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:T"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "taco_bell",
+   "name": "Taco Bell",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:21"
+   ],
+   "positions": [
+    {
+     "px": 2801,
+     "py": 857,
+     "grid": [
+      611,
+      449
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:21"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "tacobell",
+   "name": "TacoBell",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:21"
+   ],
+   "positions": [
+    {
+     "px": 2801,
+     "py": 857,
+     "grid": [
+      611,
+      449
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:21"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "takis",
+   "name": "Takis",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "partner:N"
+   ],
+   "positions": [
+    {
+     "px": 2081,
+     "py": 892,
+     "grid": [
+      362,
+      460
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:N"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "tanz_coffee",
+   "name": "Tanz Coffee",
+   "site_category": "Cafea",
+   "kind": "coffee",
+   "legend_numbers": [
+    "food:51"
+   ],
+   "positions": [
+    {
+     "px": 2807,
+     "py": 894,
+     "grid": [
+      612,
+      460
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:51"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "texas_bbq",
+   "name": "Texas BBQ",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:26"
+   ],
+   "positions": [
+    {
+     "px": 2994,
+     "py": 888,
+     "grid": [
+      677,
+      459
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:26"
+    }
+   ],
+   "has_position": true,
+   "menu_research": {
+    "items": 4,
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "the_bus",
+   "name": "The Bus",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "place:T"
+   ],
+   "positions": [
+    {
+     "px": 2100,
+     "py": 1009,
+     "grid": [
+      365,
+      496
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "place:T"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "the_food_story",
+   "name": "The Food Story",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:12"
+   ],
+   "positions": [
+    {
+     "px": 2808,
+     "py": 609,
+     "grid": [
+      622,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:12"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "the_fool",
+   "name": "The Fool",
+   "site_category": "Entertainment",
+   "kind": "entertainment",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "transalpina",
+   "name": "Transalpina",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:46"
+   ],
+   "positions": [
+    {
+     "px": 2771,
+     "py": 1002,
+     "grid": [
+      596,
+      494
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:46"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "treevi_bao_house",
+   "name": "Treevi/Bao House",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:11"
+   ],
+   "positions": [
+    {
+     "px": 2754,
+     "py": 609,
+     "grid": [
+      604,
+      371
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:11"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "trenta_pizza",
+   "name": "Trenta Pizza",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:15"
+   ],
+   "positions": [
+    {
+     "px": 2526,
+     "py": 733,
+     "grid": [
+      521,
+      410
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:15"
+    },
+    {
+     "px": 2527,
+     "py": 720,
+     "grid": [
+      522,
+      406
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96542,
+     "lng": 28.643915
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "trenulet",
+   "name": "Trenuleț",
+   "site_category": "Activități",
+   "kind": "activity",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "tuborg",
+   "name": "Tuborg",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2415,
+     "py": 1081,
+     "grid": [
+      471,
+      519
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964718,
+     "lng": 28.643044
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "urban_braids",
+   "name": "Urban Braids",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 2751,
+     "py": 950,
+     "grid": [
+      591,
+      478
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964737,
+     "lng": 28.644365
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ursus_beer_garden_bar",
+   "name": "Ursus Beer Garden Bar",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "ursus_beer_station",
+   "name": "Ursus Beer Station",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 3064,
+     "py": 1152,
+     "grid": [
+      692,
+      541
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964043,
+     "lng": 28.645178
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ursus_cooler",
+   "name": "Ursus Cooler",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:A"
+   ],
+   "positions": [
+    {
+     "px": 2230,
+     "py": 761,
+     "grid": [
+      418,
+      419
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:A"
+    },
+    {
+     "px": 2247,
+     "py": 729,
+     "grid": [
+      425,
+      409
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96562,
+     "lng": 28.642931
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "ursus_remix",
+   "name": "Ursus Remix",
+   "site_category": "Nightlife",
+   "kind": "bar",
+   "legend_numbers": [
+    "partner:C"
+   ],
+   "positions": [
+    {
+     "px": 3271,
+     "py": 1044,
+     "grid": [
+      767,
+      507
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:C"
+    },
+    {
+     "px": 3246,
+     "py": 1107,
+     "grid": [
+      756,
+      527
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964,
+     "lng": 28.645855
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "vafe_obraznice",
+   "name": "Vafe Obraznice",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:29"
+   ],
+   "positions": [
+    {
+     "px": 2996,
+     "py": 1012,
+     "grid": [
+      673,
+      497
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:29"
+    },
+    {
+     "px": 2990,
+     "py": 1017,
+     "grid": [
+      671,
+      499
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964394,
+     "lng": 28.645098
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "velo",
+   "name": "Velo",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "partner:Q"
+   ],
+   "positions": [
+    {
+     "px": 2169,
+     "py": 792,
+     "grid": [
+      396,
+      429
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "partner:Q"
+    },
+    {
+     "px": 2207,
+     "py": 745,
+     "grid": [
+      411,
+      414
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96562,
+     "lng": 28.64278
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "vending_machines",
+   "name": "Vending machines",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 3000,
+     "py": 620,
+     "grid": [
+      688,
+      375
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965256,
+     "lng": 28.64567
+    },
+    {
+     "px": 3259,
+     "py": 1674,
+     "grid": [
+      741,
+      704
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96275,
+     "lng": 28.64514
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "vending_machines_2",
+   "name": "Vending Machines",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [],
+   "positions": [
+    {
+     "px": 3000,
+     "py": 620,
+     "grid": [
+      688,
+      375
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.965256,
+     "lng": 28.64567
+    },
+    {
+     "px": 3259,
+     "py": 1674,
+     "grid": [
+      741,
+      704
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.96275,
+     "lng": 28.64514
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "vip_zone",
+   "name": "VIP Zone",
+   "site_category": "Evenimente",
+   "kind": "venue",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "vitium_burgers",
+   "name": "Vitium Burgers",
+   "site_category": "Mâncare",
+   "kind": "food",
+   "legend_numbers": [
+    "food:37"
+   ],
+   "positions": [
+    {
+     "px": 3010,
+     "py": 1181,
+     "grid": [
+      672,
+      550
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "food:37"
+    },
+    {
+     "px": 2996,
+     "py": 1193,
+     "grid": [
+      667,
+      554
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964005,
+     "lng": 28.644886
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "waves",
+   "name": "Waves",
+   "site_category": "Beauty",
+   "kind": "beauty",
+   "legend_numbers": [
+    "fashion:18"
+   ],
+   "positions": [
+    {
+     "px": 2811,
+     "py": 971,
+     "grid": [
+      611,
+      485
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:18"
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  },
+  {
+   "id": "wc",
+   "name": "WC",
+   "site_category": "Toalete",
+   "kind": "toilets",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "wc_1",
+   "name": "WC 1",
+   "site_category": "Toalete",
+   "kind": "toilets",
+   "legend_numbers": [],
+   "positions": [],
+   "has_position": false,
+   "menu_research": null
+  },
+  {
+   "id": "young_rich_white",
+   "name": "Young Rich White",
+   "site_category": "Shopping",
+   "kind": "shop",
+   "legend_numbers": [
+    "fashion:6"
+   ],
+   "positions": [
+    {
+     "px": 2529,
+     "py": 959,
+     "grid": [
+      514,
+      481
+     ],
+     "source": "official_map_2026_legend",
+     "legend": "fashion:6"
+    },
+    {
+     "px": 2550,
+     "py": 944,
+     "grid": [
+      522,
+      476
+     ],
+     "source": "nibiru_site_coordinates",
+     "lat": 43.964912,
+     "lng": 28.643684
+    }
+   ],
+   "has_position": true,
+   "menu_research": null
+  }
+ ],
+ "partners": [
+  {
+   "id": "ursus_cooler",
+   "name": "URSUS COOLER",
+   "on_map": true,
+   "legend_labels": [
+    "A"
+   ],
+   "positions": [
+    {
+     "px": 2230,
+     "py": 761,
+     "grid": [
+      418,
+      419
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "ursus_sports_bar",
+   "name": "URSUS SPORTS BAR",
+   "on_map": true,
+   "legend_labels": [
+    "B"
+   ],
+   "positions": [
+    {
+     "px": 2349,
+     "py": 763,
+     "grid": [
+      459,
+      420
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "ursus_remix",
+   "name": "URSUS REMIX",
+   "on_map": true,
+   "legend_labels": [
+    "C"
+   ],
+   "positions": [
+    {
+     "px": 3271,
+     "py": 1044,
+     "grid": [
+      767,
+      507
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "lidl",
+   "name": "LIDL",
+   "on_map": true,
+   "legend_labels": [
+    "D"
+   ],
+   "positions": [
+    {
+     "px": 2147,
+     "py": 960,
+     "grid": [
+      383,
+      481
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "magazin_lidl",
+   "name": "MAGAZIN LIDL",
+   "on_map": true,
+   "legend_labels": [
+    "E"
+   ],
+   "positions": [
+    {
+     "px": 3344,
+     "py": 842,
+     "grid": [
+      799,
+      444
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "coca_cola",
+   "name": "COCA COLA",
+   "on_map": true,
+   "legend_labels": [
+    "F"
+   ],
+   "positions": [
+    {
+     "px": 1843,
+     "py": 976,
+     "grid": [
+      278,
+      486
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "glo_hilo_join_the_circle",
+   "name": "GLO HILO JOIN THE CIRCLE",
+   "on_map": true,
+   "legend_labels": [
+    "G"
+   ],
+   "positions": [
+    {
+     "px": 2402,
+     "py": 1507,
+     "grid": [
+      452,
+      652
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "bt",
+   "name": "BT",
+   "on_map": true,
+   "legend_labels": [
+    "H"
+   ],
+   "positions": [
+    {
+     "px": 1994,
+     "py": 1001,
+     "grid": [
+      329,
+      494
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "emag",
+   "name": "EMAG",
+   "on_map": true,
+   "legend_labels": [
+    "J"
+   ],
+   "positions": [
+    {
+     "px": 2006,
+     "py": 796,
+     "grid": [
+      340,
+      430
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "essence",
+   "name": "ESSENCE",
+   "on_map": true,
+   "legend_labels": [
+    "K"
+   ],
+   "positions": [
+    {
+     "px": 1987,
+     "py": 837,
+     "grid": [
+      332,
+      443
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "sprite",
+   "name": "SPRITE",
+   "on_map": true,
+   "legend_labels": [
+    "L"
+   ],
+   "positions": [
+    {
+     "px": 2040,
+     "py": 827,
+     "grid": [
+      351,
+      440
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "bump_app",
+   "name": "BUMP APP",
+   "on_map": true,
+   "legend_labels": [
+    "M"
+   ],
+   "positions": [
+    {
+     "px": 2109,
+     "py": 857,
+     "grid": [
+      373,
+      449
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "takis",
+   "name": "TAKIS",
+   "on_map": true,
+   "legend_labels": [
+    "N"
+   ],
+   "positions": [
+    {
+     "px": 2081,
+     "py": 892,
+     "grid": [
+      362,
+      460
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "bumbu",
+   "name": "BUMBU",
+   "on_map": true,
+   "legend_labels": [
+    "O"
+   ],
+   "positions": [
+    {
+     "px": 2154,
+     "py": 901,
+     "grid": [
+      387,
+      463
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "oppo",
+   "name": "OPPO",
+   "on_map": true,
+   "legend_labels": [
+    "P"
+   ],
+   "positions": [
+    {
+     "px": 2207,
+     "py": 908,
+     "grid": [
+      405,
+      465
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "velo",
+   "name": "VELO",
+   "on_map": true,
+   "legend_labels": [
+    "Q"
+   ],
+   "positions": [
+    {
+     "px": 2169,
+     "py": 792,
+     "grid": [
+      396,
+      429
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "head_and_shoulders_old_spice",
+   "name": "HEAD & SHOULDERS + OLD SPICE",
+   "on_map": true,
+   "legend_labels": [
+    "R"
+   ],
+   "positions": [
+    {
+     "px": 2218,
+     "py": 818,
+     "grid": [
+      412,
+      437
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "jagermeister",
+   "name": "JAGERMEISTER",
+   "on_map": true,
+   "legend_labels": [
+    "S"
+   ],
+   "positions": [
+    {
+     "px": 2412,
+     "py": 1135,
+     "grid": [
+      468,
+      536
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "stay_fit",
+   "name": "STAY FIT",
+   "on_map": true,
+   "legend_labels": [
+    "T"
+   ],
+   "positions": [
+    {
+     "px": 2425,
+     "py": 1183,
+     "grid": [
+      471,
+      551
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "red_bull",
+   "name": "RED BULL",
+   "on_map": true,
+   "legend_labels": [
+    "U",
+    "U",
+    "U"
+   ],
+   "positions": [
+    {
+     "px": 2069,
+     "py": 772,
+     "grid": [
+      362,
+      422
+     ]
+    },
+    {
+     "px": 2403,
+     "py": 1283,
+     "grid": [
+      460,
+      582
+     ]
+    },
+    {
+     "px": 3271,
+     "py": 1141,
+     "grid": [
+      763,
+      538
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "kent",
+   "name": "KENT",
+   "on_map": true,
+   "legend_labels": [
+    "V"
+   ],
+   "positions": [
+    {
+     "px": 2846,
+     "py": 1189,
+     "grid": [
+      616,
+      553
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "promotors",
+   "name": "PROMOTORS",
+   "on_map": true,
+   "legend_labels": [
+    "Y"
+   ],
+   "positions": [
+    {
+     "px": 2924,
+     "py": 882,
+     "grid": [
+      653,
+      457
+     ]
+    }
+   ],
+   "source": "official_map_2026_legend"
+  },
+  {
+   "id": "5_to_go",
+   "name": "5 to Go",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "bump",
+   "name": "Bump",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "fanbox",
+   "name": "Fanbox",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "fashion_days",
+   "name": "Fashion Days",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "head_and_shoulders",
+   "name": "Head & Shoulders",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "klintensiv",
+   "name": "Klintensiv",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "loto_romanesc",
+   "name": "Loto Românesc",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "mastercard",
+   "name": "Mastercard",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "old_spice",
+   "name": "Old Spice",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "orange",
+   "name": "Orange",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "provincia",
+   "name": "Provincia",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "samus",
+   "name": "Samus",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "transalpina",
+   "name": "Transalpina",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "ursus",
+   "name": "Ursus",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  },
+  {
+   "id": "viva_chips",
+   "name": "Viva Chips",
+   "on_map": false,
+   "legend_labels": [],
+   "positions": [],
+   "source": "nibiru_site_partner_logos"
+  }
+ ],
+ "facilities": [
+  {
+   "id": "fac_entrance_0",
+   "kind": "entrance",
+   "name": "ACCES RAPID",
+   "px": 1565,
+   "py": 513,
+   "grid": [
+    198,
+    341
+   ]
+  },
+  {
+   "id": "fac_entrance_1",
+   "kind": "entrance",
+   "name": "ACCES RAPID",
+   "px": 3383,
+   "py": 1873,
+   "grid": [
+    777,
+    766
+   ]
+  },
+  {
+   "id": "fac_toilets_2",
+   "kind": "toilets",
+   "name": "TOALETA",
+   "px": 1617,
+   "py": 715,
+   "grid": [
+    209,
+    405
+   ]
+  },
+  {
+   "id": "fac_toilets_3",
+   "kind": "toilets",
+   "name": "TOALETA",
+   "px": 2928,
+   "py": 601,
+   "grid": [
+    664,
+    369
+   ]
+  },
+  {
+   "id": "fac_toilets_4",
+   "kind": "toilets",
+   "name": "TOALETA",
+   "px": 2786,
+   "py": 1490,
+   "grid": [
+    585,
+    647
+   ]
+  },
+  {
+   "id": "fac_bar_5",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2136,
+   "py": 551,
+   "grid": [
+    393,
+    353
+   ]
+  },
+  {
+   "id": "fac_bar_6",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2210,
+   "py": 591,
+   "grid": [
+    417,
+    366
+   ]
+  },
+  {
+   "id": "fac_bar_7",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2286,
+   "py": 616,
+   "grid": [
+    442,
+    374
+   ]
+  },
+  {
+   "id": "fac_bar_8",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 1678,
+   "py": 737,
+   "grid": [
+    229,
+    411
+   ]
+  },
+  {
+   "id": "fac_bar_9",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 1837,
+   "py": 736,
+   "grid": [
+    284,
+    411
+   ]
+  },
+  {
+   "id": "fac_bar_10",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2313,
+   "py": 771,
+   "grid": [
+    446,
+    422
+   ]
+  },
+  {
+   "id": "fac_bar_11",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2254,
+   "py": 989,
+   "grid": [
+    419,
+    490
+   ]
+  },
+  {
+   "id": "fac_bar_12",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2392,
+   "py": 1068,
+   "grid": [
+    463,
+    515
+   ]
+  },
+  {
+   "id": "fac_bar_13",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2359,
+   "py": 1296,
+   "grid": [
+    444,
+    586
+   ]
+  },
+  {
+   "id": "fac_bar_14",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2425,
+   "py": 1427,
+   "grid": [
+    462,
+    627
+   ]
+  },
+  {
+   "id": "fac_bar_15",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2421,
+   "py": 1601,
+   "grid": [
+    455,
+    681
+   ]
+  },
+  {
+   "id": "fac_bar_16",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2751,
+   "py": 1589,
+   "grid": [
+    569,
+    678
+   ]
+  },
+  {
+   "id": "fac_bar_17",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3011,
+   "py": 697,
+   "grid": [
+    689,
+    399
+   ]
+  },
+  {
+   "id": "fac_bar_18",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3195,
+   "py": 881,
+   "grid": [
+    746,
+    456
+   ]
+  },
+  {
+   "id": "fac_bar_19",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2760,
+   "py": 956,
+   "grid": [
+    594,
+    480
+   ]
+  },
+  {
+   "id": "fac_bar_20",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2960,
+   "py": 953,
+   "grid": [
+    663,
+    479
+   ]
+  },
+  {
+   "id": "fac_bar_21",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3092,
+   "py": 1146,
+   "grid": [
+    702,
+    539
+   ]
+  },
+  {
+   "id": "fac_bar_22",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3038,
+   "py": 1236,
+   "grid": [
+    680,
+    567
+   ]
+  },
+  {
+   "id": "fac_bar_23",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 2845,
+   "py": 1250,
+   "grid": [
+    613,
+    572
+   ]
+  },
+  {
+   "id": "fac_bar_24",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3275,
+   "py": 1099,
+   "grid": [
+    766,
+    524
+   ]
+  },
+  {
+   "id": "fac_bar_25",
+   "kind": "bar",
+   "name": "BAR",
+   "px": 3224,
+   "py": 1287,
+   "grid": [
+    742,
+    583
+   ]
+  },
+  {
+   "id": "fac_top_up_26",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 1806,
+   "py": 487,
+   "grid": [
+    282,
+    333
+   ]
+  },
+  {
+   "id": "fac_top_up_27",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 1829,
+   "py": 489,
+   "grid": [
+    290,
+    334
+   ]
+  },
+  {
+   "id": "fac_top_up_28",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 1855,
+   "py": 492,
+   "grid": [
+    298,
+    335
+   ]
+  },
+  {
+   "id": "fac_top_up_29",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 1878,
+   "py": 490,
+   "grid": [
+    306,
+    334
+   ]
+  },
+  {
+   "id": "fac_top_up_30",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 2885,
+   "py": 678,
+   "grid": [
+    647,
+    393
+   ]
+  },
+  {
+   "id": "fac_top_up_31",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 2909,
+   "py": 677,
+   "grid": [
+    655,
+    393
+   ]
+  },
+  {
+   "id": "fac_top_up_32",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 2938,
+   "py": 675,
+   "grid": [
+    665,
+    392
+   ]
+  },
+  {
+   "id": "fac_top_up_33",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 2962,
+   "py": 678,
+   "grid": [
+    673,
+    393
+   ]
+  },
+  {
+   "id": "fac_top_up_34",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 2415,
+   "py": 1308,
+   "grid": [
+    463,
+    590
+   ]
+  },
+  {
+   "id": "fac_top_up_35",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 3266,
+   "py": 956,
+   "grid": [
+    768,
+    480
+   ]
+  },
+  {
+   "id": "fac_top_up_36",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 3196,
+   "py": 1371,
+   "grid": [
+    730,
+    609
+   ]
+  },
+  {
+   "id": "fac_top_up_37",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 3200,
+   "py": 1407,
+   "grid": [
+    730,
+    621
+   ]
+  },
+  {
+   "id": "fac_top_up_38",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 3205,
+   "py": 1458,
+   "grid": [
+    730,
+    637
+   ]
+  },
+  {
+   "id": "fac_top_up_39",
+   "kind": "top_up",
+   "name": "TOP-UP",
+   "px": 3209,
+   "py": 1487,
+   "grid": [
+    730,
+    646
+   ]
+  },
+  {
+   "id": "fac_help_desk_40",
+   "kind": "help_desk",
+   "name": "HELP DESK",
+   "px": 3255,
+   "py": 987,
+   "grid": [
+    763,
+    490
+   ]
+  },
+  {
+   "id": "fac_deposit_41",
+   "kind": "deposit",
+   "name": "SISTEM DE GARANTIE",
+   "px": 3298,
+   "py": 897,
+   "grid": [
+    781,
+    461
+   ]
+  },
+  {
+   "id": "fac_deposit_42",
+   "kind": "deposit",
+   "name": "SISTEM DE GARANTIE",
+   "px": 3441,
+   "py": 913,
+   "grid": [
+    830,
+    466
+   ]
+  },
+  {
+   "id": "fac_medical_43",
+   "kind": "medical",
+   "name": "SPITAL",
+   "px": 1604,
+   "py": 953,
+   "grid": [
+    196,
+    479
+   ]
+  },
+  {
+   "id": "fac_medical_44",
+   "kind": "medical",
+   "name": "SPITAL",
+   "px": 3089,
+   "py": 600,
+   "grid": [
+    719,
+    369
+   ]
+  },
+  {
+   "id": "fac_medical_45",
+   "kind": "medical",
+   "name": "SPITAL",
+   "px": 2406,
+   "py": 1337,
+   "grid": [
+    459,
+    599
+   ]
+  },
+  {
+   "id": "fac_medical_46",
+   "kind": "medical",
+   "name": "SPITAL",
+   "px": 3236,
+   "py": 1570,
+   "grid": [
+    737,
+    672
+   ]
+  },
+  {
+   "id": "fac_medical_47",
+   "kind": "medical",
+   "name": "CARAVANA CU MEDICI",
+   "px": 3241,
+   "py": 1403,
+   "grid": [
+    744,
+    619
+   ]
+  },
+  {
+   "id": "fac_locker_48",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 1673,
+   "py": 573,
+   "grid": [
+    233,
+    360
+   ]
+  },
+  {
+   "id": "fac_locker_49",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 1688,
+   "py": 573,
+   "grid": [
+    238,
+    360
+   ]
+  },
+  {
+   "id": "fac_locker_50",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 1704,
+   "py": 573,
+   "grid": [
+    244,
+    360
+   ]
+  },
+  {
+   "id": "fac_locker_51",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 3175,
+   "py": 1836,
+   "grid": [
+    707,
+    755
+   ]
+  },
+  {
+   "id": "fac_locker_52",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 3189,
+   "py": 1836,
+   "grid": [
+    711,
+    755
+   ]
+  },
+  {
+   "id": "fac_locker_53",
+   "kind": "locker",
+   "name": "LOCKER - FANBOX",
+   "px": 3204,
+   "py": 1836,
+   "grid": [
+    717,
+    755
+   ]
+  },
+  {
+   "id": "fac_tickets_54",
+   "kind": "tickets",
+   "name": "BILETE",
+   "px": 3253,
+   "py": 1872,
+   "grid": [
+    732,
+    766
+   ]
+  },
+  {
+   "id": "fac_tickets_55",
+   "kind": "tickets",
+   "name": "BILETE",
+   "px": 3281,
+   "py": 1878,
+   "grid": [
+    742,
+    768
+   ]
+  },
+  {
+   "id": "fac_atm_56",
+   "kind": "atm",
+   "name": "ATM",
+   "px": 1978,
+   "py": 626,
+   "grid": [
+    336,
+    377
+   ]
+  },
+  {
+   "id": "fac_atm_57",
+   "kind": "atm",
+   "name": "ATM",
+   "px": 3210,
+   "py": 1526,
+   "grid": [
+    729,
+    658
+   ]
+  },
+  {
+   "id": "fac_police_58",
+   "kind": "police",
+   "name": "MAI",
+   "px": 1804,
+   "py": 609,
+   "grid": [
+    277,
+    371
+   ]
+  },
+  {
+   "id": "fac_police_59",
+   "kind": "police",
+   "name": "MAI",
+   "px": 3266,
+   "py": 1634,
+   "grid": [
+    745,
+    692
+   ]
+  },
+  {
+   "id": "fac_vip_60",
+   "kind": "vip",
+   "name": "ZONE VIP",
+   "px": 2398,
+   "py": 1545,
+   "grid": [
+    449,
+    664
+   ]
+  },
+  {
+   "id": "fac_vip_61",
+   "kind": "vip",
+   "name": "ZONE VIP",
+   "px": 2762,
+   "py": 1538,
+   "grid": [
+    575,
+    662
+   ]
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "lm_A",
+   "label": "A",
+   "name": "NIBIRU ARENA",
+   "px": 2584,
+   "py": 1622,
+   "grid": [
+    510,
+    688
+   ]
+  },
+  {
+   "id": "lm_B",
+   "label": "B",
+   "name": "NIBIRU CENTRAL STAGE",
+   "px": 3208,
+   "py": 683,
+   "grid": [
+    758,
+    395
+   ]
+  },
+  {
+   "id": "lm_C",
+   "label": "C",
+   "name": "BERARIA NIBIRU by URSUS",
+   "px": 1772,
+   "py": 730,
+   "grid": [
+    262,
+    409
+   ]
+  },
+  {
+   "id": "lm_D",
+   "label": "D",
+   "name": "THE FOOL STAND-UP COMEDY",
+   "px": 2940,
+   "py": 1299,
+   "grid": [
+    644,
+    587
+   ]
+  },
+  {
+   "id": "lm_E",
+   "label": "E",
+   "name": "HYPE PLAY",
+   "px": 3038,
+   "py": 1407,
+   "grid": [
+    674,
+    621
+   ]
+  },
+  {
+   "id": "lm_F",
+   "label": "F",
+   "name": "PARC DE DISTRACTII",
+   "px": 2071,
+   "py": 549,
+   "grid": [
+    371,
+    353
+   ]
+  },
+  {
+   "id": "lm_G",
+   "label": "G",
+   "name": "MUZEUL PLANETELOR",
+   "px": 2238,
+   "py": 1347,
+   "grid": [
+    401,
+    602
+   ]
+  },
+  {
+   "id": "lm_H",
+   "label": "H",
+   "name": "ROATA PANORAMICA",
+   "px": 2011,
+   "py": 889,
+   "grid": [
+    338,
+    459
+   ]
+  },
+  {
+   "id": "lm_I",
+   "label": "I",
+   "name": "NIBIRU SPACE THEATRE",
+   "px": 2870,
+   "py": 1075,
+   "grid": [
+    628,
+    517
+   ]
+  },
+  {
+   "id": "lm_J",
+   "label": "J",
+   "name": "TIROLIANA LIDL",
+   "px": 2368,
+   "py": 1167,
+   "grid": [
+    452,
+    546
+   ]
+  },
+  {
+   "id": "lm_K",
+   "label": "K",
+   "name": "INTERNET CAFE: ARYO GAMING / NO NAME LOUNGE",
+   "px": 3034,
+   "py": 1045,
+   "grid": [
+    685,
+    508
+   ]
+  },
+  {
+   "id": "lm_L",
+   "label": "L",
+   "name": "EXPO REPTILE",
+   "px": 1977,
+   "py": 1099,
+   "grid": [
+    319,
+    524
+   ]
+  },
+  {
+   "id": "lm_M",
+   "label": "M",
+   "name": "SOUNDWAVES TATTOO",
+   "px": 3100,
+   "py": 1083,
+   "grid": [
+    707,
+    519
+   ]
+  },
+  {
+   "id": "lm_N",
+   "label": "N",
+   "name": "CODITE AFRO by NAZRA",
+   "px": 2787,
+   "py": 974,
+   "grid": [
+    603,
+    485
+   ]
+  },
+  {
+   "id": "lm_O",
+   "label": "O",
+   "name": "TEREN DE BASKET by BT",
+   "px": 2311,
+   "py": 825,
+   "grid": [
+    444,
+    439
+   ]
+  },
+  {
+   "id": "lm_P",
+   "label": "P",
+   "name": "TERENURI DE PADEL by LIDL",
+   "px": 2414,
+   "py": 829,
+   "grid": [
+    479,
+    440
+   ]
+  },
+  {
+   "id": "lm_Q",
+   "label": "Q",
+   "name": "ROLLER RINK by ENERGY GAMES",
+   "px": 1746,
+   "py": 1014,
+   "grid": [
+    243,
+    498
+   ]
+  },
+  {
+   "id": "lm_R",
+   "label": "R",
+   "name": "ECLIPSE MUSIC SPOT",
+   "px": 2643,
+   "py": 905,
+   "grid": [
+    555,
+    464
+   ]
+  },
+  {
+   "id": "lm_S",
+   "label": "S",
+   "name": "DOMENIILE MITROI",
+   "px": 2252,
+   "py": 618,
+   "grid": [
+    431,
+    374
+   ]
+  },
+  {
+   "id": "lm_T",
+   "label": "T",
+   "name": "THE BUS",
+   "px": 2100,
+   "py": 1009,
+   "grid": [
+    365,
+    496
+   ]
+  },
+  {
+   "id": "lm_V",
+   "label": "V",
+   "name": "PIATETA NIBIRU",
+   "px": 2802,
+   "py": 1127,
+   "grid": [
+    603,
+    533
+   ]
+  }
+ ]
+}

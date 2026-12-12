@@ -1,5 +1,20 @@
 # Pana — Frontend (Mobile app)
 
+## 🌙 Night box, 12 Dec 2026 (map rework done, uncommitted)
+
+Done (see `docs/MAP_UPDATE_2026-12-12.md`): walkway routes 2D + 3D, official 2D map offline, full-screen landscape, emergency mode, NIBIRU places layer, readable 3D labels.
+
+- [ ] Commit the map work on `feat/mobile` after Bogdan reviews it (use `git diff -w`: line endings were normalised).
+- [ ] Run on a real iPhone + Android in Expo Go: landscape rotation, WebView 3D labels and route, emergency mode.
+- [x] Bundle three.js into `webviewHtml.ts` (no CDN) so 3D works offline on phones (`npm run build:three-webview`).
+- [x] Wallet: by-category shows all 4 categories in fixed order **with zeros**; expenses show the **vendor name**.
+- [x] My Plan timeline in the Wallet (Darius added `currentPlan` / `savePlan` and "Save to My Plan").
+- [x] `components/voice/VoiceRecorder.tsx` (Darius). [ ] Still send the G4 clip.
+- [x] Night Poster layout in our colours: Line-up page, generated artist art, wallet graphs, departure board, ticker, motion.
+- [ ] Social feed (Instagram/TikTok) once Bogdan has an endpoint; real artist photos once David clears rights.
+- [ ] Run everything on a real phone.
+
+
 **MAP.md role:** Agent 1 — Mobile & Design System · **Branch:** `feat/mobile`
 **Read first:** `MAP.md` §2 (design system, stack, voice rules), §3.1 (mobile tree), §5 (API), §6.6 (cards), §7 (offline/adapter), §8.1.1 (Android emulator preview in VS Code), §8.3, boot prompt §9.1. Overview: [ARCHITECTURE.md §2.1](../ARCHITECTURE.md#21-mobile-app-pana--mobile).
 

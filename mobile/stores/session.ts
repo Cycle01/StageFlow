@@ -3,7 +3,8 @@ import { bundledPack } from '../services/api';
 import { writeCache } from '../services/storage';
 import type { Persona, SessionSettings } from '../types/api';
 
-export type MapTarget = { id: string; kind: 'zone' | 'vendor' | 'poi' };
+/** 'official' = a place, partner, facility or help point from the official NIBIRU map layer (data/nibiru_places.generated.json, data/emergencyStaff.ts). */
+export type MapTarget = { id: string; kind: 'zone' | 'vendor' | 'poi' | 'official' };
 const defaultPersona = bundledPack.personas.find((persona) => persona.id === process.env.EXPO_PUBLIC_DEFAULT_PERSONA_ID)
   ?? bundledPack.personas[0];
 export const defaultSettings = (persona: Persona): SessionSettings => ({
@@ -24,6 +25,9 @@ interface SessionStore {
   zonePicker: boolean;
   mapTarget: MapTarget | null;
   toast: string | null;
+  /** Emergency mode: the map dims, shows exit routes and help staff; set by the AI, the Emergency screen or the map. */
+  emergency: boolean;
+  setEmergency: (on: boolean) => void;
   chooseZone: (id: string) => void;
   choosePersona: (persona: Persona) => void;
   toggleOffline: () => void;
@@ -44,6 +48,8 @@ export const useSession = create<SessionStore>((set, get) => ({
   zonePicker: false,
   mapTarget: null,
   toast: null,
+  emergency: false,
+  setEmergency: (on) => set({ emergency: on }),
   chooseZone: (id) => {
     set({ zoneId: id, zonePicker: false });
     void writeCache('zone_id', id);

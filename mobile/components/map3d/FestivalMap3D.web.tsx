@@ -18,6 +18,10 @@ export function FestivalMap3D({
   onSelect,
   focus,
   onFallback,
+  emergency = null,
+  fill,
+  onFullscreen,
+  fullscreenIcon = 'maximize-2',
 }: FestivalMap3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<Map3DController | null>(null);
@@ -29,8 +33,8 @@ export function FestivalMap3D({
   const [ready, setReady] = useState(false);
 
   const overlayState = useMemo(
-    () => buildOverlayState(data, zoneId, highlightStages, route),
-    [data, zoneId, highlightStages, route],
+    () => buildOverlayState(data, zoneId, highlightStages, route, emergency),
+    [data, zoneId, highlightStages, route, emergency],
   );
   const latestOverlayRef = useRef(overlayState);
   latestOverlayRef.current = overlayState;
@@ -89,10 +93,10 @@ export function FestivalMap3D({
   }, [focus]);
 
   return (
-    <View style={styles.viewport}>
+    <View style={[styles.viewport, fill ? styles.fill : styles.card]}>
       <div
         ref={containerRef}
-        aria-label="Litoral Nights 3D venue map"
+        aria-label="NIBIRU 3D venue map"
         style={{ width: '100%', height: '100%', position: 'relative' }}
       />
       {!ready && (
@@ -112,11 +116,26 @@ export function FestivalMap3D({
         </Glass>
       </View>
       <Glass style={styles.controls} intensity={32}>
+        {onFullscreen && (
+          <Pressable
+            onPress={onFullscreen}
+            accessibilityRole="button"
+            accessibilityLabel={fullscreenIcon === 'maximize-2' ? 'Full-screen map' : 'Exit full screen'}
+            style={[styles.control, styles.divider, { borderTopWidth: 0 }]}
+          >
+            {({ pressed }) => (
+              <>
+                <LiquidFill pressed={pressed} />
+                <Icon name={fullscreenIcon} size={18} />
+              </>
+            )}
+          </Pressable>
+        )}
         <Pressable
           onPress={() => controllerRef.current?.zoomBy(0.75)}
           accessibilityRole="button"
           accessibilityLabel="Zoom in 3D map"
-          style={styles.control}
+          style={[styles.control, onFullscreen ? styles.divider : null]}
         >
           {({ pressed }) => (
             <>
@@ -147,7 +166,7 @@ export function FestivalMap3D({
           {({ pressed }) => (
             <>
               <LiquidFill pressed={pressed} />
-              <Icon name="maximize-2" size={17} />
+              <Icon name="rotate-ccw" size={17} />
             </>
           )}
         </Pressable>
@@ -158,13 +177,11 @@ export function FestivalMap3D({
 
 const styles = StyleSheet.create({
   viewport: {
-    aspectRatio: 1,
     overflow: 'hidden',
     backgroundColor: color.canvas,
-    borderWidth: 1,
-    borderColor: '#FFEAF54A',
-    borderRadius: radius.lg,
   },
+  card: { aspectRatio: 0.8, borderWidth: 1, borderColor: '#FFEAF54A', borderRadius: radius.lg },
+  fill: { flex: 1 },
   loader: {
     backgroundColor: '#100810CC',
     alignItems: 'center',

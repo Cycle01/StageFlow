@@ -1,0 +1,877 @@
+{
+ "source": "https://nibiru.net/harta (saved page, 12 Dec 2026)",
+ "note": "Place list of the official NIBIRU map widget, name + category exactly as listed. Positions are in map3d/data/official_points.json (legend numbers on the 2026 map image) and map3d/data/nibiru_venue.json stands (site coordinates).",
+ "count": 174,
+ "places": [
+  {
+   "name": "5 to Go",
+   "site_category": "Cafea",
+   "listed_times": 2
+  },
+  {
+   "name": "Alibaba",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Altos",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "American Ice Cream",
+   "site_category": "Mâncare",
+   "listed_times": 2
+  },
+  {
+   "name": "Art Area",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Aryo Gaming / No Name Lounge",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "ASAP Lidl",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "August Rumenit",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "B10 · Redbull",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 01",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 02",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 03",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 05",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 06",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 08",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 09",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 10",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 11",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 12",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 13",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 14",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 15",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "BAR 16 · VIP",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Barner",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Basketball",
+   "site_category": "Activități",
+   "listed_times": 2
+  },
+  {
+   "name": "Basketball Court",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "BBQ Mafia",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Beer Garden",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Blockbuster Line",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Bogas",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Book Zone",
+   "site_category": "Cafea",
+   "listed_times": 1
+  },
+  {
+   "name": "Boutique Sweets",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "BT",
+   "site_category": "Info & servicii",
+   "listed_times": 1
+  },
+  {
+   "name": "Bulevard Doner",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Bumbu",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Bump",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Burgerini",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Burgr Factory",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Bus Stop",
+   "site_category": "Info & servicii",
+   "listed_times": 1
+  },
+  {
+   "name": "Buzz Over",
+   "site_category": "Medical",
+   "listed_times": 1
+  },
+  {
+   "name": "Camping",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Cannoleria",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Cartofisserie",
+   "site_category": "Mâncare",
+   "listed_times": 2
+  },
+  {
+   "name": "Cocktail bar + Kiss FM",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Codite Afro by Nazra",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "Colours Islands",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Cort Medical",
+   "site_category": "Medical",
+   "listed_times": 1
+  },
+  {
+   "name": "Dabo",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Daiana Dines",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Domeniile Mitroi",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Domeniile Ostrov",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Domino's",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Dooz",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Eat Here Donuts",
+   "site_category": "Mâncare",
+   "listed_times": 2
+  },
+  {
+   "name": "Eau Dubai",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "Emag",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Energy Games Roller Rink",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Enterprise",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Essence",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "Famous Waffles",
+   "site_category": "Mâncare",
+   "listed_times": 2
+  },
+  {
+   "name": "FDA",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Flash Art",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Florăria Dahlia",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Fly Tower",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Galactic Popcorn",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Girl Code",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Gold Baklava",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Grim",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Gyros",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Hamza",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Head&Shoulders + Old Spice",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Help Desk",
+   "site_category": "Info & servicii",
+   "listed_times": 1
+  },
+  {
+   "name": "Hook a Duck",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "House of Glo",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Hype Play",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "ICE Concept",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Ikaria",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Jagermeister",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Japanos",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "KAF",
+   "site_category": "Cafea",
+   "listed_times": 1
+  },
+  {
+   "name": "Kamalion",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Kent",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "KFC",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Kranz",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Krust",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "La Bâlci",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "La Mici",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Lainer",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Le Jambon",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "LIDL",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "LIDL Tower #1",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "LIDL Tower #2",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Lobster Pot Line",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Lotto",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Love Beach",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Macaroni",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Made by Society",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "MAI",
+   "site_category": "Info & servicii",
+   "listed_times": 2
+  },
+  {
+   "name": "Maws Shop",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Meat Inc",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Medical",
+   "site_category": "Medical",
+   "listed_times": 1
+  },
+  {
+   "name": "Mina Square",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Miniso",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Modish",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Muzeul Planetelor",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Neovista",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Nibiru Arena",
+   "site_category": "Evenimente",
+   "listed_times": 1
+  },
+  {
+   "name": "Nibiru Central Stage",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Nibiru Space Theater",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Nikos Greek Taverna",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Noriel",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Oppo",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Padel Court",
+   "site_category": "Activități",
+   "listed_times": 2
+  },
+  {
+   "name": "Panadrino",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Parc de distracții",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Parking 1",
+   "site_category": "Info & servicii",
+   "listed_times": 1
+  },
+  {
+   "name": "Parking 2",
+   "site_category": "Info & servicii",
+   "listed_times": 1
+  },
+  {
+   "name": "Party Shop",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Pendul",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Pick Up Coffee",
+   "site_category": "Cafea",
+   "listed_times": 1
+  },
+  {
+   "name": "Pizza Mafia",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Pizza Vibe",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Poarta Acces 1",
+   "site_category": "Intrări",
+   "listed_times": 1
+  },
+  {
+   "name": "Poarta Acces 2",
+   "site_category": "Intrări",
+   "listed_times": 1
+  },
+  {
+   "name": "Pokka",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "PORC",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Pure Vibe",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Rebound Island",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Red Bull",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "RedBull",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Reina",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Republica Pljeskavica",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Ring Toss",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Roata Panoramică",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Ruby",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Scena 01",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Sea You Noodles",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Secret Fashion Society",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Shaormeria Baneasa",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Signature by G",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Sombrero",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Soundwaves Tattoo",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "Southside",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Splendid Chicken",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Sprite",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Stay Fit",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Taco Bell",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "TacoBell",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Takis",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Tanz Coffee",
+   "site_category": "Cafea",
+   "listed_times": 1
+  },
+  {
+   "name": "Texas BBQ",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "The Bus",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "The Food Story",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "The Fool",
+   "site_category": "Entertainment",
+   "listed_times": 1
+  },
+  {
+   "name": "Transalpina",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Treevi/Bao House",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Trenta Pizza",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Trenuleț",
+   "site_category": "Activități",
+   "listed_times": 1
+  },
+  {
+   "name": "Tuborg",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Urban Braids",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "Ursus Beer Garden Bar",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Ursus Beer Station",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Ursus Cooler",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Ursus Remix",
+   "site_category": "Nightlife",
+   "listed_times": 1
+  },
+  {
+   "name": "Vafe Obraznice",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Velo",
+   "site_category": "Shopping",
+   "listed_times": 1
+  },
+  {
+   "name": "Vending machines",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Vending Machines",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "VIP Zone",
+   "site_category": "Evenimente",
+   "listed_times": 1
+  },
+  {
+   "name": "Vitium Burgers",
+   "site_category": "Mâncare",
+   "listed_times": 1
+  },
+  {
+   "name": "Waves",
+   "site_category": "Beauty",
+   "listed_times": 1
+  },
+  {
+   "name": "WC",
+   "site_category": "Toalete",
+   "listed_times": 1
+  },
+  {
+   "name": "WC 1",
+   "site_category": "Toalete",
+   "listed_times": 1
+  },
+  {
+   "name": "Young Rich White",
+   "site_category": "Shopping",
+   "listed_times": 1
+  }
+ ]
+}

@@ -32,10 +32,10 @@ export function Label({ variant = 'body', tint = color.text, style, ...props }: 
   return <Text {...props} style={[type[variant], { color: tint }, style]} />;
 }
 
+/** Flat ink card (Night Poster layout). A tint draws a 3 px colour bar along the top edge. */
 export function Card({ children, style, tint }: { children: ReactNode; style?: StyleProp<ViewStyle>; tint?: string }) {
   return <View style={[styles.card, style]}>
-    <LinearGradient colors={[tint ? tint + '25' : '#FFEAF514', '#FFEAF503']}
-      start={{ x: 0, y: 0 }} end={{ x: 0.88, y: 1 }} pointerEvents="none" style={StyleSheet.absoluteFill} />
+    {tint && <View pointerEvents="none" style={[styles.cardBar, { backgroundColor: tint }]} />}
     {children}
   </View>;
 }
@@ -119,8 +119,7 @@ export function Panel({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[styles.panel, style]}>
     <LinearGradient colors={[color.panelTop, color.panelBottom]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }}
       pointerEvents="none" style={StyleSheet.absoluteFill} />
-    <LinearGradient colors={[color.accent + '4A', color.accent + '00']} start={{ x: 1, y: 0 }} end={{ x: 0.4, y: 0.65 }}
-      pointerEvents="none" style={StyleSheet.absoluteFill} />
+    <View pointerEvents="none" style={[styles.cardBar, { backgroundColor: color.accent, height: 4 }]} />
     {children}
   </View>;
 }
@@ -134,9 +133,8 @@ export function Pill({ children, tint = color.textMuted, icon }: { children: Rea
 
 export function Chip({ title, selected, onPress }: { title: string; selected: boolean; onPress: () => void }) {
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} style={styles.chipHit}>
-    {({ pressed }) => <View style={[styles.chip, selected && styles.selectedRim]}>
-      <LiquidFill tone={selected ? 'selected' : 'quiet'} pressed={pressed} />
-      <Label variant="caption" tint={selected ? color.text : color.textMuted}>{title}</Label>
+    {({ pressed }) => <View style={[styles.chip, selected && styles.chipOn, pressed && styles.pressed]}>
+      <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} style={selected && styles.strong}>{title}</Label>
     </View>}
   </Pressable>;
 }
@@ -148,10 +146,10 @@ export function Segments<Value extends string>({ options, value, onChange }: {
     {options.map((option) => {
       const selected = value === option.value;
       return <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected }}
-        onPress={() => onChange(option.value)} style={[styles.segment, selected && styles.selectedRim]}>
+        onPress={() => onChange(option.value)} style={[styles.segment, selected && styles.chipOn]}>
         {({ pressed }) => <>
-          {(selected || pressed) && <LiquidFill tone={selected ? 'selected' : 'quiet'} pressed={pressed} />}
-          <Label variant="caption" tint={selected ? color.text : color.textMuted} numberOfLines={1}>{option.label}</Label>
+          {!selected && pressed && <LiquidFill pressed />}
+          <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} numberOfLines={1} style={selected && styles.strong}>{option.label}</Label>
         </>}
       </Pressable>;
     })}
@@ -169,11 +167,10 @@ export function Action({ title, label, icon, onPress, secondary, disabled, style
 }) {
   return <Pressable
     accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => [styles.action, !secondary && styles.selectedRim, style, pressed && styles.pressed, disabled && styles.disabled]}
+    style={({ pressed }) => [styles.action, secondary ? styles.actionGhost : styles.actionSolid, style, pressed && styles.pressed, disabled && styles.disabled]}
   >
-    {({ pressed }) => <>
-      <LiquidFill tone={secondary ? 'quiet' : 'accent'} pressed={pressed} />
-      {icon && <Icon name={icon} size={19} tint={secondary ? color.text : color.onAccent} />}
+    {() => <>
+      {icon && <Icon name={icon} size={18} tint={secondary ? color.text : color.onAccent} />}
       <Label variant="caption" tint={secondary ? color.text : color.onAccent} style={styles.actionLabel}>{title}</Label>
     </>}
   </Pressable>;
@@ -236,36 +233,42 @@ export const ui = StyleSheet.create({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.canvas },
   screenContent: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.lg },
-  card: { padding: space.lg, gap: 12, backgroundColor: color.glass, overflow: 'hidden',
-    borderRadius: radius.md, borderWidth: 1, borderColor: color.hairline, borderTopColor: '#FFEAF539' },
+  card: { padding: space.lg, gap: 12, backgroundColor: color.surface, overflow: 'hidden',
+    borderRadius: radius.md, borderWidth: 1, borderColor: color.hairline },
+  cardBar: { position: 'absolute', left: 0, right: 0, top: 0, height: 3 },
   glass: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: color.hairline, borderTopColor: '#FFEAF540' },
   titleBar: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  round: { ...liquidRim, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  panel: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: color.accent2 + '55', padding: space.xl },
+  round: { ...liquidRim, width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  panel: { overflow: 'hidden', borderRadius: radius.lg, borderWidth: 1, borderColor: color.accent2 + '33', padding: space.xl },
   footer: { position: 'absolute', left: space.xl, right: space.xl },
   intro: { minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: 14, paddingBottom: 8 },
-  introIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  segments: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
+  introIcon: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  segments: { flexDirection: 'row', borderRadius: radius.md, padding: 4, gap: 4 },
   segment: { flex: 1, minHeight: 48, paddingHorizontal: 12, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center',
     ...liquidRim, borderColor: 'transparent', borderTopColor: 'transparent', borderBottomColor: 'transparent' },
   pill: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, paddingHorizontal: 12,
     paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1 },
   chipHit: { minHeight: 48, justifyContent: 'center', maxWidth: '100%' },
-  chip: { ...liquidRim, minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill },
+  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
+    borderWidth: 1, borderColor: color.hairline, backgroundColor: color.surface },
+  chipOn: { backgroundColor: color.accent, borderColor: color.accent },
+  strong: { fontFamily: 'Inter_700' },
   selectedRim: { borderColor: color.accent + '88', borderTopColor: color.accent + 'AA', borderBottomColor: color.accent + '66' },
-  action: { ...liquidRim, minHeight: 52, paddingVertical: 10, paddingHorizontal: 20, borderRadius: radius.pill, gap: 8,
+  action: { minHeight: 50, paddingVertical: 10, paddingHorizontal: 18, borderRadius: radius.pill, gap: 8, overflow: 'hidden',
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { fontFamily: 'Inter_600', fontSize: 15, textAlign: 'center' },
+  actionSolid: { backgroundColor: color.accent },
+  actionGhost: { borderWidth: 1.5, borderColor: color.accent2 + '66', backgroundColor: 'transparent' },
+  actionLabel: { fontFamily: 'Inter_700', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase', textAlign: 'center' },
   disabled: { opacity: 0.45 },
-  pressed: { transform: [{ scale: 0.98 }] },
+  pressed: { transform: [{ scale: 0.96 }], opacity: 0.9 },
   iconHit: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
-  iconFace: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+  iconFace: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
     ...liquidRim },
   modal: { flex: 1, backgroundColor: '#0B050A80', alignItems: 'center', justifyContent: 'flex-end' },
   sheet: { maxWidth: 540, width: '100%', maxHeight: Platform.OS === 'web' ? '80%' : '75%',
     borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderWidth: 1, overflow: 'hidden',
     borderColor: '#FFEAF540', backgroundColor: '#22101F70', paddingHorizontal: space.xl },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8 },
-  sheetHandle: { width: 36, height: 4, marginTop: 10, alignSelf: 'center', borderRadius: radius.pill, backgroundColor: '#FFFFFF4D' },
+  sheetHandle: { width: 36, height: 4, marginTop: 10, alignSelf: 'center', borderRadius: radius.round, backgroundColor: '#FFFFFF4D' },
   sheetContent: { gap: space.md },
 });
