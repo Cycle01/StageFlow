@@ -1,9 +1,14 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
+import { placePhoto } from '../../data/placePhotos';
 import { STAFF_STYLE } from '../../data/emergencyStaff';
 import { localTime } from '../../services/clock';
+import { brandForPlace, crowdEstimate, FOOD_CATEGORIES, useCrowdQueue } from '../../services/foodDirectory';
+import { formatRon } from '../../services/offline/foodFilter';
+import { BrandBadge } from '../ui/BrandBadge';
 import { openMenu } from '../../services/navigation';
+import { EMERGENCY_KINDS } from '../../selectors/map';
 import { useSession } from '../../stores/session';
 import { color, queueColor, radius } from '../../theme/tokens';
 import { Action, Card, Chip, Icon, IconButton, Label, Panel, Pill, ui } from '../ui/primitives';
@@ -14,7 +19,7 @@ type Model = ReturnType<typeof useMapModel>;
 const KIND_LABEL: Record<string, string> = {
   food: 'Food · official stand', coffee: 'Coffee', bar: 'Bar', shop: 'Shop', beauty: 'Beauty', activity: 'Activity',
   entertainment: 'Entertainment', venue: 'Venue', medical: 'Medical', toilets: 'Toilets', entrance: 'Entrance', service: 'Service',
-  partner: 'Partner', police: 'Police (MAI)', help_desk: 'Help desk', atm: 'ATM', top_up: 'Top-up point', locker: 'Lockers',
+  partner: 'Partner', sport: 'Sport court', lidl: 'Lidl', police: 'Police (MAI)', help_desk: 'Help desk', atm: 'ATM', top_up: 'Top-up point', locker: 'Lockers',
   tickets: 'Tickets', vip: 'VIP zone', deposit: 'Cup deposit', fire: 'Fire crew', steward: 'Stewards', medic: 'Medical',
 };
 
@@ -40,8 +45,9 @@ export function RouteCard({ model, compact }: { model: Model; compact?: boolean 
 
 export function EmergencyPanel({ model, compact }: { model: Model; compact?: boolean }) {
   const { emergency, pack, live } = model;
-  const { showToast, setEmergency } = useSession();
+  const { showToast, setEmergency, setEmergencyKind } = useSession();
   if (!emergency) return null;
+  const primary = emergency.primary;
   const broadcast = live.emergency?.active ? live.emergency : null;
   const liveStaff = (live.staff ?? []).length > 0;
   const exit = emergency.exits[0];
@@ -57,12 +63,23 @@ export function EmergencyPanel({ model, compact }: { model: Model; compact?: boo
       <Label variant="displayMd" tint={color.crimson}>{broadcast.title}</Label>
       {!!broadcast.body && <Label variant="caption">{broadcast.body}</Label>}
     </View>}
-    {exit && <View style={{ gap: 4 }}>
-      <Label variant="displayMd">Nearest exit: {exit.name}</Label>
+    {!broadcast && <View style={{ gap: 6 }}>
+      <Label variant="caption" tint={color.textMuted}>What's happening?</Label>
+      <View style={ui.wrap}>
+        {EMERGENCY_KINDS.map((item) => <Chip key={item.value} title={`${item.icon} ${item.label}`} selected={emergency.kind === item.value}
+          onPress={() => { setEmergencyKind(item.value); void Haptics.selectionAsync().catch(() => {}); }} />)}
+      </View>
+    </View>}
+    {primary && <View style={{ gap: 4 }}>
+      <Label variant="micro" tint={color.crimson}>{primary.label}</Label>
+      <Label variant="displayMd">{primary.name}</Label>
       <Label variant="caption" tint={color.textMuted}>
-        {exit.walk ? `${exit.walk.metres} m` : ''}{exit.minutes != null ? ` · about ${exit.minutes} min` : ''} · follow the red line
+        {primary.metres != null ? `${primary.metres} m · about ${Math.max(1, Math.round(primary.metres / 70))} min` : ''} · follow the red line
       </Label>
     </View>}
+    {exit && !primary?.exit && !compact && <Label variant="caption" tint={color.textMuted}>
+      If you need to leave: {exit.name}{exit.walk ? ` · ${exit.walk.metres} m` : ''} (green dashed line)
+    </Label>}
     {!compact && <View style={ui.wrap}>
       {helpers.map((item) => <Pill key={item.id} tint={STAFF_STYLE[item.kind].tint}>{STAFF_STYLE[item.kind].label} · {item.distanceMetres} m</Pill>)}
     </View>}
@@ -83,9 +100,40 @@ export function EmergencyPanel({ model, compact }: { model: Model; compact?: boo
 export function PlacePanel({ model, compact }: { model: Model; compact?: boolean }) {
   const { pin, point, vendor, poi, official, zone, queue, offer, stage, pinRoute, offline, ui: mapUi, startRoute } = model;
   const { chooseZone, showToast } = useSession();
+  const reports = useCrowdQueue((state) => state.reports);
   if (!pin || !point) return null;
   const close = () => mapUi.set({ pin: null });
+  const brand = official && ['food', 'coffee', 'bar'].includes(official.kind) ? brandForPlace(official.id) : null;
+  if (brand) {
+    const crowd = crowdEstimate(reports[brand.id]);
+    return <Panel style={[styles.place, compact && styles.compact]}>
+      <View style={[ui.row, { gap: 12 }]}>
+        <BrandBadge brand={brand} size={compact ? 40 : 50} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label style={styles.placeName} numberOfLines={1}>{brand.name}</Label>
+          <Label variant="caption" tint={color.textMuted}>{FOOD_CATEGORIES[brand.category].emoji} {FOOD_CATEGORIES[brand.category].label}
+            {brand.price_min != null ? ` · from ${formatRon(brand.price_min)}` : ''}</Label>
+        </View>
+        <IconButton icon="x" label="Close" tint={color.textMuted} onPress={close} />
+      </View>
+      <View style={ui.wrap}>
+        <Pill tint={crowd ? queueColor[crowd.level] : color.textMuted} icon="users">{crowd ? `${crowd.minutes} min queue` : 'No queue reports yet'}</Pill>
+        {pinRoute && <Pill tint={color.cyan}>{walkText(pinRoute)}</Pill>}
+      </View>
+      {!compact && brand.menu.slice(0, 3).map((item) => <View key={item.id} style={ui.between}>
+        <Label variant="caption" style={{ flex: 1 }} numberOfLines={1}>{item.name}</Label>
+        <Label variant="caption" tint={color.accent}>{formatRon(item.price_bani)}</Label>
+      </View>)}
+      <View style={ui.row}>
+        <Action title="Menu" icon="book-open" style={{ flex: 1 }} onPress={() => { close(); openMenu(brand.id); }} />
+        <Action title="Route" icon="navigation" secondary style={{ flex: 1 }} disabled={!pinRoute} onPress={() => startRoute(pin)} />
+        <Action title="Queue" icon="users" secondary style={{ flex: 1 }} onPress={() => mapUi.set({ crowdId: brand.id })} />
+      </View>
+    </Panel>;
+  }
+  const photo = placePhoto(point.name);
   return <Panel style={[styles.place, compact && styles.compact]}>
+    {photo && !compact && <Image source={photo} style={styles.placePhoto} resizeMode="cover" accessibilityIgnoresInvertColors />}
     <View style={ui.between}>
       <View style={{ flex: 1, gap: 4 }}>
         <Label style={styles.placeName} numberOfLines={2}>{point.name}</Label>
@@ -129,6 +177,7 @@ const styles = StyleSheet.create({
   routeDot: { width: 34, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   emergency: { gap: 10, borderColor: color.crimson + '99' },
   place: { gap: 12, borderRadius: radius.md },
+  placePhoto: { width: '100%', height: 130, borderRadius: radius.sm },
   placeName: { fontFamily: 'Inter_700', fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: color.text },
   // Full-screen map: panels float over the map, so they are solid to stay readable.
   compact: { padding: 12, gap: 8, backgroundColor: '#1A1020F2' },

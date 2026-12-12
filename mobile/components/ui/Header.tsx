@@ -52,7 +52,8 @@ export function StackHeader({ title, onBack }: { title: string; onBack: () => vo
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
     paddingLeft: 24, paddingRight: 16, minHeight: 64 },
-  stackHeader: { minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, backgroundColor: color.canvas },
+  // Transparent: the screen's own gradient shows through, so there is no dark band behind Back.
+  stackHeader: { minHeight: 54, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, backgroundColor: 'transparent' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, flexShrink: 0 },
   mark: { width: 40, height: 40, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   logotype: { fontFamily: 'Inter_700', fontSize: 15, letterSpacing: 1.5 },

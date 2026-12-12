@@ -16,6 +16,7 @@ import { Glass, Label } from '../components/ui/primitives';
 import { Atmosphere } from '../components/ui/Atmosphere';
 import { StackHeader } from '../components/ui/Header';
 import { useFestivalSync } from '../services/sync';
+import { useCrowdQueue } from '../services/foodDirectory';
 import { useSession } from '../stores/session';
 import { color, radius } from '../theme/tokens';
 
@@ -44,6 +45,7 @@ export default function RootLayout() {
     Inter_700: Inter_700Bold, Anton_400: Anton_400Regular,
   });
   useFestivalSync();
+  useEffect(() => { void useCrowdQueue.getState().load(); }, []);
   // The full-screen map is landscape: let it use the whole screen instead of the 540 px phone column.
   const pathname = usePathname();
   const framed = width > 540 && pathname !== '/map-fullscreen';
@@ -60,6 +62,7 @@ export default function RootLayout() {
         <Stack screenOptions={{
           header: ({ options, navigation, back }) => <StackHeader title={options.title ?? 'StageFlow'}
             onBack={() => back ? navigation.goBack() : router.replace('/live')} />,
+          headerTransparent: true,
           contentStyle: { backgroundColor: color.canvas },
         }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

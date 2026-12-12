@@ -4,10 +4,11 @@
 import { createElement, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, G, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Defs, G, LinearGradient as SvgLinear, Path, Polyline, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { STAFF_STYLE } from '../../data/emergencyStaff';
 import type { EmergencyVM, MapRoute, OfficialPlace, selectMap } from '../../selectors/map';
+import { brandForPlace } from '../../services/foodDirectory';
 import { gridToPx, type ImagePoint } from '../../services/offline/walkRoute';
 import type { MapTarget } from '../../stores/session';
 import type { Point } from '../../types/api';
@@ -23,6 +24,7 @@ const IW = 3840, IH = 2016;
 const VENUE = { x: 1400, y: 360, w: 2300, h: 1620 };
 const MAX_ZOOM = 9;
 const FONT = Platform.OS === 'web' ? 'Inter_700, system-ui, -apple-system, Segoe UI, sans-serif' : 'Inter_700';
+const DISPLAY = Platform.OS === 'web' ? 'Anton_400, Impact, sans-serif' : 'Anton_400';
 
 export const ROUTE_COLOR = '#2F5BFF';
 /** Emergency exit routes are red so they read as "danger, leave this way" on any background. */
@@ -31,8 +33,37 @@ const OFFICIAL_TINT: Record<string, string> = {
   food: '#FF7A3D', coffee: '#A8703F', bar: '#EC4AA4', shop: '#8B5CF6', beauty: '#E470B2', activity: '#22B268',
   entertainment: '#3F8FE0', venue: '#F6C53C', medical: '#EF4646', toilets: '#12B6C9', entrance: '#F2A133',
   service: '#6B7A90', partner: '#B4669F', police: '#4F8BFF', help_desk: '#45D2FF', atm: '#6B7A90', top_up: '#6B7A90',
-  locker: '#6B7A90', tickets: '#F2A133', vip: '#F6C53C', deposit: '#6B7A90',
+  locker: '#6B7A90', tickets: '#F2A133', vip: '#F6C53C', deposit: '#6B7A90', sport: '#FF7A1A', lidl: '#0050AA',
 };
+const OFFICIAL_GLYPH: Record<string, string> = {
+  shop: 'S', beauty: '✿', activity: '★', entertainment: '★', venue: '♪', medical: '+', toilets: 'WC', entrance: '→',
+  service: 'i', partner: '●', police: 'P', help_desk: 'i', atm: '$', top_up: '₤', locker: 'L', tickets: 'T', vip: 'V',
+  deposit: '♻', sport: '⚽', lidl: 'L', coffee: 'C', bar: 'B', food: 'F',
+};
+
+/** An official place: a brand badge for food, coffee and bars (tap opens its card and menu), a glyph dot otherwise. */
+function OfficialPin({ item, u, active, named, tiny }: { item: OfficialPlace; u: number; active: boolean; named: boolean; tiny: boolean }) {
+  const brand = ['food', 'coffee', 'bar'].includes(item.kind) ? brandForPlace(item.id) : null;
+  const tint = brand?.palette[0] ?? OFFICIAL_TINT[item.kind] ?? '#6B7A90';
+  const r = (brand ? 11 : 8) * (active ? 1.35 : 1);
+  const glyph = brand ? brand.badge.slice(0, 3) : OFFICIAL_GLYPH[item.kind] ?? '•';
+  // Zoomed out: small dots in the place's colour, so the venue stays readable.
+  if (tiny && !active) return <G transform={`scale(${u.toFixed(4)})`}>
+    <Circle r={9} fill="transparent" /><Circle r={3.6} fill={tint} stroke="#FFFFFF" strokeWidth={1.2} />
+  </G>;
+  return <G transform={`scale(${u.toFixed(4)})`}>
+    <Circle r={r + 9} fill="transparent" />
+    {active && <Circle r={r + 6} fill={tint} opacity={0.3} />}
+    <Circle r={r + 1.5} cy={1.5} fill="#0B0B10" opacity={0.3} />
+    <Circle r={r} fill={tint} stroke="#FFFFFF" strokeWidth={2} />
+    <SvgText fontFamily={brand ? DISPLAY : FONT} y={brand ? (glyph.length > 2 ? 3.4 : 4) : 3.6} textAnchor="middle"
+      fontSize={brand ? (glyph.length > 2 ? 8 : 10) : glyph.length > 1 ? 7.5 : 10} fontWeight={brand ? '400' : '800'} fill="#FFFFFF">{glyph}</SvgText>
+    {named && <>
+      <SvgText fontFamily={FONT} y={-r - 6} textAnchor="middle" fontSize={10.5} fontWeight="700" fill="#FFFFFF" stroke="#110A10" strokeWidth={3} strokeLinejoin="round">{item.name}</SvgText>
+      <SvgText fontFamily={FONT} y={-r - 6} textAnchor="middle" fontSize={10.5} fontWeight="700" fill="#FFFFFF">{item.name}</SvgText>
+    </>}
+  </G>;
+}
 const pts = (values: ImagePoint[]) => values.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
 function Marker({ at, label, onSelect, children }: { at: ImagePoint; label: string; onSelect?: () => void; children: ReactNode }) {
@@ -57,8 +88,8 @@ const shortName = (name: string) => (name.length > 20 ? `${name.slice(0, 19)}…
 function vendorBox(mode: 'card' | 'chip', name: string) {
   return mode === 'card' ? { w: 46 + shortName(name).length * 6.3, h: 28 } : { w: 36, h: 20 };
 }
-const zoneText = (zone: { kind: string; name: string }) => (zone.kind === 'stage' ? `♫  ${zone.name}` : zone.name).toUpperCase();
-const zoneWidth = (zone: { kind: string; name: string }) => zoneText(zone).length * 7.2 + 20;
+const zoneText = (zone: { kind: string; name: string }) => zone.name.toUpperCase();
+const zoneWidth = (zone: { kind: string; name: string }) => zoneText(zone).length * 6.6 + (zone.kind === 'stage' ? 34 : 22);
 type Box = [number, number, number, number];
 const overlaps = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -108,6 +139,51 @@ function PoiGlyph({ category, u }: { category: string; u: number }) {
     <Rect x={-w / 2} y={-10 * u} width={w} height={20 * u} rx={10 * u} fill="#FFFFFF" stroke={tint} strokeWidth={2 * u} />
     <SvgText fontFamily={FONT} y={4.5 * u} textAnchor="middle" fontSize={(glyph.length > 1 ? 9.5 : 14) * u} fontWeight="800" fill={tint}>{glyph}</SvgText>
   </>;
+}
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** One sonar ring that grows and fades out, looping; `delay` (0..1) staggers several rings. */
+function Sonar({ u, delay, tint }: { u: number; delay: number; tint: string }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.out(Easing.quad) }), -1, false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const props = useAnimatedProps(() => {
+    const c = (t.value + delay) % 1;
+    return { r: (12 + c * 30) * u, opacity: (1 - c) * 0.6 };
+  });
+  return <AnimatedCircle animatedProps={props} fill="none" stroke={tint} strokeWidth={2.2 * u} />;
+}
+
+/** "You are here": glow, sonar rings, a white puck with a blue-pink gradient core and a small "You" tag. */
+function YouMarker({ at, u }: { at: ImagePoint; u: number }) {
+  return <G transform={`translate(${at.x.toFixed(1)},${at.y.toFixed(1)})`} accessibilityLabel="You are here">
+    <Defs>
+      <RadialGradient id="youGlow" cx="50%" cy="50%" r="50%">
+        <Stop offset="0" stopColor="#6E8CFF" stopOpacity={0.55} /><Stop offset="0.5" stopColor={color.accent} stopOpacity={0.22} />
+        <Stop offset="1" stopColor={color.accent} stopOpacity={0} />
+      </RadialGradient>
+      <RadialGradient id="youCore" cx="38%" cy="32%" r="70%">
+        <Stop offset="0" stopColor="#FFE3F1" /><Stop offset="0.4" stopColor={color.accent} /><Stop offset="1" stopColor={ROUTE_COLOR} />
+      </RadialGradient>
+      <SvgLinear id="youTag" x1="0" y1="0" x2="1" y2="1">
+        <Stop offset="0" stopColor="#5B6BFF" /><Stop offset="1" stopColor={ROUTE_COLOR} />
+      </SvgLinear>
+    </Defs>
+    <Circle r={40 * u} fill="url(#youGlow)" />
+    <Sonar u={u} delay={0} tint="#7F9BFF" />
+    <Sonar u={u} delay={0.5} tint={color.accent} />
+    <Circle r={12.5 * u} fill="#0B0B10" opacity={0.25} cy={1.5 * u} />
+    <Circle r={12 * u} fill="#FFFFFF" />
+    <Circle r={8.6 * u} fill="url(#youCore)" />
+    <Circle r={3 * u} cx={-2.5 * u} cy={-3 * u} fill="#FFFFFF" opacity={0.75} />
+    <G transform={`translate(0,${(-30 * u).toFixed(2)}) scale(${u.toFixed(4)})`}>
+      <Rect x={-20} y={-11} width={40} height={20} rx={10} fill="url(#youTag)" stroke="#FFFFFF" strokeWidth={1.6} />
+      <Path d="M -4 8.5 L 0 13 L 4 8.5 Z" fill={ROUTE_COLOR} />
+      <SvgText fontFamily={FONT} y={3.6} textAnchor="middle" fontSize={10.5} fontWeight="700" fill="#FFFFFF">You</SvgText>
+    </G>
+  </G>;
 }
 
 export interface FestivalMapProps {
@@ -182,13 +258,13 @@ export function FestivalMap({
 
   // Frame a new route so its whole line is visible.
   useEffect(() => {
-    const path = emergency ? emergency.exits[0]?.walk?.px : route?.walk?.px;
+    const path = emergency ? emergency.primary?.walk?.px : route?.walk?.px;
     if (!path?.length || !W) return;
     const xs = path.map((p) => p.x), ys = path.map((p) => p.y);
     const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
     const scale = Math.min(MAX_ZOOM, Math.max(1, Math.min(W * 0.78 / ((box.x1 - box.x0 + 120) * k0), H * 0.7 / ((box.y1 - box.y0 + 120) * k0))));
     centreOn({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }, scale);
-  }, [route?.key, emergency?.exits[0]?.id, W]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [route?.key, emergency?.primary?.id, W]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function zoomBy(factor: number) {
     const v = viewRef.current;
@@ -288,13 +364,10 @@ export function FestivalMap({
 
             {/* Official NIBIRU places layer (stalls, partners, facilities) */}
             {officialList.map((item) => {
-              const tint = OFFICIAL_TINT[item.kind] ?? '#6B7A90';
               const active = isSelected('official', item.id);
               return <Marker key={item.id} at={{ x: item.px, y: item.py }} label={item.name}
                 onSelect={() => onSelect({ kind: 'official', id: item.id })}>
-                <Circle r={14 * u} fill="transparent" />
-                <Circle r={(active ? 7 : 5) * u} fill={tint} stroke="#FFFFFF" strokeWidth={1.8 * u} />
-                {(showOfficialNames || active) && <HaloText y={-9 * u} size={10 * u} u={u}>{item.name}</HaloText>}
+                <OfficialPin item={item} u={u} active={active} named={showOfficialNames || active} tiny={detail < 0.5} />
               </Marker>;
             })}
 
@@ -303,8 +376,9 @@ export function FestivalMap({
 
             {/* Emergency: exit routes, exits and help staff */}
             {emergency && <>
-              {emergency.exits.slice(1).map((exit) => exit.walk && <RouteLine key={exit.id} path={exit.walk.px} u={u * 0.8} core={EMERGENCY_ROUTE} dashed arrows={false} />)}
-              {emergency.exits[0]?.walk && <RouteLine path={emergency.exits[0].walk.px} u={u * 1.15} core={EMERGENCY_ROUTE} />}
+              {/* exits as thin dashed lines (you may need them later); the solid red line goes where help is */}
+              {emergency.exits.filter((exit) => exit.id !== emergency.primary?.id).map((exit) => exit.walk && <RouteLine key={exit.id} path={exit.walk.px} u={u * 0.7} core="#00A85A" dashed arrows={false} />)}
+              {emergency.primary?.walk && <RouteLine path={emergency.primary.walk.px} u={u * 1.15} core={EMERGENCY_ROUTE} />}
               {emergency.exits.map((exit, index) => {
                 const at = gridToPx(exit.point.x, exit.point.y);
                 return <Marker key={exit.id} at={at} label={`Exit: ${exit.name}`}>
@@ -383,9 +457,11 @@ export function FestivalMap({
               return <Marker key={zone.id} at={at} label={zone.name} onSelect={() => onSelect({ kind: 'zone', id: zone.id })}>
                 <G transform={`scale(${u.toFixed(4)})`}>
                   <Path d={`M -6 ${-TIP - 1} L 0 0 L 6 ${-TIP - 1} Z`} fill={hot ? color.accent : stage ? '#110A10' : '#FFFFFF'} />
-                  <Rect x={-width / 2} y={-24 - TIP} width={width} height={24} rx={3} fill={hot ? color.accent : stage ? '#110A10' : '#FFFFFFF2'} stroke={stage ? '#110A10' : '#110A10'} strokeWidth={1.2} />
-                  {stage && <Rect x={-width / 2} y={-3 - TIP} width={width} height={3} fill={hot ? '#110A10' : color.accent} />}
-                  <SvgText fontFamily={FONT} y={-8 - TIP} textAnchor="middle" fontSize={11} fontWeight="900" letterSpacing={0.5}
+                  <Rect x={-width / 2} y={-24 - TIP} width={width} height={24} rx={12} fill={hot ? color.accent : stage ? '#110A10EB' : '#FFFFFFF2'}
+                    stroke={stage ? (hot ? '#FFFFFF' : color.accent2 + '88') : '#110A1033'} strokeWidth={1.2} />
+                  {stage && <Circle cx={-width / 2 + 13} cy={-12 - TIP} r={3.6} fill={hot ? '#110A10' : color.accent} />}
+                  <SvgText fontFamily={stage ? DISPLAY : FONT} x={stage ? 6 : 0} y={-7.5 - TIP} textAnchor="middle" fontSize={stage ? 12.5 : 10.5}
+                    fontWeight={stage ? '400' : '700'} letterSpacing={0.6}
                     fill={hot ? color.onAccent : stage ? '#FFFFFF' : '#110A10'}>{name}</SvgText>
                 </G>
               </Marker>;
@@ -399,10 +475,7 @@ export function FestivalMap({
             </G>}
 
             {/* You are here */}
-            {herePx && <G transform={`translate(${herePx.x.toFixed(1)},${herePx.y.toFixed(1)})`} accessibilityLabel="You are here">
-              <Circle r={26 * u} fill={ROUTE_COLOR} opacity={0.16} />
-              <Circle r={10 * u} fill={ROUTE_COLOR} stroke="#FFFFFF" strokeWidth={3.5 * u} />
-            </G>}
+            {herePx && <YouMarker at={herePx} u={u} />}
           </Svg>
         </Animated.View>}
       </View>

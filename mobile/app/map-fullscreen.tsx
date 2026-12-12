@@ -3,14 +3,14 @@
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { router } from 'expo-router';
 import { useCallback, useEffect } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FestivalMap } from '../components/map/FestivalMap';
 import { EmergencyPanel, PlacePanel, RouteCard } from '../components/map/MapPanels';
 import { useMapModel } from '../components/map/useMapModel';
 import { FestivalMap3D } from '../components/map3d/FestivalMap3D';
-import { Chip, Glass, Icon, Label, LiquidFill } from '../components/ui/primitives';
-import { MAP_FILTERS } from '../selectors/map';
+import { Chip, Glass, HScroll, Icon, Label, LiquidFill } from '../components/ui/primitives';
+import { MAP_FILTER_ICON, MAP_FILTERS } from '../selectors/map';
 import { useSession } from '../stores/session';
 import { color, radius } from '../theme/tokens';
 
@@ -76,11 +76,12 @@ export default function MapFullscreen() {
           {({ pressed }) => <><LiquidFill pressed={pressed} /><Icon name="alert-triangle" size={17} tint={emergency ? color.crimson : color.text} /></>}
         </Pressable>
       </Glass>
-      {!emergency && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow} contentContainerStyle={styles.chips}>
-        {MAP_FILTERS.map((item) => <Chip key={item} title={item} selected={mapUi.filter === item} onPress={() => mapUi.set({ filter: item })} />)}
+      {!emergency && <HScroll style={styles.chipRow} contentContainerStyle={styles.chips}>
+        {MAP_FILTERS.map((item) => <Chip key={item} title={MAP_FILTER_ICON[item] ? `${MAP_FILTER_ICON[item]} ${item}` : item}
+          selected={mapUi.filter === item} onPress={() => mapUi.set({ filter: item, showOfficial: true })} />)}
         <Chip title={mapUi.showOfficial ? 'NIBIRU places ✓' : 'NIBIRU places'} selected={mapUi.showOfficial}
           onPress={() => mapUi.set({ showOfficial: !mapUi.showOfficial })} />
-      </ScrollView>}
+      </HScroll>}
     </View>
 
     <View style={[styles.side, { bottom: Math.max(insets.bottom, 12), left: side.left }]} pointerEvents="box-none">

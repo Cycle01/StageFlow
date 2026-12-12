@@ -115,13 +115,15 @@ function loadVenueModelCached(): Promise<THREE.Group> {
   return cachedGltfPromise;
 }
 
-type LabelKind = 'vendor' | 'chip' | 'stage' | 'poi' | 'here' | 'exit';
+type LabelKind = 'vendor' | 'chip' | 'stage' | 'poi' | 'here' | 'exit' | 'place';
 interface LabelEntry { full: THREE.Sprite; compact?: THREE.Sprite; pinned?: boolean; priority: number }
 // Same label code as the phone WebView (labelTextures.ts), evaluated once here.
-const labelApi = new Function(`${LABEL_JS}; return { sfLabel, sfDeclutter, sfFade };`)() as {
+const labelApi = new Function(`${LABEL_JS}; return { sfLabel, sfDeclutter, sfFade, sfYouMarker, sfYouAnimate };`)() as {
   sfLabel: (kind: LabelKind, options: Record<string, unknown>) => { canvas: HTMLCanvasElement; aspect: number };
   sfDeclutter: (entries: LabelEntry[], camera: THREE.Camera, w: number, h: number, three: typeof THREE, far: boolean) => void;
   sfFade: (entries: LabelEntry[], dt: number) => void;
+  sfYouMarker: (three: typeof THREE, group: THREE.Group, rings: THREE.Mesh[]) => void;
+  sfYouAnimate: (t: number) => void;
 };
 const sfLabel = labelApi.sfLabel;
 
@@ -383,24 +385,8 @@ export async function mountMap3DEngine(
       }
 
       if (zone.isCurrent) {
-        for (let i = 0; i < 2; i += 1) {
-          const pulse = new THREE.Mesh(
-            trackGeo(new THREE.RingGeometry(9, 11.5, 40)),
-            trackMat(new THREE.MeshBasicMaterial({ color: 0x2f5bff, side: THREE.DoubleSide, transparent: true, opacity: 0.7, depthWrite: false })),
-          );
-          pulse.rotation.x = -Math.PI / 2;
-          pulse.position.y = 1.5;
-          pulse.userData = { phaseOffset: i * 0.5 };
-          group.add(pulse);
-          beaconRings.push(pulse);
-        }
-        const dot = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(6, 6, 1.2, 28)), trackMat(new THREE.MeshBasicMaterial({ color: 0x2f5bff })));
-        dot.position.y = 1.6;
-        group.add(dot);
-        const rim = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(8.2, 8.2, 1, 28)), trackMat(new THREE.MeshBasicMaterial({ color: 0xffffff })));
-        rim.position.y = 1.3;
-        group.add(rim);
-        add({ full: group.add(labelSprite('here', {}, H.here, 8)).children.at(-1) as THREE.Sprite, pinned: true, priority: 90 });
+        labelApi.sfYouMarker(THREE, group, beaconRings);
+        add({ full: group.add(labelSprite('here', {}, H.here, 36)).children.at(-1) as THREE.Sprite, pinned: true, priority: 90 });
       }
       overlayGroup.add(group);
     }
@@ -464,6 +450,17 @@ export async function mountMap3DEngine(
       group.add(sprite);
       clickableObjects.push(sprite);
       add({ full: sprite, priority: poi.staff ? 85 : poi.category === 'first_aid' ? 40 : 20 });
+      overlayGroup.add(group);
+    }
+
+    for (const place of state.places ?? []) {
+      const group = new THREE.Group();
+      group.position.set(place.wx, 0, place.wz);
+      const sprite = labelSprite('place', { tint: place.tint, badge: place.badge, brand: place.brand }, H.place, 2);
+      sprite.userData.target = { kind: 'official', id: place.id } satisfies MapTarget;
+      group.add(sprite);
+      clickableObjects.push(sprite);
+      add({ full: sprite, priority: place.brand ? 18 : 10 });
       overlayGroup.add(group);
     }
 
@@ -622,7 +619,8 @@ export async function mountMap3DEngine(
       mat.opacity = (1 - cycle) * 0.85;
     }
 
-    // 4. Current-zone sonar beacon
+    // 4. Current-zone sonar beacon and the floating "you" crystal
+    labelApi.sfYouAnimate(t);
     for (const ring of beaconRings) {
       const offset = (ring.userData?.phaseOffset as number) ?? 0;
       const cycle = (t * 0.75 + offset) % 1;
