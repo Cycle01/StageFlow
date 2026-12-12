@@ -22,7 +22,7 @@
 3. **Fixtures regenerated** from the new `MAP.md` (`shared/fixtures/`). Never hand-edit them: `npm run fixtures:regen` rebuilds them.
 4. **The live DB still has the OLD layout** until David's re-seed. Until then the live `/bootstrap` has old names/coordinates while the fixtures have the new ones. `npm run smoke:api` prints a `WARN` line about it.
 5. **Organizer panel redesigned** (Nibiru palette, on-every-phone ticker, daylight theme). Same API.
-6. **3D map** exists: `map3d/beach_map.glb` / `map3d/beach_map_lite.glb` (optional skin, see `docs/frontend/MAP_TAB.md` §11).
+6. **3D map** is live on `main`: `map3d/beach_map.glb` / `map3d/beach_map_lite.glb` wired into the Map tab (`mobile/components/map3d/`) behind a `2D | 3D` segmented switch (default 2D, top-down Three.js view with holographic shop UI cards, glowing pink routes, and 4 s fallback to 2D; see `docs/frontend/MAP_TAB.md` §11 and `mobile/components/map3d/README.md`).
 7. **Commands** (repo root, after `npm run setup` once):
 
    | Command | Use |
@@ -42,16 +42,17 @@
 
 ## David — database, prompts, QA → full steps in the top box of `docs/tasks/DAVID_infra_data.md`
 
-- [ ] **Re-seed with the NIBIRU layout:** update `supabase/seed/0002_seed_static.sql` and add `supabase/seed/0004_nibiru_layout.sql` (updates for the live DB). Run `0004` and check zones/edges against `MAP.md`. Then tell Bogdan **"re-seeded, restart Railway"**.
-- [ ] After the restart: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` shows 11/11 and **no WARN**.
-- [ ] **Tell the team before you run anything that writes to the shared DB.**
+- [x] **Re-seed with the NIBIRU layout:** update `supabase/seed/0002_seed_static.sql` and add `supabase/seed/0004_nibiru_layout.sql` (updates for the live DB). Run `0004` and check zones/edges against `MAP.md`. Then tell Bogdan **"re-seeded, restart Railway"**.
+- [x] After the restart: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` shows 11/11 and **no WARN**.
+- [x] **Tell the team before you run anything that writes to the shared DB.**
 - [x] Prompts (old names, Gate B, alias line), `QA_CHECKLIST.md` + `DEMO_RUNBOOK.md` numbers, `DECISIONS.md` G6 + D-04: done by Bogdan. Review them, then do QA pass 1 when the AI is live.
 
 ## Pana — mobile → `docs/tasks/PANA_frontend.md` + `docs/frontend/*.md` (updated for NIBIRU)
 
 - [ ] **Switch to live now:** `EXPO_PUBLIC_API_URL=https://stageflow-production-82afcae4.up.railway.app`, with `ENDPOINT_SOURCE` set to live for `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`. Keep `aiChat` / `aiVoice` on mocks.
-- [ ] Re-copy `shared/fixtures/*.json` into `mobile/mocks/` (they changed today). Your Dijkstra parity test must pass against the new `walking_matrix.json` (new reference paths, e.g. `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` = 11 min).
-- [ ] Map: draw the new decorative layers from `MAP.md` §4.2 (sea, beach, camping, venue outline, 21 real walkways, railway), arrays as they are (re-clipped to the grid on 12 Dec evening; if you copied them earlier, copy again). The old rectangle fence is gone.
+- [x] Re-copy `shared/fixtures/*.json` into `mobile/mocks/` (they changed today). Your Dijkstra parity test must pass against the new `walking_matrix.json` (new reference paths, e.g. `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` = 11 min).
+- [x] Map: draw the new decorative layers from `MAP.md` §4.2 (sea, beach, camping, venue outline, 21 real walkways, railway), arrays as they are (re-clipped to the grid on 12 Dec evening; if you copied them earlier, copy again). The old rectangle fence is gone.
+- [x] Optional 3D map view (`mobile/components/map3d/`): `2D | 3D` switch on Map tab (default 2D), top-down Three.js view with holographic shop cards, surge rings, offer badges, beacon, glowing pink route tube, and 4 s fallback to 2D.
 - [ ] **Send Bogdan a 3–5 s `.m4a` clip recorded on the phone** (gate G4). Without it, voice gets cut.
 - [ ] Report any field where live differs from the mock (endpoint, field, expected vs got). Exception: names/coordinates until David's re-seed.
 
@@ -77,7 +78,8 @@
 | Backend core + live/locations/queues/wallet/news/plans/organizer | ✅ deployed, 48 tests |
 | `/food/search`, `/ai/chat`, `/ai/voice` | ⏳ `503` until Darius |
 | `MAP.md` NIBIRU venue + regenerated fixtures (map edge geometry re-clipped) | ✅ |
-| Live DB layout | ⏳ old until David's re-seed |
+| Live DB layout | ✅ NIBIRU re-seed applied (`0004_nibiru_layout.sql`) |
+| Mobile app (`mobile/`) | ✅ Expo SDK 58 app merged (NIBIRU pink redesign, 2D + 3D map, 7 tests passing) |
 | Organizer panel (Nibiru redesign) | ✅ local, Vercel pending |
-| 3D map (`map3d/`) | ✅ GLB models + data |
+| 3D map (`map3d/` + `mobile/components/map3d/`) | ✅ GLB models + optional top-down 3D Map tab view (verified on web) |
 | Mobile page specs (`docs/frontend/`) | ✅ updated for NIBIRU |

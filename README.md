@@ -5,7 +5,7 @@
 > All festival data (LITORAL NIGHTS, artists, vendors, prices, timetables, and queues) is synthetic (`is_demo: true`). StageFlow is not affiliated with any real festival. The venue layout follows the real NIBIRU park in Costinești (public map data, © OpenStreetMap contributors, ODbL).
 
 ## Architecture at a Glance
-- **`mobile/`** — Expo SDK 58 (Expo Go) + TypeScript strict + Zustand + offline Dijkstra & Smart Finder.
+- **`mobile/`** — Expo SDK 58 (Expo Go + web) + TypeScript strict + Zustand + offline Dijkstra & Smart Finder + optional Three.js 3D festival map (`mobile/components/map3d/`).
 - **`backend/`** — Python 3.12 FastAPI monolith (`--workers 1`), `supabase-py`, `google-genai` (single intent call, deterministic solver & capacity-aware ranker).
 - **`organizer-web/`** — React + Vite + Tailwind CSS organizer control panel (surge overrides, flash offers, clock pin, broadcast, load simulation, demo reset).
 - **`supabase/`** — Postgres schema (`0001_schema.sql`), static seed (`0002_seed_static.sql`), and baseline reset (`0003_reset_baseline.sql`).

@@ -47,3 +47,7 @@ Integrity checks (all returned **0** offending rows):
 ## D-04 — Real venue layout (NIBIRU, Costinești)
 - **Decision (12 Dec 2026):** `MAP.md` §4 uses the real NIBIRU festival park layout: zone/POI names, coordinates, the 16 edges and walking minutes come from `map3d/data/mapmd_spec.json` (OpenStreetMap, ODbL, plus the official 2D map). **All ids are unchanged**; menus, prices, lineup and transport times are unchanged.
 - **Consequences:** fixtures regenerated (`npm run fixtures:regen`); the DB needs `supabase/seed/0004_nibiru_layout.sql` (David); old names stay understood as aliases (Darius, `ai/tools.py`).
+
+## D-05 — Optional 3D Map Renderer (Three.js on Web + WebView on Expo Go)
+- **Decision (12 Dec 2026):** Implement the optional 3D Map tab view (`mobile/components/map3d/`) using plain `three` (`GLTFLoader` + `DRACOLoader` + `OrbitControls`) directly on web (`beach_map.glb`) and `react-native-webview` running Three.js on iOS/Android Expo Go (`beach_map_lite.glb`), with the 2D SVG map remaining the default (`2D`) and automatic 4-second fallback.
+- **Rationale:** Both `beach_map.glb` and `beach_map_lite.glb` require `KHR_draco_mesh_compression`, whose decoder needs `WebAssembly` and Web Workers — neither is available in Expo Go's Hermes runtime (`expo-gl`). `react-native-webview` is built into store Expo Go (zero custom native modules) and provides hardware-accelerated WebGL2, WASM Draco decoding, and smooth touch orbit. GLB and Draco decoder binaries are bundled as offline base64 TS modules so no `metro.config.js` edits are needed.
