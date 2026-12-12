@@ -914,7 +914,7 @@ Decorative geometry (grid units, exactly `decorative` in `map3d/data/mapmd_spec.
 | `e13` | `food_east` | `trap_stage` | 3 | |
 | `e14` | `food_east` | `main_stage` | 4 | |
 | `e15` | `gate_b` | `main_stage` | 5 | |
-| `e16` | `gate_b` | `trap_stage` | 5 | Beach promenade along Strada Emil Costinescu |
+| `e16` | `gate_b` | `trap_stage` | 5 | Along Strada Emil Costinescu, east side of the park |
 
 Walking minutes come from the real footpath lengths in `map3d/data/mapmd_spec.json` at 70 m per minute. There is no direct `trap_stage`–`main_stage` edge in the real layout: the two stages connect through `food_east` (`trap_stage > food_east > main_stage`, 7 min).
 
@@ -973,7 +973,7 @@ insert into zone_edges (id, from_zone_id, to_zone_id, walking_minutes, note) val
 ('e13', 'food_east',         'trap_stage',        3, null),
 ('e14', 'food_east',         'main_stage',        4, null),
 ('e15', 'gate_b',            'main_stage',        5, null),
-('e16', 'gate_b',            'trap_stage',        5, 'Beach promenade along Strada Emil Costinescu');
+('e16', 'gate_b',            'trap_stage',        5, 'Along Strada Emil Costinescu, east side of the park');
 
 insert into vendors (id, zone_id, name, category, kind, description, x, y, throughput_people_per_10min, baseline_queue_minutes, prep_minutes) values
 ('street_burger_west', 'food_west',       'Street Burger West',     'food',   'burger_grill',   'Smash burgers and hot dogs off the grill.', 493, 363, 30,  4, 5),
@@ -1239,7 +1239,7 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     {"id": "e13", "from_zone_id": "food_east", "to_zone_id": "trap_stage", "walking_minutes": 3, "note": null},
     {"id": "e14", "from_zone_id": "food_east", "to_zone_id": "main_stage", "walking_minutes": 4, "note": null},
     {"id": "e15", "from_zone_id": "gate_b", "to_zone_id": "main_stage", "walking_minutes": 5, "note": null},
-    {"id": "e16", "from_zone_id": "gate_b", "to_zone_id": "trap_stage", "walking_minutes": 5, "note": "Beach promenade along Strada Emil Costinescu"}
+    {"id": "e16", "from_zone_id": "gate_b", "to_zone_id": "trap_stage", "walking_minutes": 5, "note": "Along Strada Emil Costinescu, east side of the park"}
   ],
   "pois": [
     {"id": "water_central", "zone_id": "hydration_central", "name": "Water Point Central Plaza", "category": "water", "x": 471, "y": 519},
@@ -2185,7 +2185,7 @@ Reset does, in order: delete all rows of `queue_reports`, `organizer_overrides`,
 | Sam | Shuttle S2 | `transport` | 3000 | `NULL` | reset time − 90 min |
 | Sam | Bowl Pui fără Gluten | `food` | 2100 | `wrap_roll_west` | reset time − 40 min |
 
-**`POST /organizer/simulate-groups`** request `{"groups": 40}` → `200` (reference output when fired in the demo state of §8.5; exact counts shift by a few groups with the request minute)
+**`POST /organizer/simulate-groups`** request `{"groups": 40}` → `200` (reference output when fired in the demo state of §8.5, measured on the pre-NIBIRU layout and to be re-measured once `simulate_groups` runs on the current walking matrix; exact counts shift by a few groups with the request minute)
 
 ```json
 {
@@ -2315,7 +2315,7 @@ load_ratio               = routed_people_10min / throughput_people_per_10min    
 | 2b | Near-tie, hash decides | No deadline. No routed load. `now = 2026-12-12T12:00:30Z`. | Time-to-food 9 (Wrap & Roll) vs 10 (Veggie Lab): tie set = both, ratios equal. Sorted ids `[veggie_lab_east, wrap_roll_west]`. Persona `a1111111-1111-4111-8111-111111111111` → index 1 → `wrap_roll_west`. Persona `c3333333-3333-4333-8333-333333333333` → index 0 → `veggie_lab_east`. Two users, two equally good stands. |
 | 3 | Only option is surging | Solo diner `[vegan, gluten_free]`, budget 2500, no deadline. Organizer override on `veggie_lab_east` = 18 min. | The only matching main is Buddha Bowl Quinoa (2200). Projected 18 ≥ 15, pool falls back to surging: rank 1 `veggie_lab_east`, time-to-food `4 + 18 + 4 = 26`, warnings `["surging_only_option"]`, `load_level = high`. |
 
-Additional required tests: discount rounding (`1400 → 1120`, `1600 → 1280` at 20%); the four demo steps of §8.5 (at the fixture timestamps of §5.3–§5.6) return exactly the vendors listed there; own events are excluded; the simulation from a reset baseline sends no more than 35% of people to any one vendor and leaves every chosen vendor's projected queue below 15 (reference run: `pizza_felie_east` 11 groups / 38 people (projected 10 min); `wrap_roll_west` 11 groups / 34 people (projected 7 min); `veggie_lab_east` 11 groups / 30 people (projected 6 min); `street_burger_west` 6 groups / 21 people (projected 8 min); `langos_mare_east` 1 groups / 2 people (projected 10 min)).
+Additional required tests: discount rounding (`1400 → 1120`, `1600 → 1280` at 20%); the four demo steps of §8.5 (at the fixture timestamps of §5.3–§5.6) return exactly the vendors listed there; own events are excluded; the simulation from a reset baseline sends no more than 35% of people to any one vendor and leaves every chosen vendor's projected queue below 15 (reference run measured on the pre-NIBIRU layout, to be re-measured once `simulate_groups` runs on the current walking matrix: `pizza_felie_east` 11 groups / 38 people (projected 10 min); `wrap_roll_west` 11 groups / 34 people (projected 7 min); `veggie_lab_east` 11 groups / 30 people (projected 6 min); `street_burger_west` 6 groups / 21 people (projected 8 min); `langos_mare_east` 1 groups / 2 people (projected 10 min)).
 
 ### 6.5 Intent object, LLM switching and the 6-second budget
 
@@ -2710,8 +2710,8 @@ A branch is merged only if its fence check prints nothing, its local smoke passe
 | 0:20–0:45 | Phone | AI tab → tap chip `Am 12 lei, ce pot mânca?` → tap `View on Map`. | Card: Street Burger West, Hot Dog Clasic, `12 RON`, queue `4m`, `2 min walk`, `11 min total`. Lime path on the map. |
 | 0:45–1:15 | Organizer | Toggle **Surge** on Street Burger West (25 min). Then **Flash −20%** on Veggie Lab East. | Within about 5 s: the burger pin turns crimson `25m`; a ⚡ badge appears on Veggie Lab; Live tab banner shows the offer. |
 | 1:15–1:45 | Phone | Hold the mic and say `Am 12 lei, ce pot mânca?` (if the transcript is wrong after 4 s, tap the chip). | Card: Veggie Lab East, Toast cu Halloumi, `11.20 RON` struck from `14 RON`, queue `2m`, `10 min total`; reply says it skipped Street Burger West. Second card: Langoș Simplu with the amber `Allergens unverified` badge. |
-| 1:45–2:15 | Phone | Tap chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card: 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, `46.40 RON`, `10 min total`, at Nibiru Arena with 1 min to spare. Speaker: "Every number here is computed in Python. The model only understood the sentence." |
-| 2:15–2:35 | Organizer | Press **Simulate 40 groups asking**. | Load bars fill across Wrap & Roll West, Pizza la Felie East and Veggie Lab East; no stand passes 11 min; Street Burger West gets none. Speaker: "We spread the crowd instead of moving the queue." |
+| 1:45–2:15 | Phone | Tap chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card: 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, `46.40 RON`, `10 min total`, at Nibiru Arena with 1 min to spare. This is a near-tie with Wrap & Roll West (4 × Wrap Falafel, `56 RON`, `9 min total`, 2 min to spare), so the minute of the tap decides which card is first (§6.4 step 4); both are correct. Speaker: "Every number here is computed in Python. The model only understood the sentence." |
+| 2:15–2:35 | Organizer | Press **Simulate 40 groups asking**. | Load bars fill across Wrap & Roll West, Pizza la Felie East and Veggie Lab East; every stand stays below 15 min; Street Burger West (surging) gets none. Speaker: "We spread the crowd instead of moving the queue." |
 | 2:35–2:50 | Phone | Flip the header **Offline** pill; open Map → path to First Aid; open Emergency. | Amber offline banner; path still draws; menu still opens; `Call 112` card is there. |
 | 2:50–3:00 | Speaker | "StageFlow. Own the night. Skip the chaos." | Live tab. |
 
