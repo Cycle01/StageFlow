@@ -49,7 +49,8 @@ def _card(query, vendor, picks, offer, queue, people, projected):
     )
 
 
-def search_food(query: FoodConstraints, persona_id: UUID) -> dict:
+def search_food(query: FoodConstraints, persona_id: UUID, *, profile_dietary=None, clock=None,
+                actor_key: str | None = None) -> dict:
     for field in ("zone_id", "destination_zone_id"):
         zone = getattr(query, field)
         if zone is not None and pack.zone(zone) is None:
@@ -57,9 +58,11 @@ def search_food(query: FoodConstraints, persona_id: UUID) -> dict:
     if query.destination_zone_id is None:
         query = query.model_copy(update={"destination_zone_id": query.zone_id})
 
-    diners = solver.diner_requirements(query, pack.require_persona(persona_id)["dietary"])
-    actor = str(persona_id)
-    clock = contracts.get_festival_now()
+    if profile_dietary is None:
+        profile_dietary = pack.require_persona(persona_id)["dietary"]
+    diners = solver.diner_requirements(query, profile_dietary)
+    actor = actor_key or str(persona_id)
+    clock = clock or contracts.get_festival_now()
     queues = contracts.get_effective_queues()
     offers = {o.vendor_id: o for o in contracts.get_active_offers()}
     load = contracts.services.routed_load.get_routed_load(exclude_actor_key=actor)
