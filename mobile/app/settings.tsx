@@ -6,6 +6,7 @@ import { useFestival } from '../stores/festival';
 import { useSession } from '../stores/session';
 import { aurora, color } from '../theme/tokens';
 import type { SessionSettings } from '../types/api';
+import { sentence } from '../services/text';
 
 const diet = ['vegan', 'vegetarian', 'halal', 'gluten_free'];
 const toggle = (values: string[], value: string) => values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -42,7 +43,7 @@ export default function SettingsScreen() {
       selected={settings.favorite_artist_ids.includes(artist.id)}
       onPress={() => update({ favorite_artist_ids: toggle(settings.favorite_artist_ids, artist.id) })} />)}</View>
     <Label variant="displayLg">Dietary preferences</Label>
-    <View style={ui.wrap}>{diet.map((tag) => <Chip key={tag} title={tag.replace('_', ' ')} selected={settings.dietary.includes(tag)}
+    <View style={ui.wrap}>{diet.map((tag) => <Chip key={tag} title={sentence(tag)} selected={settings.dietary.includes(tag)}
       onPress={() => update({ dietary: toggle(settings.dietary, tag) })} />)}</View>
     <Card style={ui.between}>
       <View style={{ flex: 1 }}>

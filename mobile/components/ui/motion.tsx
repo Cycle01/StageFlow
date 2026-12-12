@@ -10,6 +10,8 @@ import { Label } from './primitives';
 
 /** Fades and lifts its children in, staggered by index (lists, grids, cards on a screen). */
 export function Reveal({ index = 0, children, style }: { index?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  // Only the first screenful animates in: long lists on mid-range Android stutter when every row animates.
+  if (index > 8) return <Animated.View style={style}>{children}</Animated.View>;
   return <Animated.View entering={FadeInDown.delay(Math.min(index, 12) * 55).duration(420).easing(Easing.out(Easing.cubic))} style={style}>
     {children}
   </Animated.View>;

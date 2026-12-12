@@ -54,8 +54,13 @@ export function clampTargetXZ(x: number, z: number): [number, number] {
 export const DEFAULT_CAMERA_TARGET: [number, number, number] = [20, 0, -10];
 export const DEFAULT_CAMERA_OFFSET: [number, number, number] = [0, 520, 175];
 
-/** Load timeout in ms before falling back to 2D with a toast. */
-export const LOAD_TIMEOUT_MS = 4000;
+/**
+ * 3D load timing. Mid-range Android phones (e.g. Galaxy S22) need well over 4 s to decode the model, so the
+ * map no longer gives up early: after SLOW_LOAD_MS the user can switch to 2D or keep waiting, and only after
+ * LOAD_TIMEOUT_MS (or a WebGL/WebView failure) does it fall back to 2D on its own.
+ */
+export const SLOW_LOAD_MS = 12_000;
+export const LOAD_TIMEOUT_MS = 45_000;
 
 /** Serialisable state payload shared by Web engine and Native WebView bridge. */
 export interface Map3DOverlayState {

@@ -58,7 +58,7 @@ export default function RootLayout() {
     {framed && <LinearGradient colors={['#2A1526', '#0E070D', '#1B0C18']}
       start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} pointerEvents="none" style={StyleSheet.absoluteFill} />}
     <View style={[styles.app, framed ? styles.desktop : styles.unframed]}>
-      <Atmosphere>{(loaded || fontError) && <ThemeProvider value={navigationTheme}>
+      <Atmosphere plain>{(loaded || fontError) && <ThemeProvider value={navigationTheme}>
         <Stack screenOptions={{
           header: ({ options, navigation, back }) => <StackHeader title={options.title ?? 'StageFlow'}
             onBack={() => back ? navigation.goBack() : router.replace('/live')} />,
@@ -73,6 +73,7 @@ export default function RootLayout() {
           <Stack.Screen name="transport" options={{ title: 'Transport' }} />
           <Stack.Screen name="lineup" options={{ title: 'Line-up' }} />
           <Stack.Screen name="emergency" options={{ title: 'Emergency' }} />
+          <Stack.Screen name="queues" options={{ title: 'Queue report' }} />
           <Stack.Screen name="map-fullscreen" options={{ headerShown: false, animation: 'fade' }} />
         </Stack>
         <Toast />

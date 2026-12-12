@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { localTime } from '../../services/clock';
 import { openEmergencyMap, openMap, openMenu } from '../../services/navigation';
 import { formatRon } from '../../services/offline/foodFilter';
@@ -13,6 +13,8 @@ import { ReportQueueSheet } from '../sheets/ReportQueueSheet';
 import { BrandBadge } from '../ui/BrandBadge';
 import { Action, Card, Icon, Label, Pill, ui } from '../ui/primitives';
 import { confirmCall } from './Emergency';
+import { sentence } from '../../services/text';
+import { Photo } from '../ui/Photo';
 
 interface Controls {
   onMode?: (mode: Mode) => void;
@@ -113,7 +115,7 @@ function Details({ data }: { data: ResultCard }) {
           {brand && <BrandBadge brand={brand} size={46} />}
           <View style={{ flex: 1, gap: 2 }}>
             <Label variant="displayLg" numberOfLines={1}>{data.name}</Label>
-            <Label variant="caption" tint={color.textMuted}>{data.emoji} {data.category_label}{data.stands > 1 ? ` · ${data.stands} stands` : ''}</Label>
+            <Label variant="caption" tint={color.textMuted}>{sentence(data.category_label)}{data.stands > 1 ? ` · ${data.stands} stands` : ''}</Label>
           </View>
           {data.price_min_bani != null && <Label variant="numberMd" tint={color.accent}>{formatRon(data.price_min_bani)}+</Label>}
         </View>
@@ -129,7 +131,7 @@ function Details({ data }: { data: ResultCard }) {
       <Label variant="micro" tint={color.textMuted}>Latest from the festival</Label>
       {data.items.slice(0, 4).map((item) => <Pressable key={item.id} disabled={!item.url} accessibilityRole={item.url ? 'link' : undefined}
         onPress={() => { if (item.url) void Linking.openURL(item.url).catch(() => {}); }} style={[ui.row, { gap: 10, alignItems: 'flex-start' }]}>
-        {item.image_url && <Image source={{ uri: item.image_url }} style={{ width: 52, height: 64, borderRadius: 6, backgroundColor: color.surface }} />}
+        {item.image_url && <Photo source={item.image_url} height={64} radius={6} style={{ width: 52 }} />}
         <View style={{ flex: 1, gap: 2 }}>
           <Label variant="caption" tint={item.source === 'organizer' ? color.cyan : color.accent}>
             {item.source === 'organizer' ? 'Organizer' : item.source === 'website' ? 'Official site' : item.source}

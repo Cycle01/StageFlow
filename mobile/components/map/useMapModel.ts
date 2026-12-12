@@ -7,6 +7,7 @@ import { useClock, useLive } from '../../stores/live';
 import { useMapUi } from '../../stores/mapUi';
 import { useSession, type MapTarget } from '../../stores/session';
 import { pxToGrid } from '../../services/offline/walkRoute';
+import { myPoint, usePosition } from '../../stores/position';
 
 /** Shared state and derived data for the Map tab and the full-screen landscape map. */
 export function useMapModel() {
@@ -15,6 +16,11 @@ export function useMapModel() {
   const { zoneId, mapTarget, emergency, emergencyKind, offlineForced, networkDown } = useSession();
   const { realNow, festivalNow } = useClock();
   const ui = useMapUi();
+  const position = usePosition();
+  const startPoint = myPoint(position, realNow);
+  const startKey = startPoint ? `${Math.round(startPoint.x)},${Math.round(startPoint.y)}` : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const start = useMemo(() => startPoint && { x: startPoint.x, y: startPoint.y }, [startKey]);
 
   // Deep links from other tabs (AI cards, Live hero, plan items) land here.
   useEffect(() => {
@@ -27,15 +33,15 @@ export function useMapModel() {
   const data = useMemo(() => selectMap(pack, live, ui.filter, realNow), [pack, live, ui.filter, Math.floor(realNow / 30_000)]); // eslint-disable-line react-hooks/exhaustive-deps
   const routeFor = useCallback((target: MapTarget | null) => {
     if (!target) return null;
-    if (target.kind !== 'official') return selectRoute(pack, zoneId, target);
+    if (target.kind !== 'official') return selectRoute(pack, zoneId, target, start);
     const item = findOfficial(target.id);
-    return item ? selectRouteToPoint(pack, zoneId, pxToGrid(item.px, item.py), item.name) : null;
-  }, [pack, zoneId]);
+    return item ? selectRouteToPoint(pack, zoneId, pxToGrid(item.px, item.py), item.name, start) : null;
+  }, [pack, zoneId, start]);
   const route = useMemo(() => routeFor(ui.walkingTo), [routeFor, ui.walkingTo]);
   const pinRoute = useMemo(() => routeFor(ui.pin), [routeFor, ui.pin]);
   const staffKey = (live.staff ?? []).map((item) => `${item.id}:${item.px}:${item.py}:${item.kind}`).join('|');
-  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId, live.staff, live.emergency?.active ? 'evacuate' : emergencyKind) : null,
-    [emergency, emergencyKind, live.emergency?.active, pack, zoneId, staffKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const emergencyVM = useMemo(() => emergency ? selectEmergency(pack, zoneId, live.staff, live.emergency?.active ? 'evacuate' : emergencyKind, start) : null,
+    [emergency, emergencyKind, live.emergency?.active, pack, zoneId, staffKey, start]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pin = ui.pin;
   const point = pin && describeTarget(pack, pin);
@@ -57,6 +63,7 @@ export function useMapModel() {
     pack, live, data, zoneId, route, pinRoute, emergency: emergencyVM, ui,
     pin, point, vendor, poi, official, zone, queue, offer, stage,
     offline: offlineForced || networkDown, select, startRoute,
+    position, start: startPoint,
     here: pack.zones.find((item) => item.id === zoneId) ?? null,
   };
 }

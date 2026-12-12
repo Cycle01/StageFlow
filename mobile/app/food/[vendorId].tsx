@@ -9,7 +9,7 @@ import { Reveal } from '../../components/ui/motion';
 import { Action, Card, Label, PageIntro, Pill, Screen, ui } from '../../components/ui/primitives';
 import { localTime } from '../../services/clock';
 import {
-  brandForPlace, crowdEstimate, FOOD_CATEGORIES, FOOD_SOURCES_NOTE, MENU_LABEL, MENU_ORDER, nearestStand, useCrowdQueue, type FoodBrand,
+  brandForPlace, useBrandQueue, FOOD_CATEGORIES, FOOD_SOURCES_NOTE, MENU_LABEL, MENU_ORDER, nearestStand, useCrowdQueue, type FoodBrand,
 } from '../../services/foodDirectory';
 import { activeOffers } from '../../selectors/live';
 import { selectRoute } from '../../selectors/map';
@@ -19,6 +19,7 @@ import { useFestival } from '../../stores/festival';
 import { useClock, useLive } from '../../stores/live';
 import { useSession } from '../../stores/session';
 import { color, queueColor } from '../../theme/tokens';
+import { sentence } from '../../services/text';
 
 export default function VendorMenu() {
   const { vendorId } = useLocalSearchParams<{ vendorId: string }>();
@@ -57,7 +58,7 @@ export default function VendorMenu() {
     </Card>
     {menu.length === 0 && <Label tint={color.textMuted}>No menu items available.</Label>}
     {menu.map((item, index) => <View key={item.id} style={{ gap: 8 }}>
-      {menu[index - 1]?.category !== item.category && <Label variant="displayMd">{item.category}</Label>}
+      {menu[index - 1]?.category !== item.category && <Label variant="displayMd">{MENU_LABEL[item.category] ?? sentence(item.category)}</Label>}
       <Card>
         <View style={ui.between}>
           <Label style={{ flex: 1 }}>{item.name}</Label>
@@ -68,11 +69,11 @@ export default function VendorMenu() {
           </View>
         </View>
         {!!item.dietary_tags.length && <View style={ui.wrap}>{item.dietary_tags.map((tag) =>
-          <Pill key={tag} tint={color.mint}>{tag.replace('_', ' ')}</Pill>)}</View>}
+          <Pill key={tag} tint={color.mint}>{sentence(tag)}</Pill>)}</View>}
         {item.allergens === null
           ? <Pill tint={color.amber}>Allergens unverified — confirm at stand.</Pill>
           : <Label variant="caption" tint={color.textMuted}>
-            {item.allergens.length ? `Allergens: ${item.allergens.join(', ')}` : 'No declared allergens'}
+            {item.allergens.length ? `Allergens: ${item.allergens.map(sentence).join(', ')}` : 'No declared allergens'}
           </Label>}
       </Card>
     </View>)}
@@ -84,10 +85,9 @@ export default function VendorMenu() {
 function BrandMenu({ brand }: { brand: FoodBrand }) {
   const pack = useFestival((state) => state.pack);
   const zoneId = useSession((state) => state.zoneId);
-  const reports = useCrowdQueue((state) => state.reports[brand.id]);
   const [report, setReport] = useState(false);
   const stand = nearestStand(brand, pack, zoneId);
-  const queue = crowdEstimate(reports);
+  const queue = useBrandQueue(brand.id);
   const [bg, ink] = brand.palette;
   const groups = MENU_ORDER.map((key) => ({ key, items: brand.menu.filter((item) => item.category === key) })).filter((group) => group.items.length);
 
@@ -97,7 +97,7 @@ function BrandMenu({ brand }: { brand: FoodBrand }) {
       <Label style={styles.watermark} numberOfLines={1}>{brand.badge}</Label>
       <BrandBadge brand={brand} size={72} />
       <Label variant="displayXl" accessibilityRole="header">{brand.name}</Label>
-      <Label variant="caption" tint="#FFF4FAD0">{FOOD_CATEGORIES[brand.category].emoji} {FOOD_CATEGORIES[brand.category].label}
+      <Label variant="caption" tint="#FFF4FAD0">{FOOD_CATEGORIES[brand.category].label}
         {brand.price_min != null ? ` · ${formatRon(brand.price_min)} – ${formatRon(brand.price_max ?? brand.price_min)}` : ''}</Label>
     </View>
     <Card>
@@ -119,7 +119,7 @@ function BrandMenu({ brand }: { brand: FoodBrand }) {
       <Label tint={color.textMuted}>This stand has not shared its menu and no prices have been reported for it. Ask at the stand, then report the queue to help others.</Label>
     </Card>}
     {groups.map((group, g) => <Reveal key={group.key} index={g} style={{ gap: 8 }}>
-      <Label variant="displayMd">{MENU_LABEL[group.key] ?? group.key}</Label>
+      <Label variant="displayMd">{MENU_LABEL[group.key] ?? sentence(group.key)}</Label>
       {group.items.map((item) => <Card key={item.id} style={styles.item}>
         <Label style={{ flex: 1 }}>{item.name}</Label>
         <Label variant="numberMd" tint={color.accent}>{formatRon(item.price_bani)}</Label>

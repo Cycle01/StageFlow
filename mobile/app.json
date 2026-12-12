@@ -26,6 +26,12 @@
             "com.google.android.as"
           ]
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Show where you are on the festival map and start walking routes from your position."
+        }
       ]
     ],
     "web": {

@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { PHOTOS } from '../data/placePhotos';
 import { Bars, FlipText, LiveDot, Reveal } from '../components/ui/motion';
 import { Action, Card, Icon, Label, Pill, Screen, ui } from '../components/ui/primitives';
@@ -11,6 +11,7 @@ import { useFestival } from '../stores/festival';
 import { useClock } from '../stores/live';
 import { useSession } from '../stores/session';
 import { color, radius } from '../theme/tokens';
+import { Photo } from '../components/ui/Photo';
 
 const LINE_TINT: Record<string, string> = { shuttle: color.accent, bus: color.cyan, rideshare: color.amber };
 const lineCode = (route: { id: string; kind: string }) =>
@@ -44,7 +45,7 @@ export default function TransportScreen() {
       <Label variant="displayXl" accessibilityRole="header">Getting home</Label>
       <Label variant="caption" tint={color.textMuted}>Festival timetable · Europe/Bucharest · works offline</Label>
     </View>
-    <Image source={PHOTOS.transport} style={styles.banner} resizeMode="cover" accessibilityLabel="Festival shuttle bus" />
+    <Photo source={PHOTOS.transport} height={170} style={styles.banner} label="Festival shuttle bus" />
 
     {next && <Reveal><Card tint={LINE_TINT[next.route.kind] ?? color.accent} style={styles.next}>
       <View style={ui.between}>
@@ -111,7 +112,7 @@ export default function TransportScreen() {
 }
 
 const styles = StyleSheet.create({
-  banner: { width: '100%', height: 170, borderRadius: radius.lg, borderWidth: 1, borderColor: color.hairline },
+  banner: { borderWidth: 1, borderColor: color.hairline },
   next: { gap: 14, paddingTop: 22 },
   nextRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   nextName: { fontFamily: 'Anton_400', fontSize: 30, lineHeight: 34, textTransform: 'uppercase', color: color.text },

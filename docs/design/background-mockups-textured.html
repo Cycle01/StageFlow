@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StageFlow · textured background mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent:#FF9ACB; --accent2:#FFC4E1; --plum:#B4669F; --text:#F7EFF3; --muted:#B9A9B2;
+    --tex: 1;          /* texture strength, driven by the slider */
+
+    /* Layer 1 · big cloudy mottling, like stained concrete / cold-press paper */
+    --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='1240'><filter id='m' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.0045 .007' numOctaves='6' seed='11'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.4' intercept='-.7'/><feFuncG type='linear' slope='2.4' intercept='-.7'/><feFuncB type='linear' slope='2.4' intercept='-.7'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+    /* Layer 2 · mid-size blotches / fibres */
+    --fibre: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='1.8' intercept='-.4'/><feFuncG type='linear' slope='1.8' intercept='-.4'/><feFuncB type='linear' slope='1.8' intercept='-.4'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+    /* Layer 3 · fine film grain */
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='5' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+    /* Layer 4 · sparse dust specks */
+    --dust: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='d'><feTurbulence type='turbulence' baseFrequency='.55' numOctaves='1' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -1.05'/><feComponentTransfer><feFuncA type='discrete' tableValues='0 0 0 0 0 0 .5 1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0c0b0b; color: var(--text); font-family: Inter, system-ui, sans-serif; padding: 40px 24px 70px; }
+  body::before { /* the page itself gets the texture too */ content:""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+    background-image: var(--grain); background-size: 200px; mix-blend-mode: overlay; opacity: .12; }
+  h1 { font-family: Anton, sans-serif; font-weight: 400; letter-spacing: .5px; text-transform: uppercase; font-size: 30px; text-align: center; }
+  .lead { text-align: center; color: var(--muted); max-width: 760px; margin: 10px auto 22px; line-height: 1.55; font-size: 15px; }
+
+  /* controls */
+  .controls { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 0 auto 36px; font-size: 13px; color: var(--muted); }
+  .controls label { display: flex; gap: 10px; align-items: center; }
+  .controls input[type=range] { accent-color: var(--accent); width: 160px; }
+  .controls input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .ref { display: flex; gap: 10px; align-items: center; }
+  .ref img { width: 34px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #ffffff22; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; }
+  figure { display: flex; flex-direction: column; gap: 14px; width: 300px; }
+  figcaption h2 { font-family: Anton, sans-serif; font-weight: 400; font-size: 20px; text-transform: uppercase; letter-spacing: .4px; }
+  figcaption p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 4px; }
+  figcaption .tag { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); }
+
+  /* ---------- Phone + texture stack ---------- */
+  .phone { --base:#1c1b1b; position: relative; width: 300px; height: 620px; border-radius: 42px; overflow: hidden; background: var(--base);
+    border: 1px solid #ffffff1c; box-shadow: 0 30px 80px #000000b0, inset 0 0 0 6px #070606; isolation: isolate; }
+  .phone > .bg { position: absolute; inset: -20%; z-index: 0; }
+  .t { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .t-mottle { background-image: var(--mottle); background-size: 100% 100%; mix-blend-mode: soft-light; opacity: calc(.75 * var(--tex)); }
+  .t-fibre  { background-image: var(--fibre);  background-size: 320px;     mix-blend-mode: soft-light; opacity: calc(.35 * var(--tex)); }
+  .t-grain  { inset: -60px; background-image: var(--grain); background-size: 200px; mix-blend-mode: overlay; opacity: calc(.32 * var(--tex)); }
+  .t-dust   { background-image: var(--dust); background-size: 420px; mix-blend-mode: screen; opacity: calc(.10 * var(--tex)); }
+  .t-vig    { background: radial-gradient(120% 80% at 50% 40%, transparent 45%, #00000088 100%); }
+  .motion .t-grain { animation: flicker .9s steps(6) infinite; }
+
+  .ui { position: relative; z-index: 2; padding: 54px 20px 20px; display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  .status { position: absolute; top: 14px; left: 26px; right: 26px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; z-index: 3; opacity: .9; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent2); opacity: .85; }
+  .title { font-family: Anton, sans-serif; font-size: 40px; line-height: 1.02; text-transform: uppercase; }
+
+  /* matte, slightly lifted cards: the texture shows through them */
+  .card { position: relative; background: #ffffff08; border: 1px solid #ffffff14; border-radius: 22px; padding: 14px 16px;
+    box-shadow: inset 0 1px 0 #ffffff0d, 0 10px 24px #00000040; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .card .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .card .v { font-family: Anton, sans-serif; font-size: 26px; margin-top: 2px; }
+  .card.hero { background: linear-gradient(135deg, #ff9acb26, #ffffff06 60%); border-color: #ff9acb33; }
+  .bar { height: 6px; border-radius: 9px; background: #ffffff12; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 47%; background: var(--accent); border-radius: 9px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 7px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #ffffff0a; border: 1px solid #ffffff1c; }
+  .chip.on { background: var(--accent); color: #2A0A1F; border-color: transparent; }
+  .tabbar { margin-top: auto; display: flex; justify-content: space-around; padding: 12px 6px; border-radius: 26px; background: #0e0d0dcc; border: 1px solid #ffffff14;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 10px; font-weight: 600; color: var(--muted); }
+  .tabbar b { color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ---------- 0 · Slate (the reference, neutral charcoal) ---------- */
+  .slate { --base:#1d1c1c; }
+  .slate .bg { background:
+      radial-gradient(60% 40% at 30% 20%, #ffffff0a, transparent 70%),
+      radial-gradient(50% 40% at 80% 85%, #00000055, transparent 70%); }
+
+  /* ---------- 1 · Velvet Slate ---------- */
+  .velvet { --base:#1b1519; }
+  .velvet .bg { background:
+      radial-gradient(40% 26% at 82% 10%, #ff9acb59, transparent 70%),
+      radial-gradient(50% 34% at 10% 50%, #b4669f33, transparent 72%),
+      radial-gradient(60% 36% at 70% 96%, #ff5fa826, transparent 70%);
+    animation: drift 18s ease-in-out infinite alternate; }
+
+  /* ---------- 2 · Haze Slate ---------- */
+  .haze { --base:#16181b; }
+  .haze .bg { background:
+      radial-gradient(55% 30% at 18% 8%, #8edbf53a, transparent 70%),
+      radial-gradient(48% 36% at 92% 44%, #ff9acb40, transparent 70%),
+      radial-gradient(70% 36% at 30% 100%, #2a5a6e55, transparent 70%);
+    animation: drift 22s ease-in-out infinite alternate-reverse; }
+
+  /* ---------- 3 · Bloom Slate ---------- */
+  .bloom { --base:#1d1816; }
+  .bloom .bg { background:
+      radial-gradient(45% 30% at 75% 18%, #ffc26640, transparent 70%),
+      radial-gradient(45% 32% at 25% 34%, #ff9acb38, transparent 70%),
+      radial-gradient(50% 32% at 20% 88%, #ff7a7230, transparent 70%);
+    filter: blur(10px); animation: drift 26s ease-in-out infinite alternate; }
+
+  .paused .bg, .paused .t-grain { animation: none !important; }
+  @keyframes drift { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+  @keyframes flicker { 0%{transform:translate(0,0)} 17%{transform:translate(-18px,12px)} 33%{transform:translate(14px,-22px)} 50%{transform:translate(-26px,-8px)} 67%{transform:translate(22px,18px)} 83%{transform:translate(-8px,26px)} 100%{transform:translate(0,0)} }
+  @media (prefers-reduced-motion: reduce) { .bg, .t-grain { animation: none !important; } }
+
+  .notes { max-width: 980px; margin: 48px auto 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .notes h3 { color: var(--text); font-family: Anton, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .4px; font-size: 18px; margin-bottom: 6px; }
+  .notes li { margin-left: 18px; }
+  code { color: var(--accent2); }
+</style>
+</head>
+<body>
+  <h1>Textured backgrounds · four directions</h1>
+  <p class="lead">Matte charcoal with a stained-concrete / cold-press-paper texture, like the reference. Four stacked layers (cloudy mottle, fibre, film grain, dust) sit over a dark base, with the app's pink, sea and amber light kept faint underneath so it reads as a surface, not a gradient.</p>
+
+  <div class="controls">
+    <div class="ref"><img src="texture-reference.png" alt="Reference texture"><span>Reference</span></div>
+    <label>Texture <input id="tex" type="range" min="0" max="2" step=".05" value="1"> <span id="texv">100%</span></label>
+    <label><input id="grainMotion" type="checkbox"> Live film grain</label>
+    <label><input id="motion" type="checkbox" checked> Drifting light</label>
+  </div>
+
+  <div class="row" id="row">
+    <figure>
+      <div class="phone slate"><div class="bg"></div>
+        <div class="t t-mottle"></div><div class="t t-fibre"></div><div class="t t-grain"></div><div class="t t-dust"></div><div class="t t-vig"></div>
+        <div class="status"><span>22:41</span><span>NIBIRU</span></div>
+        <div class="ui">
+          <div class="eyebrow">Line-up · Saturday</div>
+          <div class="title">Tonight on the main stage</div>
+          <div class="card hero"><div class="k">Now playing · Arena</div><div class="v">Subcarpați</div><div class="bar"><i></i></div></div>
+          <div class="row2"><div class="card"><div class="k">Next</div><div class="v">23:30</div></div><div class="card"><div class="k">Saved</div><div class="v">4 sets</div></div></div>
+          <div class="tabbar"><b>Live</b><span>Map</span><span>AI</span><span>Wallet</span></div>
+        </div>
+      </div>
+      <figcaption><h2>0 · Slate</h2><p>A straight match for your reference: neutral charcoal, cloudy concrete mottling, fine grain. Colour only comes from the UI accents.</p><span class="tag">Default · Settings · Line-up</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone velvet"><div class="bg"></div>
+        <div class="t t-mottle"></div><div class="t t-fibre"></div><div class="t t-grain"></div><div class="t t-dust"></div><div class="t t-vig"></div>
+        <div class="status"><span>22:41</span><span>NIBIRU</span></div>
+        <div class="ui">
+          <div class="eyebrow">Live · Friday</div>
+          <div class="title">Your favourites have played tonight</div>
+          <div class="card hero"><div class="k">Next on Arena</div><div class="v">Afterparty · 01:30</div></div>
+          <div class="row2"><div class="card"><div class="k">Queue</div><div class="v">6 min</div></div><div class="card"><div class="k">Wallet</div><div class="v">142 lei</div></div></div>
+          <div class="tabbar"><b>Live</b><span>Map</span><span>AI</span><span>Wallet</span></div>
+        </div>
+      </div>
+      <figcaption><h2>1 · Velvet Slate</h2><p>The same stone surface with a faint plum cast and a soft pink stage light bleeding in from the top corner.</p><span class="tag">Live · News</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone haze"><div class="bg"></div>
+        <div class="t t-mottle"></div><div class="t t-fibre"></div><div class="t t-grain"></div><div class="t t-dust"></div><div class="t t-vig"></div>
+        <div class="status"><span>22:41</span><span>NIBIRU</span></div>
+        <div class="ui">
+          <div class="eyebrow">Map · Costinești</div>
+          <div class="title">Find your way</div>
+          <div class="chips"><span class="chip on">All</span><span class="chip">Stages</span><span class="chip">Food</span><span class="chip">Bars</span><span class="chip">Toilets</span></div>
+          <div class="card"><div class="k">Your pinned spot</div><div class="v">Arena gate · 3 min</div></div>
+          <div class="card"><div class="k">Queue report</div><div class="v">Splendid · 12 min</div></div>
+          <div class="tabbar"><span>Live</span><b>Map</b><span>AI</span><span>Wallet</span></div>
+        </div>
+      </div>
+      <figcaption><h2>2 · Haze Slate</h2><p>Cool blue-grey stone, like wet sand at night, with a sea-mist glow top-left and a pink neon edge on the right.</p><span class="tag">Map · Queue report · Transport</span></figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone bloom"><div class="bg"></div>
+        <div class="t t-mottle"></div><div class="t t-fibre"></div><div class="t t-grain"></div><div class="t t-dust"></div><div class="t t-vig"></div>
+        <div class="status"><span>22:41</span><span>NIBIRU</span></div>
+        <div class="ui">
+          <div class="eyebrow">Wallet · Bracelet</div>
+          <div class="title">142 lei left</div>
+          <div class="card hero"><div class="k">Best value now · offline</div><div class="v">Pizza + lemonade · 58 lei</div></div>
+          <div class="row2"><div class="card"><div class="k">Loaded</div><div class="v">300</div></div><div class="card"><div class="k">Spent</div><div class="v">158</div></div></div>
+          <div class="tabbar"><span>Live</span><span>Map</span><span>AI</span><b>Wallet</b></div>
+        </div>
+      </div>
+      <figcaption><h2>3 · Bloom Slate</h2><p>Warm brown-charcoal, like old paper, with amber and pink light soaked into it. The friendliest of the four.</p><span class="tag">Food · Wallet · AI</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <h3>How it would ship in the app</h3>
+    <ul>
+      <li>Bake the texture once: export the mottle + fibre + dust layers as one <b>1080×2340 greyscale WebP</b> (~60–90 KB) and the grain as a <b>256 px tiling PNG</b> (~20 KB). No live SVG filters on the phone.</li>
+      <li><code>ScreenBackground variant="slate|velvet|haze|bloom"</code> = base colour → 2–3 faint colour blobs → texture image (soft-light) → grain tile (overlay) → vignette.</li>
+      <li>Keep texture contrast low (the slider at 60–100% looks right on OLED). Above that, small text on cards starts to suffer.</li>
+      <li>Motion stays optional: the light drifts slowly, and the "live film grain" toggle shows a jittering grain. It's off by default and disabled with Reduce Motion.</li>
+    </ul>
+  </div>
+
+<script>
+  const tex = document.getElementById('tex'), texv = document.getElementById('texv'), row = document.getElementById('row');
+  tex.oninput = () => { document.documentElement.style.setProperty('--tex', tex.value); texv.textContent = Math.round(tex.value * 100) + '%'; };
+  document.getElementById('grainMotion').onchange = e => row.querySelectorAll('.phone').forEach(p => p.classList.toggle('motion', e.target.checked));
+  document.getElementById('motion').onchange = e => row.classList.toggle('paused', !e.target.checked);
+</script>
+</body>
+</html>

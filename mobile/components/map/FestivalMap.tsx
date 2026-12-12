@@ -200,10 +200,16 @@ export interface FestivalMapProps {
   fill?: boolean;
   onFullscreen?: () => void;
   fullscreenIcon?: 'maximize-2' | 'minimize-2';
+  /** The user's pinned spot or GPS fix (image px); replaces the zone centre as "you are here". */
+  myPosition?: (ImagePoint & { source: 'gps' | 'manual' }) | null;
+  /** When true, the next tap pins the user's spot. A long-press always does. */
+  placing?: boolean;
+  onPlace?: (at: ImagePoint) => void;
 }
 
 export function FestivalMap({
   data, zoneId, highlightStages, route, emergency, showOfficial, selected, onSelect, focus, fill, onFullscreen, fullscreenIcon = 'maximize-2',
+  myPosition, placing, onPlace,
 }: FestivalMapProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View3>({ s: 1, tx: 0, ty: 0 });
@@ -299,6 +305,15 @@ export function FestivalMap({
     const f = { x: event.x - W / 2, y: event.y - H / 2 };
     apply({ s: next, tx: f.x + (v.tx - f.x) * ratio, ty: f.y + (v.ty - f.y) * ratio }, true, true);
   });
+  // Screen point (inside the map view) -> official-map image px, undoing the pan/zoom transform.
+  const toImage = (x: number, y: number): ImagePoint => {
+    const v = viewRef.current;
+    return { x: IW / 2 + (x - W / 2 - v.tx) / (v.s * k0), y: IH / 2 + (y - H / 2 - v.ty) / (v.s * k0) };
+  };
+  const placeTap = Gesture.Tap().numberOfTaps(1).maxDuration(250).enabled(!!placing && !!onPlace).runOnJS(true)
+    .onEnd((event, ok) => { if (ok && onPlace) onPlace(toImage(event.x, event.y)); });
+  const longPress = Gesture.LongPress().minDuration(550).enabled(!!onPlace).runOnJS(true)
+    .onStart((event) => { if (onPlace) onPlace(toImage(event.x, event.y)); });
   const animated = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: s.value }] }));
 
   // u = image px per screen px: multiply a size in screen px by u to draw it at constant on-screen size.
@@ -308,7 +323,7 @@ export function FestivalMap({
   const showVendorNames = detail > 0.8;
   const showOfficialNames = detail > 0.62;
   const here = data.zones.find((zone) => zone.id === zoneId);
-  const herePx = here ? gridToPx(here.x, here.y) : null;
+  const herePx = myPosition ? { x: myPosition.x, y: myPosition.y } : here ? gridToPx(here.x, here.y) : null;
   const isSelected = (kind: MapTarget['kind'], id: string) => selected?.kind === kind && selected.id === id;
   const destination = route?.walk?.px[route.walk.px.length - 1];
   // Collision layout in screen px: stages and "you are here" first, then stands by priority (selected,
@@ -353,7 +368,7 @@ export function FestivalMap({
 
   return <View style={[styles.viewport, fill ? styles.fill : styles.card]}
     onLayout={(event) => setSize({ w: event.nativeEvent.layout.width, h: event.nativeEvent.layout.height })}>
-    <GestureDetector gesture={Gesture.Simultaneous(pan, pinch, doubleTap)}>
+    <GestureDetector gesture={Gesture.Simultaneous(pan, pinch, Gesture.Exclusive(doubleTap, placeTap), longPress)}>
       <View style={StyleSheet.absoluteFill} collapsable={false}>
         {W > 0 && <Animated.View style={[styles.layer, { width: IW * k0, height: IH * k0, left: W / 2 - IW * k0 / 2, top: H / 2 - IH * k0 / 2 }, animated]}>
           <Image source={IMAGE} style={[styles.abs, { width: IW * k0, height: IH * k0 }]} resizeMode="stretch" accessibilityIgnoresInvertColors

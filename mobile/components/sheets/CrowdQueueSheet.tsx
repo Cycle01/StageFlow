@@ -1,9 +1,10 @@
-// Queue report for the real NIBIRU stands. The live backend only tracks the demo pack's stands, so these
-// reports are kept on the phone (and shown to everyone using this phone) until the backend accepts them.
+// Quick queue report for one NIBIRU stand (from the map or a menu). Sent to the backend, so every phone
+// and the organizer panel see it; queued on the phone when offline.
 import * as Haptics from 'expo-haptics';
 import { View } from 'react-native';
 import { localTime } from '../../services/clock';
-import { crowdEstimate, lastReportAt, useCrowdQueue, type QueueBucket } from '../../services/foodDirectory';
+import { lastReportAt, useBrandQueue, useCrowdQueue, type QueueBucket } from '../../services/foodDirectory';
+import { flushQueueReports } from '../../services/queueSync';
 import { useSession } from '../../stores/session';
 import { color } from '../../theme/tokens';
 import { Action, Label, Sheet, ui } from '../ui/primitives';
@@ -17,7 +18,7 @@ export function CrowdQueueSheet({ brandId, name, onClose }: { brandId: string; n
   const showToast = useSession((state) => state.showToast);
   const last = lastReportAt(reports);
   const wait = last ? Math.ceil((COOLDOWN_MS - (Date.now() - Date.parse(last))) / 60_000) : 0;
-  const estimate = crowdEstimate(reports);
+  const estimate = useBrandQueue(brandId);
   return <Sheet title="How busy is it?" onClose={onClose}>
     <Label variant="caption" tint={color.textMuted}>{name}</Label>
     <Label>How long is the line right now?</Label>
@@ -28,6 +29,7 @@ export function CrowdQueueSheet({ brandId, name, onClose }: { brandId: string; n
     <View style={ui.wrap}>{buckets.map((bucket) => <Action key={bucket} title={`${bucket} min`} secondary disabled={wait > 0}
       style={{ flexGrow: 1 }} onPress={() => {
         report(brandId, bucket);
+        void flushQueueReports();
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         showToast('Thanks, queue updated');
         onClose();

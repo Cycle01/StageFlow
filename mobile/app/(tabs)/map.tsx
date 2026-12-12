@@ -1,11 +1,13 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
+import { gridToPx } from '../../services/offline/walkRoute';
+import { clearMySpot, loadPosition, pinMySpot, startGps, stopGps, usePosition } from '../../stores/position';
 import { StyleSheet, View } from 'react-native';
 import { FestivalMap } from '../../components/map/FestivalMap';
 import { EmergencyPanel, PlacePanel, RouteCard, walkText } from '../../components/map/MapPanels';
 import { useMapModel } from '../../components/map/useMapModel';
-import { FestivalMap3D } from '../../components/map3d/FestivalMap3D';
+import { LazyFestivalMap3D as FestivalMap3D } from '../../components/map3d/LazyMap3D';
 import { CrowdQueueSheet } from '../../components/sheets/CrowdQueueSheet';
 import { ReportQueueSheet } from '../../components/sheets/ReportQueueSheet';
 import { brandById } from '../../services/foodDirectory';
@@ -19,6 +21,24 @@ export default function MapScreen() {
   const model = useMapModel();
   const { pack, live, data, zoneId, route, emergency, ui: mapUi, pin, here } = model;
   const { showToast, setEmergency } = useSession();
+  const { position, start } = model;
+  const myPx = start ? { ...gridToPx(start.x, start.y), source: start.source } : null;
+
+  // GPS only while the map is on screen (battery). The pinned spot is used whenever there is no good fix.
+  useFocusEffect(useCallback(() => {
+    void loadPosition();
+    void startGps(pack);
+    return () => stopGps();
+  }, [pack]));
+  const onPlace = useCallback((at: { x: number; y: number }) => {
+    pinMySpot(at, pack);
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    showToast('Spot pinned · routes start here until GPS takes over');
+  }, [pack, showToast]);
+  const gpsText = position.gpsStatus === 'on' && start?.source === 'gps' ? 'GPS on'
+    : position.gpsStatus === 'denied' ? 'GPS off (permission)'
+    : position.gpsStatus === 'outside' ? 'GPS: outside the venue'
+    : position.gpsStatus === 'searching' || position.gpsStatus === 'asking' ? 'Looking for GPS…' : 'No GPS';
 
   const handle3DFallback = useCallback((reason: string) => {
     showToast(reason);
@@ -36,16 +56,33 @@ export default function MapScreen() {
   return <Screen safeTop contentContainerStyle={{ gap: 16 }}>
     <TitleBar title="Map" note={`You are at ${here?.name ?? 'an unknown spot'} · change`}
       onNotePress={() => useSession.setState({ zonePicker: true })}
-      action={<RoundButton icon="alert-triangle" label={emergency ? 'Leave emergency mode' : 'Emergency mode: exits and help'}
+      action={<View style={ui.row}><RoundButton icon="users" label="Queue report" onPress={() => router.push('/queues')} /><RoundButton icon="alert-triangle" label={emergency ? 'Leave emergency mode' : 'Emergency mode: exits and help'}
         tint={emergency ? color.crimson : color.textMuted} onPress={() => {
           setEmergency(!emergency);
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
-        }} />} />
+        }} /></View>} />
     <OfflineBanner />
     {!emergency && <HScroll contentContainerStyle={styles.chips} style={styles.chipRow}>
-      {MAP_FILTERS.map((item) => <Chip key={item} title={MAP_FILTER_ICON[item] ? `${MAP_FILTER_ICON[item]} ${item}` : item}
+      {MAP_FILTERS.map((item) => <Chip key={item} title={item} icon={MAP_FILTER_ICON[item] as never}
         selected={mapUi.filter === item} onPress={() => mapUi.set({ filter: item, showOfficial: true })} />)}
     </HScroll>}
+    <View style={styles.positionBar}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Label variant="micro" tint={start ? color.cyan : color.textMuted}>
+          {start?.source === 'gps' ? 'Your position · GPS' : start ? 'Your pinned spot' : 'Your position'}
+        </Label>
+        <Label variant="caption" tint={color.textMuted} numberOfLines={2}>
+          {position.placing ? 'Tap the map where you are standing.'
+            : start?.source === 'manual' ? `Routes start from your pin · ${gpsText}`
+            : start?.source === 'gps' ? 'Routes start from your GPS position'
+            : `${gpsText} · long-press the 2D map to pin your spot`}
+        </Label>
+      </View>
+      {position.manual && !position.placing
+        ? <Chip title="Clear pin" icon="x" selected={false} onPress={clearMySpot} />
+        : <Chip title={position.placing ? 'Cancel' : 'Pin my spot'} icon="map-pin" selected={position.placing}
+          onPress={() => { usePosition.setState({ placing: !position.placing }); if (mapUi.viewMode === '3d') mapUi.set({ viewMode: '2d' }); }} />}
+    </View>
     <View style={ui.row}>
       <View style={{ flex: 1 }}>
         <Segments options={[{ value: '2d', label: '2D' }, { value: '3d', label: '3D' }] as const}
@@ -60,6 +97,7 @@ export default function MapScreen() {
         onFullscreen={() => router.push('/map-fullscreen')} />
       : <FestivalMap data={data} zoneId={zoneId} highlightStages={mapUi.filter === 'Stages'} route={route} emergency={emergency}
         showOfficial={mapUi.showOfficial} selected={pin} onSelect={model.select} focus={mapUi.focus}
+        myPosition={myPx} placing={position.placing} onPlace={onPlace}
         onFullscreen={() => router.push('/map-fullscreen')} />}
     <EmergencyPanel model={model} />
     <RouteCard model={model} />
@@ -87,5 +125,7 @@ const styles = StyleSheet.create({
   chipRow: { marginHorizontal: -24 },
   chips: { gap: 10, alignItems: 'center', paddingHorizontal: 24 },
   place: { gap: 14, borderRadius: radius.md },
+  positionBar: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, borderWidth: 1,
+    borderColor: color.hairline, backgroundColor: color.surface },
   placeName: { fontFamily: 'Inter_700', fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: color.text },
 });

@@ -28,6 +28,8 @@ from app.modules.news.service import NewsService
 from app.modules.organizer.router import router as organizer_router
 from app.modules.organizer.service import OfferService
 from app.modules.plans.router import router as plans_router
+from app.modules.queues.brands import organizer_router as organizer_queue_router
+from app.modules.queues.brands import router as brand_queues_router
 from app.modules.queues.router import router as queues_router
 from app.modules.queues.service import QueueService
 from app.modules.transport.router import router as transport_router
@@ -74,10 +76,12 @@ def create_app() -> FastAPI:
         food_router,
         transport_router,
         queues_router,
+        brand_queues_router,
         wallet_router,
         news_router,
         plans_router,
         organizer_router,
+        organizer_queue_router,
         ai_router,
     ):
         app.include_router(router, prefix=API_PREFIX)

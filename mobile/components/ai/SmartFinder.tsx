@@ -7,6 +7,7 @@ import { useSession } from '../../stores/session';
 import { color, radius, type } from '../../theme/tokens';
 import { Action, Card, Chip, IconButton, Label, Sheet, ui } from '../ui/primitives';
 import { Result } from './Result';
+import { sentence } from '../../services/text';
 
 export function SmartFinder() {
   const pack = useFestival(s => s.pack);
@@ -34,7 +35,7 @@ export function SmartFinder() {
       <TextInput style={styles.field} accessibilityLabel="Group budget in lei" placeholder="Group budget · lei" placeholderTextColor={color.textMuted}
         value={budget} maxLength={8} onChangeText={setBudget} keyboardType="decimal-pad" />
       <View style={ui.wrap}>{['vegan', 'vegetarian', 'gluten_free', 'halal'].map(tag =>
-        <Chip key={tag} title={tag.replace('_', ' ')} selected={dietary.includes(tag)}
+        <Chip key={tag} title={sentence(tag)} selected={dietary.includes(tag)}
           onPress={() => setDietary(dietary.includes(tag) ? dietary.filter(t => t !== tag) : [...dietary, tag])} />)}</View>
       <TextInput style={styles.field} accessibilityLabel="Deadline in minutes" placeholder="Time available · minutes" placeholderTextColor={color.textMuted}
         value={deadline} maxLength={4} onChangeText={setDeadline} keyboardType="number-pad" />

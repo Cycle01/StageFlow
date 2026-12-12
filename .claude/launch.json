@@ -1,0 +1,72 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend-local",
+      "runtimeExecutable": "backend/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "backend",
+        "--port",
+        "8010"
+      ],
+      "port": 8010
+    },
+    {
+      "name": "organizer",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "organizer-web",
+        "vite",
+        "organizer-web",
+        "--port",
+        "5174",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "organizer-hosted",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "organizer-web",
+        "vite",
+        "organizer-web",
+        "--port",
+        "5175",
+        "--strictPort",
+        "--bypass-lock"
+      ],
+      "port": 5175,
+      "env": {
+        "VITE_ORGANIZER_KEY": "",
+        "VITE_API_URL": "https://stageflow-production-82afcae4.up.railway.app"
+      }
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "mobile",
+        "expo",
+        "start",
+        "mobile",
+        "--web",
+        "--port",
+        "8081"
+      ],
+      "port": 8081,
+      "env": {
+        "CI": "1",
+        "BROWSER": "none"
+      }
+    }
+  ]
+}

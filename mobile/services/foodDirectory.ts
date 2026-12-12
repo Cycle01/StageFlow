@@ -52,35 +52,54 @@ export const MENU_LABEL: Record<string, string> = { main: 'Mains', snack: 'Sides
 // ---- Crowd queue reports for brands the live backend does not track yet --------------------------------
 export type QueueBucket = '0-5' | '5-10' | '10-20' | '20+';
 const BUCKET_MINUTES: Record<QueueBucket, number> = { '0-5': 3, '5-10': 8, '10-20': 15, '20+': 25 };
-export interface CrowdReport { bucket: QueueBucket; at: string }
+export interface CrowdReport { bucket: QueueBucket; at: string; note?: string; standId?: string | null }
+/** The shared estimate from the backend (every phone's reports, GET /queues/brands). */
+export interface RemoteEstimate { minutes: number; level: 'short' | 'moderate' | 'surge'; count: number; last_at: string }
+export interface PendingReport { brandId: string; bucket: QueueBucket; at: string; note?: string; standId?: string | null }
 
 interface CrowdStore {
   reports: Record<string, CrowdReport[]>;
+  remote: Record<string, RemoteEstimate>;
+  /** Reports made offline, sent by services/queueSync.ts when the phone is back online. */
+  pending: PendingReport[];
+  remoteAt: string | null;
   loaded: boolean;
   load: () => Promise<void>;
-  report: (brandId: string, bucket: QueueBucket) => void;
+  report: (brandId: string, bucket: QueueBucket, extra?: { note?: string; standId?: string | null }) => void;
 }
 
 export const useCrowdQueue = create<CrowdStore>((set, get) => ({
   reports: {},
+  remote: {},
+  pending: [],
+  remoteAt: null,
   loaded: false,
   load: async () => {
     if (get().loaded) return;
-    const saved = await readCache('crowd_queue');
-    set({ reports: saved ?? {}, loaded: true });
+    const [saved, pending] = await Promise.all([readCache('crowd_queue'), readCache('crowd_queue_pending')]);
+    set({ reports: saved ?? {}, pending: pending ?? [], loaded: true });
   },
-  report: (brandId, bucket) => {
+  report: (brandId, bucket, extra = {}) => {
     const now = new Date().toISOString();
-    const list = [...(get().reports[brandId] ?? []), { bucket, at: now }].slice(-12);
+    const list = [...(get().reports[brandId] ?? []), { bucket, at: now, ...extra }].slice(-12);
     const reports = { ...get().reports, [brandId]: list };
-    set({ reports });
+    const pending = [...get().pending, { brandId, bucket, at: now, ...extra }].slice(-50);
+    set({ reports, pending });
     void writeCache('crowd_queue', reports);
+    void writeCache('crowd_queue_pending', pending);
   },
 }));
 
-/** Queue estimate from reports in the last 45 minutes (newer reports weigh more). */
-export function crowdEstimate(reports: CrowdReport[] | undefined, now = Date.now()) {
+/**
+ * Queue estimate for a brand: the shared backend estimate when it has at least as many reports as
+ * this phone, otherwise this phone's reports from the last 45 minutes (newer reports weigh more).
+ */
+export function crowdEstimate(reports: CrowdReport[] | undefined, now = Date.now(), remote?: RemoteEstimate | null) {
   const fresh = (reports ?? []).filter((item) => now - Date.parse(item.at) < 45 * 60_000);
+  const remoteFresh = remote && now - Date.parse(remote.last_at) < 45 * 60_000 ? remote : null;
+  if (remoteFresh && remoteFresh.count >= fresh.length) {
+    return { minutes: remoteFresh.minutes, level: remoteFresh.level, count: remoteFresh.count, last: remoteFresh.last_at, shared: true };
+  }
   if (!fresh.length) return null;
   let total = 0, weight = 0;
   for (const item of fresh) {
@@ -89,7 +108,14 @@ export function crowdEstimate(reports: CrowdReport[] | undefined, now = Date.now
   }
   const minutes = Math.round(total / weight);
   const level = minutes <= 6 ? 'short' : minutes <= 14 ? 'moderate' : 'surge';
-  return { minutes, level: level as 'short' | 'moderate' | 'surge', count: fresh.length, last: fresh[fresh.length - 1].at };
+  return { minutes, level: level as 'short' | 'moderate' | 'surge', count: fresh.length, last: fresh[fresh.length - 1].at, shared: false };
+}
+
+/** Hook: the estimate for one brand, local and shared reports combined. */
+export function useBrandQueue(brandId: string) {
+  const reports = useCrowdQueue((state) => state.reports[brandId]);
+  const remote = useCrowdQueue((state) => state.remote[brandId]);
+  return crowdEstimate(reports, Date.now(), remote);
 }
 
 export function lastReportAt(reports: CrowdReport[] | undefined) {

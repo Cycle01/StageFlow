@@ -1,7 +1,7 @@
 // Fetch wrapper. Every organizer request sends X-Organizer-Key (MAP.md §5, §9.3).
 import type {
   EmergencyState, ErrorEnvelope, FestivalClock, LiveState, NewsItem, SimulateResult, SocialPost, SocialPostInput,
-  StaffPosition, VendorInfo,
+  QueueReports, StaffPosition, VendorInfo,
 } from "./types";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
@@ -99,6 +99,7 @@ export const api = {
   staff: () => request<StaffPosition[]>("/organizer/staff"),
   saveStaff: (staff: StaffPosition[]) => send<StaffPosition[]>("PUT", "/organizer/staff", staff),
   deleteStaff: (id: string) => send<null>("DELETE", `/organizer/staff/${encodeURIComponent(id)}`),
+  queueReports: (hours = 2) => request<QueueReports>(`/organizer/queue-reports?hours=${hours}`),
   social: () => request<SocialPost[]>("/organizer/social"),
   createSocial: (input: SocialPostInput) => post<SocialPost>("/organizer/social", input),
   updateSocial: (id: string, values: Partial<Pick<SocialPost, "caption" | "artist_name" | "is_pinned" | "is_hidden">>) =>

@@ -4,11 +4,11 @@ import type { ImageSourcePropType } from 'react-native';
 
 export const PHOTOS = {
   arena: require('../assets/places/nibiru-arena.webp') as ImageSourcePropType,
-  centralStage: require('../assets/places/central-stage.png') as ImageSourcePropType,
+  centralStage: require('../assets/places/central-stage.webp') as ImageSourcePropType,
   busMusicSpot: require('../assets/places/bus-music-spot.webp') as ImageSourcePropType,
   transport: require('../assets/places/transport.webp') as ImageSourcePropType,
-  camping: require('../assets/places/camping.png') as ImageSourcePropType,
-  festivalCityNight: require('../assets/places/festival-city-night.png') as ImageSourcePropType,
+  camping: require('../assets/places/camping.webp') as ImageSourcePropType,
+  festivalCityNight: require('../assets/places/festival-city-night.webp') as ImageSourcePropType,
   logo: require('../assets/brand/nibiru-logo.png') as ImageSourcePropType,
 };
 

@@ -23,6 +23,7 @@ export default function FoodDirectory() {
   const pack = useFestival((state) => state.pack);
   const zoneId = useSession((state) => state.zoneId);
   const reports = useCrowdQueue((state) => state.reports);
+  const remote = useCrowdQueue((state) => state.remote);
   const [category, setCategory] = useState<FoodCategory | 'all' | 'food'>('food');
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [sort, setSort] = useState<Sort>('nearest');
@@ -40,7 +41,7 @@ export default function FoodDirectory() {
     .filter((brand) => category === 'all' || (category === 'food' ? brand.category !== 'drinks' : brand.category === category))
     .filter((brand) => !menuOnly || brand.menu.length > 0)
     .filter((brand) => maxPrice == null || (brand.price_min != null && brand.price_min <= maxPrice))
-    .map((brand) => ({ brand, stand: nearestStand(brand, pack, zoneId), queue: crowdEstimate(reports[brand.id]) }))
+    .map((brand) => ({ brand, stand: nearestStand(brand, pack, zoneId), queue: crowdEstimate(reports[brand.id], Date.now(), remote[brand.id]) }))
     .sort((a, b) => {
       if (sort === 'cheapest') return (a.brand.price_min ?? 1e9) - (b.brand.price_min ?? 1e9);
       if (sort === 'queue') return (a.queue?.minutes ?? 99) - (b.queue?.minutes ?? 99) || (a.stand?.metres ?? 1e9) - (b.stand?.metres ?? 1e9);
@@ -54,7 +55,7 @@ export default function FoodDirectory() {
       iconLabel="Show all food on the map" onIconPress={showOnMap} />
     <HScroll style={styles.row} contentContainerStyle={styles.rowContent}>
       <Chip title={`Food & coffee · ${FOOD_BRANDS.length - (counts.drinks ?? 0)}`} selected={category === 'food'} onPress={() => setCategory('food')} />
-      {categories.map((key) => <Chip key={key} title={`${FOOD_CATEGORIES[key].emoji} ${FOOD_CATEGORIES[key].label} · ${counts[key]}`}
+      {categories.map((key) => <Chip key={key} title={`${FOOD_CATEGORIES[key].label} · ${counts[key]}`}
         selected={category === key} onPress={() => setCategory(category === key ? 'food' : key)} />)}
       <Chip title={`Everything · ${FOOD_BRANDS.length}`} selected={category === 'all'} onPress={() => setCategory('all')} />
     </HScroll>

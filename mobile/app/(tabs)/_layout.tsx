@@ -26,7 +26,7 @@ export default function TabsLayout() {
     const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
     return () => { show.remove(); hide.remove(); };
   }, []);
-  return <View style={styles.shell}><Atmosphere>
+  return <View style={styles.shell}><Atmosphere plain>
     <FloatingDockInset.Provider value={dockBottom + 82}>
     <Tabs backBehavior="initialRoute" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.canvas } }}
       screenListeners={{ focus: () => { void refreshLive(); } }}

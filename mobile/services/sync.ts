@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { currentMockLive, getBootstrap, getLiveState, mockMode, toggleMockSurge } from './api';
 import { festivalOffset } from './clock';
 import { readCache, writeCache } from './storage';
+import { pullQueueEstimates } from './queueSync';
+import { flushOutbox } from '../stores/wallet';
 import { useFestival } from '../stores/festival';
 import { useLive } from '../stores/live';
 import { defaultSettings, useSession } from '../stores/session';
@@ -42,7 +44,12 @@ function acceptLive(data: LiveState) {
   const savedAt = new Date(now).toISOString();
   const clockOffset = festivalOffset(data.clock, now);
   const changed = !previous.savedAt || previous.data.state_version !== data.state_version;
-  useLive.setState({ data, savedAt, clockOffset });
+  // Same content (queues, offers, news, emergency) = keep the old object, so the map and lists don't
+  // re-render on every 5-second poll; only the clock offset moves.
+  const signature = (live: LiveState) => JSON.stringify({ ...live, clock: null });
+  const same = !changed && signature(previous.data) === signature(data);
+  if (same) useLive.setState({ savedAt, clockOffset });
+  else useLive.setState({ data, savedAt, clockOffset });
   if (changed) void writeCache('live', data);
   void writeCache('live_saved_at', savedAt);
   void writeCache('clock_offset_ms', clockOffset);
@@ -58,8 +65,12 @@ export function refreshLive() {
     .then((data) => {
       if (useSession.getState().personaId !== personaId || useSession.getState().offlineForced) return;
       failures = 0;
+      const wasDown = useSession.getState().networkDown;
       useSession.setState({ networkDown: false });
       acceptLive(data);
+      // Back online: send what was saved offline (queue reports, expenses) and pull shared queue estimates.
+      if (wasDown) void flushOutbox().catch(() => {});
+      void pullQueueEstimates(wasDown).catch(() => {});
     })
     .catch(() => {
       if (useSession.getState().personaId !== personaId || useSession.getState().offlineForced) return;

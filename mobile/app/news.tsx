@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState, type ReactElement } from 'react';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { PHOTOS } from '../data/placePhotos';
 import { BUS, CAMPING, FAQ, INFO_EDITION, INFO_SOURCES, INSTAGRAM_POSTS, INSTAGRAM_PROFILE } from '../data/festivalInfo';
@@ -15,20 +15,21 @@ import { useLive } from '../stores/live';
 import { useSession } from '../stores/session';
 import { color, radius } from '../theme/tokens';
 import type { NewsItem, SocialPost } from '../types/api';
+import { Photo } from '../components/ui/Photo';
 
 type Tab = 'all' | 'artists' | 'photos' | 'updates' | 'buses' | 'camping' | 'faq';
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'all', label: 'All' }, { value: 'artists', label: '🎤 Artists' }, { value: 'photos', label: '📸 Photos' },
-  { value: 'updates', label: '📣 Updates' }, { value: 'buses', label: '🚌 Bus program' }, { value: 'camping', label: '⛺ Camping' },
-  { value: 'faq', label: '❓ FAQ' },
+  { value: 'all', label: 'All' }, { value: 'artists', label: 'Artists' }, { value: 'photos', label: 'Photos' },
+  { value: 'updates', label: 'Updates' }, { value: 'buses', label: 'Bus program' }, { value: 'camping', label: 'Camping' },
+  { value: 'faq', label: 'FAQ' },
 ];
 
 type Instagram = (typeof INSTAGRAM_POSTS)[number];
 function InstagramCard({ post }: { post: Instagram }) {
   const artist = post.kind === 'artist_announcement';
   return <Card tint={artist ? color.accent : undefined} style={styles.social}>
-    <Image source={post.image} style={[styles.photo, { aspectRatio: post.aspect }]} resizeMode="cover"
-      accessibilityLabel={post.artist_name ? `${post.artist_name} announcement poster` : 'Festival poster'} />
+    <Photo source={post.image} aspectRatio={post.aspect} topOnly
+      label={post.artist_name ? `${post.artist_name} announcement poster` : 'Festival poster'} />
     <View style={styles.socialBody}>
       <View style={ui.between}>
         <Pill tint={artist ? color.accent : color.cyan} icon="instagram">{artist ? 'Artist' : 'Instagram'}</Pill>
@@ -50,7 +51,7 @@ function Source({ url }: { url: string }) {
 
 function BusProgram() {
   return <>
-    <Image source={PHOTOS.transport} style={styles.banner} resizeMode="cover" accessibilityLabel="Festival shuttle bus" />
+    <Photo source={PHOTOS.transport} height={190} style={styles.banner} label="Festival shuttle bus" />
     <Card tint={color.cyan}><Label variant="micro" tint={color.cyan}>{INFO_EDITION}</Label><Label>{BUS.intro}</Label></Card>
     {BUS.lines.map((line, i) => <Reveal key={line.name} index={i}><Card style={{ gap: 6 }}>
       <View style={[ui.row, { gap: 10 }]}><Icon name="truck" tint={color.cyan} /><Label variant="displayMd" style={{ flex: 1 }}>{line.name}</Label></View>
@@ -70,7 +71,7 @@ function BusProgram() {
 
 function Camping() {
   return <>
-    <Image source={PHOTOS.camping} style={styles.banner} resizeMode="cover" accessibilityLabel="Festival camping" />
+    <Photo source={PHOTOS.camping} height={190} style={styles.banner} label="Festival camping" />
     <Card tint={color.mint}><Label variant="micro" tint={color.mint}>{INFO_EDITION}</Label><Label>{CAMPING.intro}</Label></Card>
     {CAMPING.options.map((item, i) => <Reveal key={item.name} index={i}><Card style={{ gap: 6 }}>
       <View style={ui.between}><Label variant="displayMd" style={{ flex: 1 }}>{item.name}</Label><Label variant="numberMd" tint={color.accent}>{item.price}</Label></View>
@@ -120,7 +121,7 @@ function SocialCard({ post }: { post: SocialPost }) {
   return <Card tint={artist ? color.accent : undefined} style={styles.social}>
     {post.image_url && <Pressable onPress={open} disabled={!post.url} accessibilityRole="imagebutton"
       accessibilityLabel={post.artist_name ? `${post.artist_name} announcement photo` : 'Festival photo'}>
-      <Image source={{ uri: post.image_url }} style={styles.photo} resizeMode="cover" />
+      <Photo source={post.image_url} aspectRatio={4 / 5} topOnly />
     </Pressable>}
     <View style={styles.socialBody}>
       <View style={ui.between}>
@@ -213,7 +214,7 @@ export default function NewsScreen() {
 }
 
 const styles = StyleSheet.create({
-  banner: { width: '100%', height: 190, borderRadius: radius.lg, borderWidth: 1, borderColor: color.hairline },
+  banner: { borderWidth: 1, borderColor: color.hairline },
   social: { padding: 0, overflow: 'hidden' },
   tabs: { marginHorizontal: -24 },
   tabsContent: { paddingHorizontal: 24 },

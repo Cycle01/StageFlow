@@ -226,9 +226,10 @@ export function Pill({ children, tint = color.textMuted, icon }: { children: Rea
   </View>;
 }
 
-export function Chip({ title, selected, onPress }: { title: string; selected: boolean; onPress: () => void }) {
+export function Chip({ title, selected, onPress, icon }: { title: string; selected: boolean; onPress: () => void; icon?: IconName }) {
   return <Springy onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} style={styles.chipHit} scaleTo={0.93}>
-    <View style={[styles.chip, selected && [styles.chipOn, glow(color.accent)]]}>
+    <View style={[styles.chip, icon && styles.chipWithIcon, selected && [styles.chipOn, glow(color.accent)]]}>
+      {icon && <Feather name={icon} size={14} color={selected ? color.onAccent : color.textMuted} />}
       <Label variant="caption" tint={selected ? color.onAccent : color.textMuted} style={selected && styles.strong} numberOfLines={1}>{title}</Label>
     </View>
   </Springy>;
@@ -349,6 +350,7 @@ const styles = StyleSheet.create({
   chipHit: { minHeight: 48, justifyContent: 'center', maxWidth: '100%' },
   chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
     borderWidth: 1, borderColor: color.hairline, backgroundColor: color.surface },
+  chipWithIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipOn: { backgroundColor: color.accent, borderColor: color.accent },
   strong: { fontFamily: 'Inter_700' },
   selectedRim: { borderColor: color.accent + '88', borderTopColor: color.accent + 'AA', borderBottomColor: color.accent + '66' },

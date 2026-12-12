@@ -8,6 +8,7 @@ import { FlashSettings, type FlashConfig } from "./components/FlashSettings";
 import { NewsList, NewsTicker } from "./components/News";
 import { ResetButton } from "./components/ResetButton";
 import { SimulateButton } from "./components/SimulateButton";
+import { QueuePanel } from "./components/QueuePanel";
 import { SocialPanel } from "./components/SocialPanel";
 import { StaffPanel } from "./components/StaffPanel";
 import { Toast, type ToastMessage } from "./components/Toast";
@@ -16,7 +17,7 @@ import { VendorRow } from "./components/VendorRow";
 import type { LiveState, SimulateResult, VendorInfo } from "./types";
 
 type Theme = "night" | "day";
-type View = "live" | "social" | "staff";
+type View = "live" | "queues" | "social" | "staff";
 const THEME_COLOR: Record<Theme, string> = { night: "#12040F", day: "#FFF3F9" };
 
 function useTheme(): [Theme, (next: Theme, from?: HTMLElement | null) => void] {
@@ -221,6 +222,9 @@ export default function App() {
             <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
               Live ops
             </button>
+            <button type="button" aria-pressed={view === "queues"} onClick={() => setView("queues")}>
+              Queue reports
+            </button>
             <button type="button" aria-pressed={view === "social"} onClick={() => setView("social")}>
               Social feed
             </button>
@@ -232,6 +236,7 @@ export default function App() {
 
         <NewsTicker news={live?.news ?? []} />
 
+        {view === "queues" && <QueuePanel notify={panelNotify} pollMs={POLL_MS} />}
         {view === "social" && <SocialPanel notify={panelNotify} />}
         {view === "staff" && <StaffPanel notify={panelNotify} />}
 

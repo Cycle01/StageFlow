@@ -22,6 +22,7 @@ import { useSession } from '../../stores/session';
 import { color, radius, type } from '../../theme/tokens';
 import type { AiResponse, ChatInput, SavedPlan } from '../../types/ai';
 import type { Mode } from '../../types/api';
+import { sentence } from '../../services/text';
 
 const modes = [
   { value: 'copilot', label: 'Copilot' }, { value: 'planner', label: 'Planner' },
@@ -35,7 +36,7 @@ function Constraints({ data }: { data: AiResponse }) {
   const tags = [c.group_size > 1 ? c.group_size + ' people' : '', c.budget_bani != null ? formatRon(c.budget_bani) : '',
     c.deadline_minutes != null ? c.deadline_minutes + ' min' : '', ...c.dietary_all,
     ...c.special_diners.map(d => d.count + ' × ' + d.dietary.join(' + ')), ...c.avoid_allergens.map(a => 'No ' + a)].filter(Boolean);
-  return tags.length ? <View style={ui.wrap}>{tags.map((tag, i) => <Pill key={i}>{tag.replaceAll('_', ' ')}</Pill>)}</View> : null;
+  return tags.length ? <View style={ui.wrap}>{tags.map((tag, i) => <Pill key={i}>{sentence(tag)}</Pill>)}</View> : null;
 }
 
 export default function AiScreen() {

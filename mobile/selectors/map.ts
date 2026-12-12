@@ -9,9 +9,10 @@ import { activeOffers } from './live';
 
 export const MAP_FILTERS = ['All', 'Stages', 'Food', 'Coffee', 'Bars', 'Shops', 'Sports', 'Fun', 'Water', 'Toilets', 'Shuttles', 'First Aid', 'Services'] as const;
 export type MapFilter = typeof MAP_FILTERS[number];
+/** Feather icon per filter chip (no emojis in labels). */
 export const MAP_FILTER_ICON: Partial<Record<MapFilter, string>> = {
-  Stages: '🎤', Food: '🍔', Coffee: '☕', Bars: '🍹', Shops: '🛍️', Sports: '🏀', Fun: '🎡', Water: '💧', Toilets: '🚻',
-  Shuttles: '🚌', 'First Aid': '➕', Services: '💳',
+  Stages: 'mic', Food: 'coffee', Coffee: 'coffee', Bars: 'droplet', Shops: 'shopping-bag', Sports: 'activity', Fun: 'star',
+  Water: 'droplet', Toilets: 'user', Shuttles: 'truck', 'First Aid': 'plus-square', Services: 'credit-card',
 };
 
 const poiFilters: Partial<Record<MapFilter, string[]>> = {
@@ -119,7 +120,7 @@ export interface MapRoute {
   key: string;
 }
 
-export function selectRoute(pack: Bootstrap, from: string, target: MapTarget | null): MapRoute | null {
+export function selectRoute(pack: Bootstrap, from: string, target: MapTarget | null, start?: Point | null): MapRoute | null {
   if (!target) return null;
   const destination = describeTarget(pack, target);
   const origin = pack.zones.find((item) => item.id === from);
@@ -130,30 +131,33 @@ export function selectRoute(pack: Bootstrap, from: string, target: MapTarget | n
     const zone = pack.zones.find((item) => item.id === id);
     return zone ? [zone] : [];
   });
-  const walk = walkPath(origin, destination.point);
-  return { ...route, points, destination: destination.name, walk, key: `${from}>${target.kind}:${target.id}` };
+  const walk = walkPath(start ?? origin, destination.point);
+  const from_ = start ? `${Math.round(start.x)},${Math.round(start.y)}` : from;
+  return { ...route, points, destination: destination.name, walk, key: `${from_}>${target.kind}:${target.id}` };
 }
 
 /** Route to any grid point (official stalls, staff, exits). */
-export function selectRouteToPoint(pack: Bootstrap, from: string, point: Point, name: string): MapRoute | null {
-  const origin = pack.zones.find((item) => item.id === from);
-  if (!origin) return null;
+export function selectRouteToPoint(pack: Bootstrap, from: string, point: Point, name: string, start?: Point | null): MapRoute | null {
+  const zoneOrigin = pack.zones.find((item) => item.id === from);
+  if (!zoneOrigin) return null;
+  const origin = start ?? zoneOrigin;
   const zone = nearestZone(pack, point);
   const route = getRouteLocal(pack.zone_edges, from, zone.id);
   const walk = walkPath(origin, point);
   if (!route || !walk) return null;
-  return { ...route, points: [origin, point], destination: name, walk, key: `${from}>pt:${Math.round(point.x)},${Math.round(point.y)}` };
+  const from_ = start ? `${Math.round(start.x)},${Math.round(start.y)}` : from;
+  return { ...route, points: [origin, point], destination: name, walk, key: `${from_}>pt:${Math.round(point.x)},${Math.round(point.y)}` };
 }
 
 
 const EXIT_ZONES = ['main_entrance', 'gate_b'];
 
 export const EMERGENCY_KINDS: { value: EmergencyKind; label: string; icon: string; goal: string }[] = [
-  { value: 'medical', label: 'Medical', icon: '➕', goal: 'Nearest first aid' },
-  { value: 'security', label: 'Danger / fight', icon: '🛡️', goal: 'Nearest police or stewards' },
-  { value: 'lost', label: 'Lost someone', icon: '🧭', goal: 'Help desk' },
-  { value: 'fire', label: 'Fire', icon: '🔥', goal: 'Nearest exit, away from it' },
-  { value: 'evacuate', label: 'Leave now', icon: '🚪', goal: 'Nearest exit' },
+  { value: 'medical', label: 'Medical', icon: 'plus-square', goal: 'Nearest first aid' },
+  { value: 'security', label: 'Danger / fight', icon: 'shield', goal: 'Nearest police or stewards' },
+  { value: 'lost', label: 'Lost someone', icon: 'compass', goal: 'Help desk' },
+  { value: 'fire', label: 'Fire', icon: 'alert-octagon', goal: 'Nearest exit, away from it' },
+  { value: 'evacuate', label: 'Leave now', icon: 'log-out', goal: 'Nearest exit' },
 ];
 
 export interface EmergencyVM {
@@ -166,9 +170,11 @@ export interface EmergencyVM {
 }
 
 /** Everything emergency mode draws: exit routes from where you are, and every help point by distance. */
-export function selectEmergency(pack: Bootstrap, zoneId: string, staffFromLive?: LiveStaff[], kind: EmergencyKind = 'medical'): EmergencyVM {
+export function selectEmergency(pack: Bootstrap, zoneId: string, staffFromLive?: LiveStaff[], kind: EmergencyKind = 'medical', start?: Point | null): EmergencyVM {
   if (staffFromLive) setLiveStaff(staffFromLive);
-  const origin = pack.zones.find((item) => item.id === zoneId) ?? pack.zones[0];
+  const zoneOrigin = pack.zones.find((item) => item.id === zoneId) ?? pack.zones[0];
+  // Routes start from the pinned spot / GPS fix when there is one; walking minutes still use the zone graph.
+  const origin = start ? { ...zoneOrigin, x: start.x, y: start.y } : zoneOrigin;
   const exits = EXIT_ZONES.flatMap((id) => {
     const zone = pack.zones.find((item) => item.id === id);
     if (!zone) return [];

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useSession } from '../../stores/session';
 import { submitExpense } from '../../stores/wallet';
+import { sentence } from '../../services/text';
 import { color, radius, type } from '../../theme/tokens';
 import type { ExpenseCategory } from '../../types/api';
 import { Action, Chip, Label, Sheet, ui } from '../ui/primitives';
@@ -20,12 +21,12 @@ export function AddExpenseSheet({ onClose }: { onClose: () => void }) {
   const offline = offlineForced || networkDown;
 
   async function save() {
-    if (!bani || !name.trim() || saving || offline) return;
+    if (!bani || !name.trim() || saving) return;
     setSaving(true);
     setError('');
     try {
-      await submitExpense({ amount_bani: bani, category, label: name.trim(), vendor_id: null });
-      showToast('Expense added');
+      const result = await submitExpense({ amount_bani: bani, category, label: name.trim(), vendor_id: null });
+      showToast(result === 'queued' ? 'Saved on your phone · sent when you are back online' : 'Expense added');
       onClose();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Unable to save this expense.');
@@ -39,12 +40,12 @@ export function AddExpenseSheet({ onClose }: { onClose: () => void }) {
       placeholderTextColor={color.textMuted} inputMode="decimal" style={styles.input} />
     <TextInput value={name} onChangeText={setName} placeholder="Expense name" accessibilityLabel="Expense name"
       placeholderTextColor={color.textMuted} maxLength={60} style={styles.input} />
-    <View style={ui.wrap}>{categories.map((item) => <Chip key={item} title={item} selected={item === category}
+    <View style={ui.wrap}>{categories.map((item) => <Chip key={item} title={sentence(item)} selected={item === category}
       onPress={() => setCategory(item)} />)}</View>
     {!!amount && !bani && <Label variant="caption" tint={color.amber}>Enter an amount above zero, with up to two decimals.</Label>}
-    {offline && <Label variant="caption" tint={color.amber}>You're offline — this needs a connection.</Label>}
+    {offline && <Label variant="caption" tint={color.amber}>You're offline: the expense is saved on this phone and sent later.</Label>}
     {!!error && <Label variant="caption" tint={color.crimson}>{error}</Label>}
-    <Action title={saving ? 'Saving…' : 'Save expense'} disabled={!bani || !name.trim() || offline || saving} onPress={() => { void save(); }} />
+    <Action title={saving ? 'Saving…' : 'Save expense'} disabled={!bani || !name.trim() || saving} onPress={() => { void save(); }} />
   </Sheet>;
 }
 

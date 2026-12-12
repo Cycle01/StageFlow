@@ -81,8 +81,12 @@ camera.position.set(
   CFG.defaultTarget[2] + CFG.defaultOffset[2],
 );
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+// Phones with very dense screens (S22 ≈ 2.6–3×) pay for every pixel: no MSAA there and a lower render scale.
+const DPR = window.devicePixelRatio || 1;
+const LOW_END = DPR >= 2.5 || /Android/i.test(navigator.userAgent);
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 2, powerPreference: 'default', stencil: false });
+renderer.setPixelRatio(Math.min(DPR, LOW_END ? 1.25 : 1.5));
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); post({ type: 'error', message: 'webgl_context_lost' }); });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -272,7 +276,26 @@ function updateOverlays(state) {
   rebuildRoute(state.route);
 }
 
+// The model arrives in chunks (a single 1 MB injectJavaScript call can stall or kill the Android WebView).
+const parts = { glb: [], dracoJs: [], dracoWasm: [] };
+let expectedChunks = 0, receivedChunks = 0;
 window.__map3d = {
+  begin(total) { parts.glb = []; parts.dracoJs = []; parts.dracoWasm = []; expectedChunks = total; receivedChunks = 0; },
+  chunk(key, text) {
+    parts[key].push(text);
+    receivedChunks += 1;
+    if (receivedChunks % 2 === 0 || receivedChunks === expectedChunks) post({ type: 'progress', value: 0.1 + 0.6 * receivedChunks / Math.max(1, expectedChunks) });
+  },
+  finish(initialState) {
+    const glb = parts.glb.join(''), js = parts.dracoJs.join(''), wasm = parts.dracoWasm.join('');
+    parts.glb = []; parts.dracoJs = []; parts.dracoWasm = [];
+    post({ type: 'progress', value: 0.75 });
+    setTimeout(() => window.__map3d.loadModel(glb, js, wasm, initialState), 0);
+  },
+  setPaused(value) {
+    paused = !!value;
+    if (!paused && !rafId) { lastFrame = 0; rafId = requestAnimationFrame(animate); }
+  },
   loadModel(glbB64, dracoJsB64, dracoWasmB64, initialState) {
     try {
       const draco = new DRACOLoader();
@@ -287,6 +310,7 @@ window.__map3d = {
         stylePinkNight(venueModel);
         scene.add(venueModel);
         updateOverlays(initialState);
+        needsRender = true;
         post({ type: 'ready' });
       }, (err) => post({ type: 'error', message: String(err) }));
     } catch (e) {
@@ -341,8 +365,19 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+// Render loop: full speed while the camera moves or a route draws, 30 fps when idle (the pulses and the
+// "you" marker keep animating), and nothing at all while the map is hidden or the app is in the background.
+let paused = false, rafId = 0, needsRender = true, interactingUntil = 0, lastRender = 0;
+controls.addEventListener('start', () => { interactingUntil = Infinity; });
+controls.addEventListener('end', () => { interactingUntil = performance.now() + 900; });
+controls.addEventListener('change', () => { needsRender = true; });
+document.addEventListener('visibilitychange', () => window.__map3d.setPaused(document.hidden));
 function animate(now) {
-  requestAnimationFrame(animate);
+  if (paused) { rafId = 0; return; }
+  rafId = requestAnimationFrame(animate);
+  const active = flyTo || now < interactingUntil || (routeAnim && now - routeAnim.startTime < 800);
+  if (!active && !needsRender && now - lastRender < 33) return;
+  lastRender = now; needsRender = false;
   const t = now * 0.001;
   if (flyTo) {
     const raw = Math.min(1, (now - flyTo.startTime) / flyTo.duration);
@@ -392,7 +427,7 @@ function animate(now) {
   }
   renderer.render(scene, camera);
 }
-requestAnimationFrame(animate);
+rafId = requestAnimationFrame(animate);
 post({ type: 'booted' });
 </script>
 </body>

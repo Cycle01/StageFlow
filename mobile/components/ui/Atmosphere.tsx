@@ -1,8 +1,11 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { createContext, useContext, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { usePathname } from 'expo-router';
+import { createContext, useContext, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { useSession } from '../../stores/session';
 import { color } from '../../theme/tokens';
+import { Backdrop, backdropFor, type BackdropVariant } from './Backdrop';
 
 export type GlassTarget = RefObject<ComponentRef<typeof View> | null>;
 
@@ -10,14 +13,18 @@ const BackdropTarget = createContext<GlassTarget | undefined>(undefined);
 
 export const festivalPhoto: ImageSourcePropType = require('../../assets/litoral-blue-hour.jpg');
 
-export function Atmosphere({ children }: { children: ReactNode }) {
+export function Atmosphere({ children, variant, plain }: { children: ReactNode; variant?: BackdropVariant; plain?: boolean }) {
   const target = useRef<ComponentRef<typeof View>>(null);
+  const path = usePathname();
+  // Lock the section to the route this screen mounted on (tabs stay mounted while others are shown).
+  const [section] = useState(() => backdropFor(path));
+  const emergency = useSession((state) => state.emergency);
   return <BackdropTarget.Provider value={target}>
     <BlurTargetView ref={target} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <LinearGradient colors={['#2A1526', '#1B0C18', color.canvas]} locations={[0, 0.46, 1]}
-        start={{ x: 0.12, y: 0 }} end={{ x: 0.67, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={['#4A214099', '#FF9ACB14', '#FF9ACB00']} locations={[0, 0.28, 0.88]}
-        start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 0.65 }} style={StyleSheet.absoluteFill} />
+      {plain
+        ? <LinearGradient colors={['#2A1526', '#1B0C18', color.canvas]} locations={[0, 0.46, 1]}
+          start={{ x: 0.12, y: 0 }} end={{ x: 0.67, y: 1 }} style={StyleSheet.absoluteFill} />
+        : <Backdrop variant={emergency ? 'alert' : variant ?? section} />}
     </BlurTargetView>
     {children}
   </BackdropTarget.Provider>;

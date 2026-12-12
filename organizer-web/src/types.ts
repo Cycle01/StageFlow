@@ -121,3 +121,8 @@ export interface ErrorEnvelope {
     request_id: string | null;
   };
 }
+
+// GET /organizer/queue-reports (brand queue reports from the phone's Queue Report screen).
+export interface QueueEstimate { brand_id: string; name: string; minutes: number; level: "short" | "moderate" | "surge"; count: number; last_at: string }
+export interface QueueReportRow { id: string; kind: "brand" | "vendor"; brand_id: string; name: string; stand_id: string | null; bucket: string; minutes: number; note: string | null; reporter: string; created_at: string }
+export interface QueueReports { server_now: string; window_minutes: number; brands: QueueEstimate[]; reports: QueueReportRow[]; reports_last_hour: number; storage: "db" | "memory" }

@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FestivalMap } from '../components/map/FestivalMap';
 import { EmergencyPanel, PlacePanel, RouteCard } from '../components/map/MapPanels';
 import { useMapModel } from '../components/map/useMapModel';
-import { FestivalMap3D } from '../components/map3d/FestivalMap3D';
+import { gridToPx } from '../services/offline/walkRoute';
+import { pinMySpot } from '../stores/position';
+import { LazyFestivalMap3D as FestivalMap3D } from '../components/map3d/LazyMap3D';
 import { Chip, Glass, HScroll, Icon, Label, LiquidFill } from '../components/ui/primitives';
 import { MAP_FILTER_ICON, MAP_FILTERS } from '../selectors/map';
 import { useSession } from '../stores/session';
@@ -60,6 +62,9 @@ export default function MapFullscreen() {
         onSelect={model.select} focus={mapUi.focus} onFallback={fallback} onFullscreen={close} fullscreenIcon="minimize-2" />
       : <FestivalMap fill data={data} zoneId={zoneId} highlightStages={mapUi.filter === 'Stages'} route={route} emergency={emergency}
         showOfficial={mapUi.showOfficial} selected={pin} onSelect={model.select} focus={mapUi.focus}
+        myPosition={model.start ? { ...gridToPx(model.start.x, model.start.y), source: model.start.source } : null}
+        placing={model.position.placing}
+        onPlace={(at) => { pinMySpot(at, model.pack); showToast('Spot pinned · routes start here until GPS takes over'); }}
         onFullscreen={close} fullscreenIcon="minimize-2" />}
 
     <View style={[styles.top, { top: Math.max(insets.top, 10), ...side }]} pointerEvents="box-none">

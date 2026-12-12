@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Image, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { placePhoto } from '../../data/placePhotos';
 import { STAFF_STYLE } from '../../data/emergencyStaff';
 import { localTime } from '../../services/clock';
@@ -14,6 +14,8 @@ import { color, queueColor, radius } from '../../theme/tokens';
 import { Action, Card, Chip, Icon, IconButton, Label, Panel, Pill, ui } from '../ui/primitives';
 import { ROUTE_COLOR } from './FestivalMap';
 import type { useMapModel } from './useMapModel';
+import { displayName } from '../../services/text';
+import { Photo } from '../ui/Photo';
 
 type Model = ReturnType<typeof useMapModel>;
 const KIND_LABEL: Record<string, string> = {
@@ -66,7 +68,7 @@ export function EmergencyPanel({ model, compact }: { model: Model; compact?: boo
     {!broadcast && <View style={{ gap: 6 }}>
       <Label variant="caption" tint={color.textMuted}>What's happening?</Label>
       <View style={ui.wrap}>
-        {EMERGENCY_KINDS.map((item) => <Chip key={item.value} title={`${item.icon} ${item.label}`} selected={emergency.kind === item.value}
+        {EMERGENCY_KINDS.map((item) => <Chip key={item.value} title={item.label} icon={item.icon as never} selected={emergency.kind === item.value}
           onPress={() => { setEmergencyKind(item.value); void Haptics.selectionAsync().catch(() => {}); }} />)}
       </View>
     </View>}
@@ -101,17 +103,18 @@ export function PlacePanel({ model, compact }: { model: Model; compact?: boolean
   const { pin, point, vendor, poi, official, zone, queue, offer, stage, pinRoute, offline, ui: mapUi, startRoute } = model;
   const { chooseZone, showToast } = useSession();
   const reports = useCrowdQueue((state) => state.reports);
+  const remote = useCrowdQueue((state) => state.remote);
   if (!pin || !point) return null;
   const close = () => mapUi.set({ pin: null });
   const brand = official && ['food', 'coffee', 'bar'].includes(official.kind) ? brandForPlace(official.id) : null;
   if (brand) {
-    const crowd = crowdEstimate(reports[brand.id]);
+    const crowd = crowdEstimate(reports[brand.id], Date.now(), remote[brand.id]);
     return <Panel style={[styles.place, compact && styles.compact]}>
       <View style={[ui.row, { gap: 12 }]}>
         <BrandBadge brand={brand} size={compact ? 40 : 50} />
         <View style={{ flex: 1, gap: 2 }}>
           <Label style={styles.placeName} numberOfLines={1}>{brand.name}</Label>
-          <Label variant="caption" tint={color.textMuted}>{FOOD_CATEGORIES[brand.category].emoji} {FOOD_CATEGORIES[brand.category].label}
+          <Label variant="caption" tint={color.textMuted}>{FOOD_CATEGORIES[brand.category].label}
             {brand.price_min != null ? ` · from ${formatRon(brand.price_min)}` : ''}</Label>
         </View>
         <IconButton icon="x" label="Close" tint={color.textMuted} onPress={close} />
@@ -133,10 +136,10 @@ export function PlacePanel({ model, compact }: { model: Model; compact?: boolean
   }
   const photo = placePhoto(point.name);
   return <Panel style={[styles.place, compact && styles.compact]}>
-    {photo && !compact && <Image source={photo} style={styles.placePhoto} resizeMode="cover" accessibilityIgnoresInvertColors />}
+    {photo && !compact && <Photo source={photo} height={130} radius={radius.sm} />}
     <View style={ui.between}>
       <View style={{ flex: 1, gap: 4 }}>
-        <Label style={styles.placeName} numberOfLines={2}>{point.name}</Label>
+        <Label style={styles.placeName} numberOfLines={2}>{displayName(point.name)}</Label>
         <Label variant="caption" tint={color.textMuted}>
           {official ? KIND_LABEL[official.kind] ?? 'Official map' : pin.kind === 'zone' ? 'Festival zone' : zone?.name}
         </Label>

@@ -12,7 +12,11 @@ import { formatRon } from '../../services/offline/foodFilter';
 import { useFestival } from '../../stores/festival';
 import { useClock, useLive } from '../../stores/live';
 import { useSession } from '../../stores/session';
-import { refreshWallet, useWallet } from '../../stores/wallet';
+import { braceletBalance, refreshWallet, useWallet } from '../../stores/wallet';
+import { TopUpSheet } from '../../components/sheets/TopUpSheet';
+import { bestValue } from '../../services/offline/bestValue';
+import { useCrowdQueue } from '../../services/foodDirectory';
+import { openMap as openMapTarget } from '../../services/navigation';
 import { color, radius } from '../../theme/tokens';
 import type { SavedPlan } from '../../types/ai';
 
@@ -24,6 +28,62 @@ const CATEGORIES = [
   { key: 'transport', label: 'Transport', icon: 'truck', tint: color.mint },
   { key: 'other', label: 'Other', icon: 'tag', tint: color.amber },
 ] as const satisfies readonly { key: string; label: string; icon: IconName; tint: string }[];
+function BraceletCard({ balance, onTopUp }: { balance: ReturnType<typeof braceletBalance>; onTopUp: () => void }) {
+  if (!balance) return <Card style={{ gap: 10 }}>
+    <View style={ui.between}>
+      <Label variant="micro" tint={color.accent2}>Bracelet</Label>
+      <Icon name="watch" size={16} tint={color.textMuted} />
+    </View>
+    <Label tint={color.textMuted}>Load money on your festival bracelet with a card, Apple Pay or Google Pay, and see what's left on it, even offline.</Label>
+    <Action title="Top up bracelet" icon="plus-circle" onPress={onTopUp} />
+  </Card>;
+  const low = balance.balance < 3000;
+  return <Card tint={low ? color.amber : color.cyan} style={{ gap: 8 }}>
+    <View style={ui.between}>
+      <Label variant="micro" tint={low ? color.amber : color.cyan}>On your bracelet</Label>
+      <Pill tint={color.textMuted}>Your estimate</Pill>
+    </View>
+    <Label style={styles.amountSm}>{formatRon(balance.balance)}</Label>
+    <Label variant="caption" tint={color.textMuted}>{formatRon(balance.loaded)} loaded · {formatRon(balance.spent)} spent since the first top-up</Label>
+    <Action title="Top up" icon="plus-circle" secondary onPress={onTopUp} />
+  </Card>;
+}
+
+function BestValueCard({ balance }: { balance: number }) {
+  const pack = useFestival((state) => state.pack);
+  const zoneId = useSession((state) => state.zoneId);
+  const reports = useCrowdQueue((state) => state.reports);
+  const remote = useCrowdQueue((state) => state.remote);
+  const value = bestValue(balance, pack, zoneId, reports, remote);
+  if (!value.meals.length && !value.drinks.length) return null;
+  return <Card style={{ gap: 12 }}>
+    <View style={ui.between}>
+      <Label variant="micro" tint={color.accent2}>Best value for {formatRon(balance)}</Label>
+      <Pill tint={color.mint} icon="wifi-off">Works offline</Pill>
+    </View>
+    {value.combo && <Label variant="caption" tint={color.textMuted}>
+      Meal + drink: {value.combo.meal.item} ({value.combo.meal.brandName}) + {value.combo.drink.item} = {formatRon(value.combo.totalBani)}
+      {value.cheapestMealsLeft > 1 ? ` · enough for about ${value.cheapestMealsLeft} cheap meals` : ''}
+    </Label>}
+    {value.meals.map((pick) => <Pressable key={`${pick.brandId}-${pick.item}`} accessibilityRole="button" onPress={() => openMenu(pick.brandId)}
+      style={({ pressed }) => [styles.valueRow, pressed && { opacity: 0.75 }]}>
+      <View style={{ flex: 1 }}>
+        <Label style={styles.expenseLabel} numberOfLines={1}>{pick.item}</Label>
+        <Label variant="caption" tint={color.textMuted} numberOfLines={1}>
+          {pick.brandName}{pick.walkMinutes != null ? ` · ${pick.walkMinutes} min walk` : ''}{pick.queueMinutes != null ? ` · ${pick.queueMinutes} min queue` : ''}
+        </Label>
+      </View>
+      <Label variant="numberMd" style={{ fontSize: 15 }} tint={color.accent}>{formatRon(pick.priceBani)}</Label>
+      {pick.standId && <Pressable hitSlop={10} accessibilityLabel={`Route to ${pick.brandName}`} onPress={() => openMapTarget({ kind: 'official', id: pick.standId! })}>
+        <Icon name="navigation" size={16} tint={color.cyan} />
+      </Pressable>}
+    </Pressable>)}
+    <Label variant="caption" tint={color.textMuted} style={{ fontSize: 12 }}>
+      Ranked by price plus walking and queue time, from the menu table saved on this phone (press prices, not verified).
+    </Label>
+  </Card>;
+}
+
 const planIcon: Record<string, IconName> = { meal: 'coffee', performance: 'music', walk: 'navigation', note: 'edit-3' };
 
 function BudgetHero({ remaining, initial, spent }: { remaining: number; initial: number; spent: number }) {
@@ -77,6 +137,9 @@ export default function WalletScreen() {
   const { realNow } = useClock();
   const [tab, setTab] = useState<'Budget' | 'My Plan'>('Budget');
   const [sheet, setSheet] = useState(false);
+  const [topUp, setTopUp] = useState(false);
+  const topUps = useWallet((state) => state.topUps[personaId]);
+  const queued = useWallet((state) => state.outbox[personaId]?.length ?? 0);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [plan, setPlan] = useState<SavedPlan | null>(null);
@@ -103,7 +166,8 @@ export default function WalletScreen() {
     if (tab === 'Budget') void refresh(); else void loadPlan();
   }, [personaId, offerKey, offline, tab, refresh, loadPlan]));
 
-  const addExpense = () => offline ? showToast("You're offline — this needs a connection.") : setSheet(true);
+  const addExpense = () => setSheet(true);
+  const bracelet = braceletBalance(wallet, topUps);
   const vouchers = wallet?.vouchers.filter((item) => Date.parse(item.ends_at) > realNow) ?? [];
   const byCategory = CATEGORIES.map((item) => ({ ...item, bani: wallet?.by_category[item.key] ?? 0 }));
   const topCategory = Math.max(1, ...byCategory.map((item) => item.bani));
@@ -122,7 +186,10 @@ export default function WalletScreen() {
       {error && <Label variant="caption" tint={color.amber}>{error}</Label>}
       {wallet ? <>
         <Reveal><BudgetHero remaining={wallet.remaining_bani} initial={wallet.initial_budget_bani} spent={wallet.spent_bani} /></Reveal>
-        <Reveal index={1}><Card style={{ gap: 14 }}>
+        <Reveal index={1}><BraceletCard balance={bracelet} onTopUp={() => setTopUp(true)} /></Reveal>
+        {queued > 0 && <Label variant="caption" tint={color.amber}>{queued} expense{queued > 1 ? 's' : ''} saved offline · sent when you're back online</Label>}
+        <Reveal index={2}><BestValueCard balance={Math.max(0, bracelet?.balance ?? wallet.remaining_bani)} /></Reveal>
+        <Reveal index={3}><Card style={{ gap: 14 }}>
           <Label variant="micro" tint={color.accent2}>By category</Label>
           {byCategory.map((item, index) => <View key={item.key} style={styles.catRow}>
             <View style={[styles.catIcon, { backgroundColor: item.tint + '22' }]}><Icon name={item.icon} size={15} tint={item.tint} /></View>
@@ -143,7 +210,7 @@ export default function WalletScreen() {
           {hours.size ? <Bars values={[...hours.values()]} labels={[...hours.keys()].map((h) => `${h}:00`)} height={90} format={formatRon} />
             : <Label variant="caption" tint={color.textMuted}>No spending yet tonight.</Label>}
         </Card></Reveal>
-        <Action title="Add expense" icon="plus" onPress={addExpense} disabled={offline} />
+        <Action title="Add expense" icon="plus" onPress={addExpense} />
         {vouchers.length > 0 && <View style={{ gap: 12 }}>
           <Label variant="displayLg">Vouchers</Label>
           {vouchers.map((item) => <Pressable key={item.offer_id} accessibilityRole="button" onPress={() => openMenu(item.vendor_id)}>
@@ -172,14 +239,21 @@ export default function WalletScreen() {
               })}
             </Card>}
         </View>
-      </> : !error && <Label tint={color.textMuted}>Loading budget…</Label>}
+      </> : error ? <>
+        {/* The bracelet and offline best-value work without the server. */}
+        <Reveal><BraceletCard balance={bracelet} onTopUp={() => setTopUp(true)} /></Reveal>
+        {bracelet && <Reveal index={1}><BestValueCard balance={Math.max(0, bracelet.balance)} /></Reveal>}
+      </> : <Label tint={color.textMuted}>Loading budget…</Label>}
     </>}
     {sheet && <AddExpenseSheet onClose={() => setSheet(false)} />}
+    {topUp && <TopUpSheet onClose={() => setTopUp(false)} />}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
   hero: { gap: 8, padding: 22, paddingTop: 24 },
+  amountSm: { fontFamily: 'Anton_400', fontSize: 40, lineHeight: 46, color: color.text, fontVariant: ['tabular-nums'] },
+  valueRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   amount: { fontFamily: 'Anton_400', fontSize: 60, lineHeight: 68, color: color.text, fontVariant: ['tabular-nums'] },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   catIcon: { width: 32, height: 32, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },

@@ -140,9 +140,9 @@ function LatestFeed({ news }: { news: { id: string | number; title: string; body
   const items: FeedItem[] = [
     ...news.map((item) => ({ key: `n${item.id}`, date: day(item.created_at), title: item.title, body: item.body ?? '', tab: 'updates', icon: 'radio' as IconName })),
     ...INSTAGRAM_POSTS.map((post) => ({ key: post.id, date: day(post.published_at), title: post.artist_name ?? 'From @nibiru.universe', body: post.caption, tab: 'photos', icon: 'instagram' as IconName, image: post })),
-    { key: 'bus', date: day(today), title: '🚌 Bus station map', body: `Check all ${BUS.stops.length} bus stops and plan your ride to and from the festival.`, tab: 'buses', icon: 'truck', image: { image: PHOTOS.transport } },
-    { key: 'camp', date: day(today), title: '⛺ Camping guide', body: `${CAMPING.options.length} ways to stay 200 m from the gates, from your own tent to a tiny house.`, tab: 'camping', icon: 'home', image: { image: PHOTOS.camping } },
-    { key: 'faq', date: day(today), title: '❓ FAQ', body: `${FAQ.length} answers: age limit, tickets, cashless payments, what to bring.`, tab: 'faq', icon: 'help-circle' },
+    { key: 'bus', date: day(today), title: 'Bus station map', body: `Check all ${BUS.stops.length} bus stops and plan your ride to and from the festival.`, tab: 'buses', icon: 'truck', image: { image: PHOTOS.transport } },
+    { key: 'camp', date: day(today), title: 'Camping guide', body: `${CAMPING.options.length} ways to stay 200 m from the gates, from your own tent to a tiny house.`, tab: 'camping', icon: 'home', image: { image: PHOTOS.camping } },
+    { key: 'faq', date: day(today), title: 'FAQ', body: `${FAQ.length} answers: age limit, tickets, cashless payments, what to bring.`, tab: 'faq', icon: 'help-circle' },
   ];
   return <View style={{ gap: 14 }}>
     <View style={ui.between}>
@@ -178,11 +178,15 @@ export default function LiveScreen() {
   const stale = !offlineForced && !networkDown && savedAt && realNow - Date.parse(savedAt) > 20_000 ? localTime(savedAt) : null;
   const offer = vm.offer;
   const reports = useCrowdQueue((state) => state.reports);
+  const remote = useCrowdQueue((state) => state.remote);
   // Food tile: the real stand with the shortest reported queue, else the nearest one with a menu.
   const foodPick = FOOD_BRANDS.filter((brand) => brand.category !== 'drinks')
-    .map((brand) => ({ brand, queue: crowdEstimate(reports[brand.id]), stand: nearestStand(brand, pack, zoneId) }))
+    .map((brand) => ({ brand, queue: crowdEstimate(reports[brand.id], Date.now(), remote[brand.id]), stand: nearestStand(brand, pack, zoneId) }))
     .filter((row) => row.stand && (row.queue || row.brand.menu.length))
     .sort((a, b) => (a.queue?.minutes ?? 99) - (b.queue?.minutes ?? 99) || a.stand!.metres - b.stand!.metres)[0];
+  const pendingReports = useCrowdQueue((state) => state.pending.length);
+  const busiest = Object.entries(remote).sort((a, b) => b[1].minutes - a[1].minutes)[0];
+  const busiestNow = busiest ? `${FOOD_BRANDS.find((brand) => brand.id === busiest[0])?.name ?? busiest[0]} · ${busiest[1].minutes} min` : null;
   const artistIdOf = (name?: string) => (name ? pack.artists.find((item) => item.name === name)?.id ?? null : null);
   const ticker = [
     vm.hero.kind === 'performance' ? `${vm.hero.live ? 'Now' : `In ${vm.hero.minutes} min`}: ${vm.hero.artistName} · ${vm.hero.stageName}` : null,
@@ -211,6 +215,19 @@ export default function LiveScreen() {
         </View><Icon name="arrow-up-right" size={18} tint={color.amber} />
       </Pressable>
     </Card></Reveal>}
+    <Reveal index={2}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Queue report. Tell everyone how long the line is"
+        onPress={() => router.push('/queues')} style={({ pressed }) => [styles.queueCta, pressed && styles.pressed]}>
+        <View style={styles.queueIcon}><Icon name="users" tint={color.onAccent} size={20} /></View>
+        <View style={{ flex: 1 }}>
+          <Label style={styles.tileName}>Queue report</Label>
+          <Label variant="caption" tint={color.textMuted} numberOfLines={1}>
+            {pendingReports ? `${pendingReports} waiting for signal` : busiestNow ? `Longest now: ${busiestNow}` : 'How long is the line? Two taps, everyone sees it'}
+          </Label>
+        </View>
+        <Icon name="arrow-right" size={18} tint={color.accent} />
+      </Pressable>
+    </Reveal>
     <View style={styles.grid}>
       <Tile index={3} name="Line-up" icon="grid" tint={color.accent} onPress={() => router.push('/lineup')}
         text={`${pack.performances.length} sets · ${settings.favorite_artist_ids.length} saved`} />
@@ -238,6 +255,9 @@ export default function LiveScreen() {
 }
 
 const styles = StyleSheet.create({
+  queueCta: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, borderWidth: 1,
+    borderColor: color.accent + '66', backgroundColor: color.accent + '14' },
+  queueIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
   logotype: { fontFamily: 'Anton_400', fontSize: 22, letterSpacing: 1.2, color: color.text },
   unread: { position: 'absolute', left: 36, top: 4, width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
