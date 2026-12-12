@@ -47,7 +47,7 @@ Extended fence (now permanent unless the team decides otherwise): `backend/app/m
 ## Lead duties
 
 - [x] H0: `MAP.md` committed (done with this commit), make sure everyone has repo access.
-- [ ] H0: confirm David has created Supabase + Gemini key and env values reached Darius privately.
+- [x] H0: confirm David has created Supabase + Gemini key and env values reached Darius (committed in `backend/.env` on `main`, private repo; rotate before going public).
 - [ ] Own contract changes: proposals in chat with exact diff → all four ack → you commit a `contract: <summary>` PR.
 - [ ] Run the checkpoint merges (C0–C6) and check M1 (H6) and M2 (H12).
 - [ ] **H14 cut decision** (5 min): cut P1 in the order listed in [README](README.md#timeline-hours-from-start-83) if behind.
