@@ -36,6 +36,7 @@
 - [ ] `core/auth.py` (`require_persona`, `require_organizer`, `require_persona_or_organizer`), `core/errors.py` (envelope §5.8), `core/db.py` (supabase-py singleton).
 - [ ] `main.py`: app factory, CORS, gzip, all 10 module routers + `app.ai.router.router`, assigns `contracts.services` once.
 - [ ] Stub `router.py` / `schemas.py` / `service.py` for `queues`, `wallet`, `news`, `plans`, `organizer` that satisfy the protocols with baseline data, using the fixed class names `QueueService`, `OfferService`, `NewsService`.
+- [ ] Make sure `npm run dev` / `npm run dev:backend` serve on port 8000, so Pana's Android emulator reaches the local backend at `http://10.0.2.2:8000` (§8.1.1).
 - [ ] Push to `main`, tell the team, then create `feat/backend-core`.
 - [ ] **Gate G3:** `scripts/smoke_gemini.py` gets valid intent JSON for both chips' texts from both model IDs; print latency.
 - [ ] **Gate G4:** Pana's G2 clip transcribed by at least one model with `audio/mp4`, `audio/m4a` or `audio/aac`; set `GEMINI_AUDIO_MIME`.

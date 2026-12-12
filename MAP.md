@@ -2533,6 +2533,27 @@ Hours are counted from the official start (`H0`). Team Lead = the human running 
 
 These script names are the contract for the root `package.json` Agent 2 creates in Wave 0.
 
+#### 8.1.1 Windows 11 development environment — live Android preview in VS Code
+
+Keep the React Native code on the left and an interactive Android device on the right. Expo delivers saved changes through Fast Refresh. The optional [EmbeDroid extension](https://marketplace.visualstudio.com/items?itemName=UtpalBarman.embedroid) displays the emulator inside VS Code.
+
+**One-time setup**
+
+1. Install [Android Studio](https://developer.android.com/studio). In SDK Manager, install Android Emulator, Android SDK Platform-Tools and an Android system image. Follow the [Expo Android setup guide](https://docs.expo.dev/get-started/set-up-your-environment/?device=simulated&mode=expo-go&platform=android) to configure the SDK path on Windows.
+2. Open **More Actions → Virtual Device Manager → Create Virtual Device**. Choose a Pixel, select the downloaded system image and finish creating the Android Virtual Device (AVD).
+3. In VS Code, press `Ctrl+Shift+X` and install **EmbeDroid** for the embedded preview. Optional extensions include **Expo Tools** for debugging, **ESLint** for linting and **Prettier** for formatting.
+4. Open the repository root and run `npm run setup` once as described in §8.1.
+
+**Start a development session**
+
+1. Click the Android icon in VS Code. Select the Pixel under **Available AVDs**, then click it under **Running Devices**. Drag the device tab to the right editor group. If the extension is unavailable, launch the same AVD from Android Studio's Device Manager and place its window beside VS Code.
+2. For UI work with fixtures, set `EXPO_PUBLIC_USE_MOCKS=true` in `mobile/.env`. For live integration, configure the backend environment, set the flag to `false`, switch the relevant §7.2 endpoint entries to `live` and use `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000` for the standard Android emulator. This address reaches the development PC's loopback interface.
+3. For live integration, run `npm run dev` in a root terminal. This starts FastAPI with automatic reload and the organizer dashboard with Vite. Skip this step when all endpoints use fixtures.
+4. In a separate root terminal run `npm run dev:mobile`. Once Expo starts, press `a` in that terminal to open the app on Android with Expo Go.
+5. Open `mobile/app/(tabs)/live.tsx`, change a visible label and press `Ctrl+S`. Verify that the preview updates within a few seconds, then undo the change and save again. **File → Auto Save** is optional. If the preview stalls, check that Fast Refresh is enabled in the React Native developer menu and press `r` in the Expo terminal to reload.
+
+**Physical device check.** Scan the Expo QR code with Expo Go on Android and iOS. For live requests, use a backend URL reachable from the phone, such as the deployed API URL from §2.10. The Expo tunnel carries the mobile bundle only. Test microphone recording, haptics and offline navigation on a physical phone before the demo.
+
 ### 8.2 Hour-0 smoke gates (all `[P0 — Stage Critical]`, results written to `docs/DECISIONS.md` before Wave 1 ends)
 
 | Gate | Owner | Pass condition | If it fails |

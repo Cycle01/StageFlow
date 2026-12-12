@@ -1,7 +1,7 @@
 # Pana — Frontend (Mobile app)
 
 **MAP.md role:** Agent 1 — Mobile & Design System · **Branch:** `feat/mobile`
-**Read first:** `MAP.md` §2 (design system, stack, voice rules), §3.1 (mobile tree), §5 (API), §6.6 (cards), §7 (offline/adapter), §8.3, boot prompt §9.1. Overview: [ARCHITECTURE.md §2.1](../ARCHITECTURE.md#21-mobile-app-pana--mobile).
+**Read first:** `MAP.md` §2 (design system, stack, voice rules), §3.1 (mobile tree), §5 (API), §6.6 (cards), §7 (offline/adapter), §8.1.1 (Android emulator preview in VS Code), §8.3, boot prompt §9.1. Overview: [ARCHITECTURE.md §2.1](../ARCHITECTURE.md#21-mobile-app-pana--mobile).
 
 ## Your fence
 
@@ -27,10 +27,11 @@
 |---|---|---|---|
 | `shared/fixtures/bootstrap.json`, `live_state.json` | David | ~H1 | Build shell, tokens, fonts, components |
 | `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `walking_matrix.json`, `live_state_surge.json`, `wallet_demo.json`, `error_envelope.json` | David | H1–H6 | Shapes are printed in MAP §5.2–§5.9 |
-| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | Darius | H2 (health), H6 (real data) | `EXPO_PUBLIC_USE_MOCKS=true` |
+| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | Darius | H2 (health), H6 (real data) | `EXPO_PUBLIC_USE_MOCKS=true`, or a local backend at `http://10.0.2.2:8000` from the emulator (§8.1.1) |
 
 ## Wave 0 — H0–H1 `[P0]`
 
+- [ ] Set up the Android emulator preview beside VS Code per §8.1.1 (Android Studio + Pixel AVD, optional EmbeDroid extension); press `a` in the Expo terminal to open the app.
 - [ ] Create the app with `npx create-expo-app@latest`; confirm `expo` major is **58** in `package.json`.
 - [ ] **Gate G1:** blank app opens in store Expo Go on one iPhone and one Android over the venue network (tunnel mode if needed; never downgrade SDK).
 - [ ] **Gate G2:** record a 3-second `expo-audio` clip on both phones; send the `.m4a` to Darius (for his G4 audio test).
@@ -74,7 +75,7 @@
 ## Wave 4 — H18–H24
 
 - [ ] P0 bug fixes from David's ranked list only.
-- [ ] Final Expo Go check on both demo phones; a third phone prepared in mock mode as the stage fallback.
+- [ ] Final Expo Go check on both demo phones (the emulator is for development only; mic, haptics and offline must be verified on physical phones, §8.1.1); a third phone prepared in mock mode as the stage fallback.
 
 ## Must-not-break rules
 

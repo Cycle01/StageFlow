@@ -346,6 +346,8 @@ The same backend values go into the Railway/Render environment.
 | Backend + organizer | `npm run dev` |
 | Backend only | `npm run dev:backend` (port 8000) |
 | Organizer only | `npm run dev:organizer` (port 5173) |
-| Mobile | `npm run dev:mobile` (or `npm run dev:mobile:tunnel` on isolated Wi-Fi) |
+| Mobile | `npm run dev:mobile` (or `npm run dev:mobile:tunnel` on isolated Wi-Fi), then press `a` for the Android emulator |
 | Tests | `npm run test` |
 | Gemini smoke | `npm run smoke:gemini` |
+
+**Phone preview on Windows (§8.1.1):** Android Studio emulator (Pixel AVD) beside VS Code, optionally embedded with the EmbeDroid extension. Use mock mode for UI work; for a local backend set `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000` (the emulator's address for the PC). Mic, haptics and offline still have to be checked on physical phones.
