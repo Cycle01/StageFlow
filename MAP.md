@@ -819,71 +819,121 @@ Semantics the DDL cannot express:
 
 Grid `0..1000` x `0..1000`, origin top-left, `y` downward. Agent 1 renders every zone, vendor and POI **from `bootstrap` data**, never from hardcoded coordinates; only the decorative layers below are drawn statically.
 
+The layout is the real NIBIRU festival park in Costinești: 1 grid unit = 0.84 m (about 1.19 units per metre), axes rotated to match the official festival map, sea to the east (high `x`). Source: `map3d/data/mapmd_spec.json` (OpenStreetMap footpaths and the official 2D map).
+
 | `id` | `name` | `kind` | `x` | `y` | `sort_order` |
 |---|---|---|---|---|---|
-| `main_stage` | Main Stage | `stage` | 720 | 220 | 1 |
-| `trap_stage` | Trap Stage | `stage` | 250 | 240 | 2 |
-| `electronic_tent` | Electronic Tent | `stage` | 760 | 660 | 3 |
-| `food_west` | Food Court West | `food_court` | 300 | 520 | 4 |
-| `food_east` | Food Court East | `food_court` | 620 | 460 | 5 |
-| `hydration_central` | Hydration Central | `hydration` | 480 | 380 | 6 |
-| `first_aid_north` | First Aid North | `first_aid` | 480 | 140 | 7 |
-| `main_entrance` | Main Entrance | `entrance` | 180 | 840 | 8 |
-| `shuttle_hub` | Shuttle Hub | `transport` | 330 | 930 | 9 |
-| `gate_b` | Gate B · Rideshare | `transport` | 640 | 900 | 10 |
+| `main_stage` | Nibiru Arena | `stage` | 517 | 669 | 1 |
+| `trap_stage` | Nibiru Central Stage | `stage` | 746 | 393 | 2 |
+| `electronic_tent` | The Bus Music Spot | `stage` | 365 | 498 | 3 |
+| `food_west` | Food Corner North | `food_court` | 518 | 380 | 4 |
+| `food_east` | Food Corner East | `food_court` | 660 | 502 | 5 |
+| `hydration_central` | Central Plaza | `hydration` | 471 | 519 | 6 |
+| `first_aid_north` | Medical Tent North-West | `first_aid` | 196 | 480 | 7 |
+| `main_entrance` | Main Entrance (Acces Rapid North-West) | `entrance` | 200 | 314 | 8 |
+| `shuttle_hub` | Bus Station (Statie Autobuz) | `transport` | 23 | 262 | 9 |
+| `gate_b` | Gate B · Beach Entrance (Acces Rapid South-East) | `transport` | 780 | 738 | 10 |
 
 Decorative layers (static SVG in `mobile/components/map/`, same grid, not data):
 
 | Layer | Geometry |
 |---|---|
-| Sea | Rectangle `x 900..1000`, `y 0..1000`, fill `#00D4FF` at 10% opacity |
-| Beach strip | Rectangle `x 850..900`, `y 0..1000`, fill `#FFB020` at 8% opacity |
-| Perimeter fence | Polyline `(70,70) → (850,70) → (850,800) → (70,800) → (70,70)`, stroke `#272730`, width 3, with two gaps on the bottom side: `x 150..210` (Main Entrance) and `x 610..670` (Gate B lane) |
-| Walkways | One line per row of §4.3 between the two zone anchors, stroke `#272730`, width 6, round caps |
+| Sea | Polygon `sea` below, fill `#A9D4E7` |
+| Beach | The two polygons of `beach` below, fill `#F3E7CC` |
+| Camping | Polygon `camping` below (north of the venue), fill `#A3FE8E` |
+| Venue outline | Closed polyline `venue_outline` below (the real festival park boundary, replaces the old rectangular fence), stroke `#272730`, width 3. Entrances are the zone anchors `main_entrance` (north-west) and `gate_b` (south-east). |
+| Walkways | One polyline per entry of `walkways` below (the real footpaths, not straight lines between anchors), stroke `#F7EDE1`, width 6, round caps |
+| Railway | Polylines of `railway` below, stroke `#272730`, width 2 (between the Bus Station and the Main Entrance) |
 | Route highlight | Polyline through the zone anchors of the path, stroke `#CCFF00`, width 8, round joins, drawn above walkways and below pins |
 | Zone node | Circle radius 26 at the anchor, fill `#141418`, stroke `#272730`; stages use radius 34 |
 | Current-zone beacon | Pulsing ring radius 26 → 46 at the anchor, stroke `#CCFF00` |
 | Initial viewport | Whole grid fitted to screen width; pinch zoom `1x..4x`; pan clamped to the grid |
 
+Decorative geometry (grid units, exactly `decorative` in `map3d/data/mapmd_spec.json`; colours follow the official 2D map: fields `#A3FE8E`, lawns `#98DE93`, paths `#F7EDE1`, sea `#A9D4E7`, beach `#F3E7CC`):
+
+```json
+{
+  "venue_outline": [[809,334],[865,338],[862,366],[806,362],[801,425],[856,428],[853,465],[799,464],[769,782],[831,785],[827,825],[747,820],[749,797],[724,794],[726,758],[642,756],[652,626],[615,625],[615,640],[598,640],[589,754],[533,752],[524,895],[454,893],[463,750],[439,749],[426,891],[399,891],[412,748],[386,748],[376,890],[325,886],[336,746],[235,743],[231,778],[208,777],[198,886],[150,883],[213,297],[450,302],[449,342],[743,349],[748,293],[810,297],[809,334]],
+  "camping": [[243,29],[239,103],[879,116],[885,45],[243,29]],
+  "beach": [
+    [[1000,519],[1000,437],[1000,441],[1000,517],[1000,591],[1000,637],[1000,671],[1000,753],[1000,798],[1000,828],[950,931],[931,915],[956,865],[1000,777],[1000,519]],
+    [[645,1000],[633,1000],[646,1000],[675,1000],[702,1000],[712,1000],[806,1000],[838,1000],[931,915],[950,931],[878,1000],[849,1000],[824,1000],[773,1000],[718,1000],[693,1000],[667,1000],[651,1000],[645,1000]]
+  ],
+  "sea": [[1000,300],[1000,349],[1000,423],[1000,500],[1000,538],[1000,591],[1000,637],[1000,671],[1000,753],[1000,798],[1000,828],[982,888],[1000,908],[965,914],[915,971],[1000,975],[909,979],[878,1000],[849,1000],[1000,1000],[1000,300]],
+  "walkways": [
+    [[624,1000],[630,1000],[644,1000],[653,1000],[672,1000],[699,1000],[711,1000],[804,1000],[836,1000],[910,944],[946,882]],
+    [[946,882],[1000,776],[1000,512],[1000,442],[1000,340],[1000,304],[1000,246],[1000,206],[1000,43],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0],[1000,0]],
+    [[440,1000],[458,1000],[460,1000]],
+    [[767,0],[899,0]],
+    [[1000,788],[1000,1000]],
+    [[122,1000],[114,1000],[109,1000],[78,1000]],
+    [[834,805],[771,801],[744,780],[743,756]],
+    [[732,749],[741,756],[750,754],[755,737],[746,730],[736,732],[732,749]],
+    [[741,730],[736,504],[727,465],[713,442],[682,417],[624,401],[557,424],[510,456]],
+    [[676,622],[717,598],[746,560],[787,450],[786,417],[767,391],[736,376],[682,384],[624,401]],
+    [[696,425],[744,378]],
+    [[788,443],[713,442]],
+    [[736,504],[766,488]],
+    [[768,493],[741,443]],
+    [[464,388],[482,398],[585,398]],
+    [[737,626],[505,617]],
+    [[508,492],[343,403]],
+    [[351,390],[324,435],[313,485],[315,533],[331,579],[355,610],[404,645],[443,659],[504,664]],
+    [[513,348],[503,730],[492,819],[491,901]],
+    [[460,661],[467,470]],
+    [[508,505],[498,501],[473,505],[394,561],[336,585]],
+    [[467,470],[242,461]],
+    [[568,387],[662,390]],
+    [[512,385],[351,390],[315,343],[295,334],[165,306],[0,79],[0,54],[0,67]],
+    [[511,398],[563,383],[601,408]]
+  ],
+  "railway": [
+    [[666,1000],[544,1000],[359,1000],[0,1000],[0,1000],[0,1000],[0,1000],[0,1000],[0,1000],[0,1000],[0,1000],[0,1000],[142,1000],[203,1000],[203,1000],[181,1000],[213,1000],[220,1000],[236,1000],[278,1000],[721,1000],[745,1000],[754,1000],[754,1000],[724,1000],[725,1000],[994,1000],[1000,1000],[1000,1000],[1000,1000],[575,1000],[545,1000],[356,1000],[233,1000],[0,1000],[0,1000],[0,1000],[105,1000],[147,584],[214,0],[217,0],[197,0],[186,0],[142,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
+    [[105,1000],[102,1000],[39,1000],[29,1000]],
+    [[106,1000],[76,1000],[25,1000],[26,1000]]
+  ]
+}
+```
+
 ### 4.3 Pedestrian graph (`zone_edges`, undirected) and all-pairs walking minutes
 
 | `id` | `from_zone_id` | `to_zone_id` | `walking_minutes` | `note` |
 |---|---|---|---|---|
-| `e01` | `main_entrance` | `shuttle_hub` | 3 | Outside the fence |
-| `e02` | `food_west` | `main_entrance` | 5 | Through the main gate chokepoint |
-| `e03` | `gate_b` | `main_entrance` | 6 | Outside perimeter path |
-| `e04` | `gate_b` | `shuttle_hub` | 5 | Outside the fence |
-| `e05` | `electronic_tent` | `gate_b` | 4 | Through the Gate B lane |
-| `e06` | `food_west` | `trap_stage` | 4 | |
-| `e07` | `food_west` | `hydration_central` | 3 | |
-| `e08` | `hydration_central` | `trap_stage` | 4 | |
-| `e09` | `first_aid_north` | `trap_stage` | 4 | |
-| `e10` | `first_aid_north` | `hydration_central` | 4 | |
-| `e11` | `food_east` | `hydration_central` | 3 | |
-| `e12` | `hydration_central` | `main_stage` | 5 | Crowd-slowed approach |
-| `e13` | `first_aid_north` | `main_stage` | 4 | |
+| `e01` | `main_entrance` | `shuttle_hub` | 3 | Outside the fence, across the railway crossing |
+| `e02` | `food_west` | `main_entrance` | 4 | Through the north-west gate |
+| `e03` | `first_aid_north` | `main_entrance` | 3 | |
+| `e04` | `electronic_tent` | `first_aid_north` | 2 | |
+| `e05` | `electronic_tent` | `food_west` | 4 | |
+| `e06` | `electronic_tent` | `hydration_central` | 2 | |
+| `e07` | `electronic_tent` | `main_stage` | 4 | Past the planet lawn |
+| `e08` | `food_west` | `hydration_central` | 2 | |
+| `e09` | `food_west` | `trap_stage` | 3 | North stall row |
+| `e10` | `food_east` | `food_west` | 4 | |
+| `e11` | `food_east` | `hydration_central` | 4 | |
+| `e12` | `hydration_central` | `main_stage` | 2 | Crowd-slowed approach |
+| `e13` | `food_east` | `trap_stage` | 3 | |
 | `e14` | `food_east` | `main_stage` | 4 | |
-| `e15` | `electronic_tent` | `food_east` | 4 | |
-| `e16` | `electronic_tent` | `main_stage` | 7 | Beach promenade |
+| `e15` | `gate_b` | `main_stage` | 5 | |
+| `e16` | `gate_b` | `trap_stage` | 5 | Beach promenade along Strada Emil Costinescu |
 
-There is deliberately no direct `trap_stage`–`main_stage` edge (front-of-stage fence).
+Walking minutes come from the real footpath lengths in `map3d/data/mapmd_spec.json` at 70 m per minute. There is no direct `trap_stage`–`main_stage` edge in the real layout: the two stages connect through `food_east` (`trap_stage > food_east > main_stage`, 7 min).
 
 **All-pairs shortest walking minutes** (computed from the table above; this is `shared/fixtures/walking_matrix.json` and the parity target for both Dijkstra implementations). Row = from, column = to.
 
 | from \ to | `main_stage` | `trap_stage` | `electronic_tent` | `food_west` | `food_east` | `main_entrance` | `shuttle_hub` | `first_aid_north` | `hydration_central` | `gate_b` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `main_stage` | 0 | 8 | 7 | 8 | 4 | 13 | 16 | 4 | 5 | 11 |
-| `trap_stage` | 8 | 0 | 11 | 4 | 7 | 9 | 12 | 4 | 4 | 15 |
-| `electronic_tent` | 7 | 11 | 0 | 10 | 4 | 10 | 9 | 11 | 7 | 4 |
-| `food_west` | 8 | 4 | 10 | 0 | 6 | 5 | 8 | 7 | 3 | 11 |
-| `food_east` | 4 | 7 | 4 | 6 | 0 | 11 | 13 | 7 | 3 | 8 |
-| `main_entrance` | 13 | 9 | 10 | 5 | 11 | 0 | 3 | 12 | 8 | 6 |
-| `shuttle_hub` | 16 | 12 | 9 | 8 | 13 | 3 | 0 | 15 | 11 | 5 |
-| `first_aid_north` | 4 | 4 | 11 | 7 | 7 | 12 | 15 | 0 | 4 | 15 |
-| `hydration_central` | 5 | 4 | 7 | 3 | 3 | 8 | 11 | 4 | 0 | 11 |
-| `gate_b` | 11 | 15 | 4 | 11 | 8 | 6 | 5 | 15 | 11 | 0 |
+| `main_stage` | 0 | 7 | 4 | 4 | 4 | 8 | 11 | 6 | 2 | 5 |
+| `trap_stage` | 7 | 0 | 7 | 3 | 3 | 7 | 10 | 9 | 5 | 5 |
+| `electronic_tent` | 4 | 7 | 0 | 4 | 6 | 5 | 8 | 2 | 2 | 9 |
+| `food_west` | 4 | 3 | 4 | 0 | 4 | 4 | 7 | 6 | 2 | 8 |
+| `food_east` | 4 | 3 | 6 | 4 | 0 | 8 | 11 | 8 | 4 | 8 |
+| `main_entrance` | 8 | 7 | 5 | 4 | 8 | 0 | 3 | 3 | 6 | 12 |
+| `shuttle_hub` | 11 | 10 | 8 | 7 | 11 | 3 | 0 | 6 | 9 | 15 |
+| `first_aid_north` | 6 | 9 | 2 | 6 | 8 | 3 | 6 | 0 | 4 | 11 |
+| `hydration_central` | 2 | 5 | 2 | 2 | 4 | 6 | 9 | 4 | 0 | 7 |
+| `gate_b` | 5 | 5 | 9 | 8 | 8 | 12 | 15 | 11 | 7 | 0 |
 
-**Path tie-break (identical in Python and TypeScript):** among equal-cost paths choose the one with fewer hops; if still tied, the path whose zone ids joined with `>` sorts first lexicographically. Reference paths: `trap_stage → main_stage` = `trap_stage > first_aid_north > main_stage` (8); `shuttle_hub → main_stage` = `shuttle_hub > gate_b > electronic_tent > main_stage` (16); `hydration_central → gate_b` = `hydration_central > food_east > electronic_tent > gate_b` (11); `main_entrance → main_stage` = `main_entrance > food_west > hydration_central > main_stage` (13).
+**Path tie-break (identical in Python and TypeScript):** among equal-cost paths choose the one with fewer hops; if still tied, the path whose zone ids joined with `>` sorts first lexicographically. Reference paths: `trap_stage → main_stage` = `trap_stage > food_east > main_stage` (7); `shuttle_hub → main_stage` = `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` (11); `hydration_central → gate_b` = `hydration_central > main_stage > gate_b` (7); `main_entrance → main_stage` = `main_entrance > food_west > hydration_central > main_stage` (8).
 
 Walking time for a vendor or POI = walking time to its `zone_id` (pins inside a zone add 0 minutes).
 
@@ -891,53 +941,53 @@ Walking time for a vendor or POI = walking time to its `zone_id` (pins inside a 
 
 ```sql
 insert into festival_meta (id, name, venue_label, timezone, starts_at, ends_at, disclaimer, is_demo) values
-('litoral_nights_demo', 'LITORAL NIGHTS (Demo Festival)', 'Demo coastal grounds near Costinești', 'Europe/Bucharest',
+('litoral_nights_demo', 'LITORAL NIGHTS (Demo Festival)', 'NIBIRU festival park, Costinești (real venue layout)', 'Europe/Bucharest',
  '2027-07-08T13:00:00Z', '2027-07-11T03:00:00Z',
- 'Synthetic demo data. Not affiliated with any real festival, artist or vendor.', true);
+ 'Synthetic demo data. Not affiliated with any real festival, artist or vendor. Venue layout from public map data (© OpenStreetMap contributors, ODbL).', true);
 
 insert into zones (id, name, kind, x, y, sort_order) values
-('main_stage',        'Main Stage',         'stage',      720, 220, 1),
-('trap_stage',        'Trap Stage',         'stage',      250, 240, 2),
-('electronic_tent',   'Electronic Tent',    'stage',      760, 660, 3),
-('food_west',         'Food Court West',    'food_court', 300, 520, 4),
-('food_east',         'Food Court East',    'food_court', 620, 460, 5),
-('hydration_central', 'Hydration Central',  'hydration',  480, 380, 6),
-('first_aid_north',   'First Aid North',    'first_aid',  480, 140, 7),
-('main_entrance',     'Main Entrance',      'entrance',   180, 840, 8),
-('shuttle_hub',       'Shuttle Hub',        'transport',  330, 930, 9),
-('gate_b',            'Gate B · Rideshare', 'transport',  640, 900, 10);
+('main_stage',        'Nibiru Arena',                                     'stage',      517, 669, 1),
+('trap_stage',        'Nibiru Central Stage',                             'stage',      746, 393, 2),
+('electronic_tent',   'The Bus Music Spot',                               'stage',      365, 498, 3),
+('food_west',         'Food Corner North',                                'food_court', 518, 380, 4),
+('food_east',         'Food Corner East',                                 'food_court', 660, 502, 5),
+('hydration_central', 'Central Plaza',                                    'hydration',  471, 519, 6),
+('first_aid_north',   'Medical Tent North-West',                          'first_aid',  196, 480, 7),
+('main_entrance',     'Main Entrance (Acces Rapid North-West)',           'entrance',   200, 314, 8),
+('shuttle_hub',       'Bus Station (Statie Autobuz)',                     'transport',   23, 262, 9),
+('gate_b',            'Gate B · Beach Entrance (Acces Rapid South-East)', 'transport',  780, 738, 10);
 
 insert into zone_edges (id, from_zone_id, to_zone_id, walking_minutes, note) values
-('e01', 'main_entrance',     'shuttle_hub',       3, 'Outside the fence'),
-('e02', 'food_west',         'main_entrance',     5, 'Through the main gate chokepoint'),
-('e03', 'gate_b',            'main_entrance',     6, 'Outside perimeter path'),
-('e04', 'gate_b',            'shuttle_hub',       5, 'Outside the fence'),
-('e05', 'electronic_tent',   'gate_b',            4, 'Through the Gate B lane'),
-('e06', 'food_west',         'trap_stage',        4, null),
-('e07', 'food_west',         'hydration_central', 3, null),
-('e08', 'hydration_central', 'trap_stage',        4, null),
-('e09', 'first_aid_north',   'trap_stage',        4, null),
-('e10', 'first_aid_north',   'hydration_central', 4, null),
-('e11', 'food_east',         'hydration_central', 3, null),
-('e12', 'hydration_central', 'main_stage',        5, 'Crowd-slowed approach'),
-('e13', 'first_aid_north',   'main_stage',        4, null),
+('e01', 'main_entrance',     'shuttle_hub',       3, 'Outside the fence, across the railway crossing'),
+('e02', 'food_west',         'main_entrance',     4, 'Through the north-west gate'),
+('e03', 'first_aid_north',   'main_entrance',     3, null),
+('e04', 'electronic_tent',   'first_aid_north',   2, null),
+('e05', 'electronic_tent',   'food_west',         4, null),
+('e06', 'electronic_tent',   'hydration_central', 2, null),
+('e07', 'electronic_tent',   'main_stage',        4, 'Past the planet lawn'),
+('e08', 'food_west',         'hydration_central', 2, null),
+('e09', 'food_west',         'trap_stage',        3, 'North stall row'),
+('e10', 'food_east',         'food_west',         4, null),
+('e11', 'food_east',         'hydration_central', 4, null),
+('e12', 'hydration_central', 'main_stage',        2, 'Crowd-slowed approach'),
+('e13', 'food_east',         'trap_stage',        3, null),
 ('e14', 'food_east',         'main_stage',        4, null),
-('e15', 'electronic_tent',   'food_east',         4, null),
-('e16', 'electronic_tent',   'main_stage',        7, 'Beach promenade');
+('e15', 'gate_b',            'main_stage',        5, null),
+('e16', 'gate_b',            'trap_stage',        5, 'Beach promenade along Strada Emil Costinescu');
 
 insert into vendors (id, zone_id, name, category, kind, description, x, y, throughput_people_per_10min, baseline_queue_minutes, prep_minutes) values
-('street_burger_west', 'food_west',       'Street Burger West',     'food',   'burger_grill',   'Smash burgers and hot dogs off the grill.', 262, 498, 30,  4, 5),
-('wrap_roll_west',     'food_west',       'Wrap & Roll West',       'food',   'wrap_stand',     'Fast wraps and one gluten-free bowl.',      300, 562, 45,  3, 4),
-('covrig_co_west',     'food_west',       'Covrig & Co West',       'food',   'snack_kiosk',    'Warm covrigi, grab and go.',                340, 498, 60,  2, 1),
-('bar_litoral_west',   'food_west',       'Bar Litoral West',       'drinks', 'drinks_bar',     'Draft beer, lemonade, water.',              344, 552, 80,  5, 1),
-('veggie_lab_east',    'food_east',       'Veggie Lab East',        'food',   'veggie_kitchen', 'Vegan and vegetarian bowls and toasts.',    584, 436, 40,  2, 4),
-('langos_mare_east',   'food_east',       'Langoș de la Mare East', 'food',   'langos_stand',   'Fried langoș, savory and sweet.',           622, 502, 35,  9, 3),
-('mici_grill_east',    'food_east',       'Mici & Grill East',      'food',   'grill',          'Mici, pork neck and sausages.',             660, 436, 30, 11, 6),
-('pizza_felie_east',   'food_east',       'Pizza la Felie East',    'food',   'pizza_slice',    'Pizza by the slice.',                       664, 490, 50,  6, 2),
-('bar_val_east',       'food_east',       'Bar Val East',           'drinks', 'drinks_bar',     'Draft beer, spritz, water.',                580, 490, 80,  4, 1),
-('gelato_tent',        'electronic_tent', 'Gelato & Clătite Tent',  'food',   'dessert',        'Gelato, sorbet and crêpes.',                800, 704, 40,  3, 2),
-('espresso_poarta',    'main_entrance',   'Espresso la Poartă',     'drinks', 'coffee',         'Coffee and croissants at the gate.',        216, 806, 50,  2, 2),
-('bar_trap',           'trap_stage',      'Bar Trap',               'drinks', 'drinks_bar',     'Beer, energy drinks, water.',               212, 286, 80,  7, 1);
+('street_burger_west', 'food_west',       'Street Burger West',     'food',   'burger_grill',   'Smash burgers and hot dogs off the grill.', 493, 363, 30,  4, 5),
+('wrap_roll_west',     'food_west',       'Wrap & Roll West',       'food',   'wrap_stand',     'Fast wraps and one gluten-free bowl.',      478, 362, 45,  3, 4),
+('covrig_co_west',     'food_west',       'Covrig & Co West',       'food',   'snack_kiosk',    'Warm covrigi, grab and go.',                522, 406, 60,  2, 1),
+('bar_litoral_west',   'food_west',       'Bar Litoral West',       'drinks', 'drinks_bar',     'Draft beer, lemonade, water.',              520, 416, 80,  5, 1),
+('veggie_lab_east',    'food_east',       'Veggie Lab East',        'food',   'veggie_kitchen', 'Vegan and vegetarian bowls and toasts.',    671, 500, 40,  2, 4),
+('langos_mare_east',   'food_east',       'Langoș de la Mare East', 'food',   'langos_stand',   'Fried langoș, savory and sweet.',           663, 567, 35,  9, 3),
+('mici_grill_east',    'food_east',       'Mici & Grill East',      'food',   'grill',          'Mici, pork neck and sausages.',             685, 481, 30, 11, 6),
+('pizza_felie_east',   'food_east',       'Pizza la Felie East',    'food',   'pizza_slice',    'Pizza by the slice.',                       640, 439, 50,  6, 2),
+('bar_val_east',       'food_east',       'Bar Val East',           'drinks', 'drinks_bar',     'Draft beer, spritz, water.',                692, 541, 80,  4, 1),
+('gelato_tent',        'electronic_tent', 'Gelato & Clătite Tent',  'food',   'dessert',        'Gelato, sorbet and crêpes.',                393, 403, 40,  3, 2),
+('espresso_poarta',    'main_entrance',   'Espresso la Poartă',     'drinks', 'coffee',         'Coffee and croissants at the gate.',        229, 412, 50,  2, 2),
+('bar_trap',           'trap_stage',      'Bar Trap',               'drinks', 'drinks_bar',     'Beer, energy drinks, water.',               689, 399, 80,  7, 1);
 
 insert into personas (id, display_name, tagline, language, home_zone_id, dietary, default_group_size, initial_budget_bani, wallet_access_default) values
 ('a1111111-1111-4111-8111-111111111111', 'Andrei Popa', 'Solo, tight budget',      'ro', 'hydration_central', '{}',            1, 15000, true),
@@ -956,20 +1006,22 @@ insert into demo_clock (id, mode, pinned_festival_time, pinned_at) values
 
 | `id` | `zone_id` | `name` | `category` | `x` | `y` |
 |---|---|---|---|---|---|
-| `water_central` | `hydration_central` | Hydration Central Taps | `water` | 480 | 380 |
-| `water_main` | `main_stage` | Water Point Main Stage | `water` | 760 | 270 |
-| `water_trap` | `trap_stage` | Water Point Trap Stage | `water` | 290 | 206 |
-| `toilets_west` | `food_west` | Toilets West | `toilets` | 236 | 566 |
-| `toilets_east` | `food_east` | Toilets East | `toilets` | 700 | 530 |
-| `toilets_north` | `first_aid_north` | Toilets North | `toilets` | 420 | 150 |
-| `toilets_gate` | `main_entrance` | Toilets Main Gate | `toilets` | 140 | 790 |
-| `fa_north_tent` | `first_aid_north` | First Aid North Tent | `first_aid` | 480 | 140 |
-| `fa_south_post` | `electronic_tent` | First Aid South Post | `first_aid` | 716 | 716 |
-| `sec_main_gate` | `main_entrance` | Security Post Main Gate | `security` | 206 | 866 |
-| `sec_main_stage` | `main_stage` | Security Post Main Stage | `security` | 676 | 196 |
-| `stop_shuttles` | `shuttle_hub` | Shuttle Bays S1 / S2 | `shuttle_stop` | 330 | 930 |
-| `stop_local_bus` | `shuttle_hub` | Local Bus Stop | `shuttle_stop` | 284 | 956 |
-| `rideshare_gate_b` | `gate_b` | Rideshare Pickup Gate B | `rideshare` | 640 | 900 |
+| `water_central` | `hydration_central` | Water Point Central Plaza | `water` | 471 | 519 |
+| `water_main` | `main_stage` | Water Point Nibiru Arena | `water` | 494 | 640 |
+| `water_trap` | `trap_stage` | Water Point Central Stage | `water` | 722 | 416 |
+| `toilets_west` | `first_aid_north` | Toilets North-West | `toilets` | 209 | 405 |
+| `toilets_east` | `main_stage` | Toilets South-East (Arena / VIP) | `toilets` | 585 | 647 |
+| `toilets_north` | `trap_stage` | Toilets North-East (Central Stage) | `toilets` | 664 | 369 |
+| `toilets_gate` | `main_entrance` | Toilets Main Entrance | `toilets` | 209 | 417 |
+| `fa_north_tent` | `first_aid_north` | Medical Tent North-West | `first_aid` | 196 | 479 |
+| `fa_south_post` | `gate_b` | Medical Post South-East | `first_aid` | 737 | 671 |
+| `sec_main_gate` | `main_entrance` | Police / Security Main Entrance | `security` | 277 | 372 |
+| `sec_main_stage` | `gate_b` | Police / Security South-East | `security` | 745 | 691 |
+| `stop_shuttles` | `shuttle_hub` | Bus Station Bays S1 / S2 | `shuttle_stop` | 23 | 262 |
+| `stop_local_bus` | `shuttle_hub` | Local Bus Stop | `shuttle_stop` | 37 | 279 |
+| `rideshare_gate_b` | `gate_b` | Rideshare Pickup Gate B | `rideshare` | 796 | 746 |
+
+The water points have no public source data and sit beside their zone anchors; toilets, medical and security positions follow the official map icons (the official map shows 3 toilet blocks, so `toilets_gate` shares the north-west block with `toilets_west`).
 
 **Map filter chips → data:** `All` = everything · `Stages` = zones with `kind = 'stage'` · `Food` = vendors `category = 'food'` · `Drinks` = vendors `category = 'drinks'` · `Water` = POIs `water` · `Toilets` = POIs `toilets` · `Shuttles` = POIs `shuttle_stop` and `rideshare` · `First Aid` = POIs `first_aid` and `security`.
 
@@ -1005,7 +1057,7 @@ insert into demo_clock (id, mode, pinned_festival_time, pinned_at) values
 | `p_elec_2` | `dj_sirena` | `electronic_tent` | 00:15–02:00 | `2027-07-09T21:15:00Z` | `2027-07-09T23:00:00Z` |
 | `p_elec_3` | `ecou_modular` | `electronic_tent` | 02:00–04:00 | `2027-07-09T23:00:00Z` | `2027-07-10T01:00:00Z` |
 
-At the demo pin (01:20): Main Stage plays Vlad Ardeal (78% done), next KRONOS 808 in 25 min; Trap Stage plays Mara Lux (40%), next Șapte Valuri; Electronic Tent plays DJ Sirena (62%), next Ecou Modular.
+At the demo pin (01:20): Nibiru Arena plays Vlad Ardeal (78% done), next KRONOS 808 in 25 min; Nibiru Central Stage plays Mara Lux (40%), next Șapte Valuri; The Bus Music Spot plays DJ Sirena (62%), next Ecou Modular.
 
 **Favorites (`persona_favorite_artists`)**
 
@@ -1090,7 +1142,7 @@ At the demo pin (01:20) the next three are: S1 `01:30, 02:00, 02:30`; S2 `01:40,
 | `kind` | `title` | `body` |
 |---|---|---|
 | `announcement` | Welcome to LITORAL NIGHTS (demo) | Synthetic demo festival. Lineup, prices and queues are simulated. |
-| `safety` | Free water at 3 points | Refill at Hydration Central, Main Stage and Trap Stage. |
+| `safety` | Free water at 3 points | Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage. |
 
 **Row counts for QA:** zones 10 · edges 16 · POIs 14 · artists 11 · performances 11 · vendors 12 · menu items 39 · routes 4 · departures 36 · personas 3 · favorites 7 · seed news 2 · demo_clock 1 · festival_meta 1.
 
@@ -1147,11 +1199,11 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
   "festival": {
     "id": "litoral_nights_demo",
     "name": "LITORAL NIGHTS (Demo Festival)",
-    "venue_label": "Demo coastal grounds near Costinești",
+    "venue_label": "NIBIRU festival park, Costinești (real venue layout)",
     "timezone": "Europe/Bucharest",
     "starts_at": "2027-07-08T13:00:00Z",
     "ends_at": "2027-07-11T03:00:00Z",
-    "disclaimer": "Synthetic demo data. Not affiliated with any real festival, artist or vendor."
+    "disclaimer": "Synthetic demo data. Not affiliated with any real festival, artist or vendor. Venue layout from public map data (© OpenStreetMap contributors, ODbL)."
   },
   "persona_id": "a1111111-1111-4111-8111-111111111111",
   "personas": [
@@ -1160,50 +1212,50 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     {"id": "c3333333-3333-4333-8333-333333333333", "display_name": "Sam Carter", "tagline": "International visitor", "language": "en", "home_zone_id": "main_entrance", "dietary": ["gluten_free"], "default_group_size": 2, "initial_budget_bani": 60000, "wallet_access_default": true, "favorite_artist_ids": ["kronos_808", "dj_sirena"]}
   ],
   "zones": [
-    {"id": "main_stage", "name": "Main Stage", "kind": "stage", "x": 720, "y": 220, "sort_order": 1},
-    {"id": "trap_stage", "name": "Trap Stage", "kind": "stage", "x": 250, "y": 240, "sort_order": 2},
-    {"id": "electronic_tent", "name": "Electronic Tent", "kind": "stage", "x": 760, "y": 660, "sort_order": 3},
-    {"id": "food_west", "name": "Food Court West", "kind": "food_court", "x": 300, "y": 520, "sort_order": 4},
-    {"id": "food_east", "name": "Food Court East", "kind": "food_court", "x": 620, "y": 460, "sort_order": 5},
-    {"id": "hydration_central", "name": "Hydration Central", "kind": "hydration", "x": 480, "y": 380, "sort_order": 6},
-    {"id": "first_aid_north", "name": "First Aid North", "kind": "first_aid", "x": 480, "y": 140, "sort_order": 7},
-    {"id": "main_entrance", "name": "Main Entrance", "kind": "entrance", "x": 180, "y": 840, "sort_order": 8},
-    {"id": "shuttle_hub", "name": "Shuttle Hub", "kind": "transport", "x": 330, "y": 930, "sort_order": 9},
-    {"id": "gate_b", "name": "Gate B · Rideshare", "kind": "transport", "x": 640, "y": 900, "sort_order": 10}
+    {"id": "main_stage", "name": "Nibiru Arena", "kind": "stage", "x": 517, "y": 669, "sort_order": 1},
+    {"id": "trap_stage", "name": "Nibiru Central Stage", "kind": "stage", "x": 746, "y": 393, "sort_order": 2},
+    {"id": "electronic_tent", "name": "The Bus Music Spot", "kind": "stage", "x": 365, "y": 498, "sort_order": 3},
+    {"id": "food_west", "name": "Food Corner North", "kind": "food_court", "x": 518, "y": 380, "sort_order": 4},
+    {"id": "food_east", "name": "Food Corner East", "kind": "food_court", "x": 660, "y": 502, "sort_order": 5},
+    {"id": "hydration_central", "name": "Central Plaza", "kind": "hydration", "x": 471, "y": 519, "sort_order": 6},
+    {"id": "first_aid_north", "name": "Medical Tent North-West", "kind": "first_aid", "x": 196, "y": 480, "sort_order": 7},
+    {"id": "main_entrance", "name": "Main Entrance (Acces Rapid North-West)", "kind": "entrance", "x": 200, "y": 314, "sort_order": 8},
+    {"id": "shuttle_hub", "name": "Bus Station (Statie Autobuz)", "kind": "transport", "x": 23, "y": 262, "sort_order": 9},
+    {"id": "gate_b", "name": "Gate B · Beach Entrance (Acces Rapid South-East)", "kind": "transport", "x": 780, "y": 738, "sort_order": 10}
   ],
   "zone_edges": [
-    {"id": "e01", "from_zone_id": "main_entrance", "to_zone_id": "shuttle_hub", "walking_minutes": 3, "note": "Outside the fence"},
-    {"id": "e02", "from_zone_id": "food_west", "to_zone_id": "main_entrance", "walking_minutes": 5, "note": "Through the main gate chokepoint"},
-    {"id": "e03", "from_zone_id": "gate_b", "to_zone_id": "main_entrance", "walking_minutes": 6, "note": "Outside perimeter path"},
-    {"id": "e04", "from_zone_id": "gate_b", "to_zone_id": "shuttle_hub", "walking_minutes": 5, "note": "Outside the fence"},
-    {"id": "e05", "from_zone_id": "electronic_tent", "to_zone_id": "gate_b", "walking_minutes": 4, "note": "Through the Gate B lane"},
-    {"id": "e06", "from_zone_id": "food_west", "to_zone_id": "trap_stage", "walking_minutes": 4, "note": null},
-    {"id": "e07", "from_zone_id": "food_west", "to_zone_id": "hydration_central", "walking_minutes": 3, "note": null},
-    {"id": "e08", "from_zone_id": "hydration_central", "to_zone_id": "trap_stage", "walking_minutes": 4, "note": null},
-    {"id": "e09", "from_zone_id": "first_aid_north", "to_zone_id": "trap_stage", "walking_minutes": 4, "note": null},
-    {"id": "e10", "from_zone_id": "first_aid_north", "to_zone_id": "hydration_central", "walking_minutes": 4, "note": null},
-    {"id": "e11", "from_zone_id": "food_east", "to_zone_id": "hydration_central", "walking_minutes": 3, "note": null},
-    {"id": "e12", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "walking_minutes": 5, "note": "Crowd-slowed approach"},
-    {"id": "e13", "from_zone_id": "first_aid_north", "to_zone_id": "main_stage", "walking_minutes": 4, "note": null},
+    {"id": "e01", "from_zone_id": "main_entrance", "to_zone_id": "shuttle_hub", "walking_minutes": 3, "note": "Outside the fence, across the railway crossing"},
+    {"id": "e02", "from_zone_id": "food_west", "to_zone_id": "main_entrance", "walking_minutes": 4, "note": "Through the north-west gate"},
+    {"id": "e03", "from_zone_id": "first_aid_north", "to_zone_id": "main_entrance", "walking_minutes": 3, "note": null},
+    {"id": "e04", "from_zone_id": "electronic_tent", "to_zone_id": "first_aid_north", "walking_minutes": 2, "note": null},
+    {"id": "e05", "from_zone_id": "electronic_tent", "to_zone_id": "food_west", "walking_minutes": 4, "note": null},
+    {"id": "e06", "from_zone_id": "electronic_tent", "to_zone_id": "hydration_central", "walking_minutes": 2, "note": null},
+    {"id": "e07", "from_zone_id": "electronic_tent", "to_zone_id": "main_stage", "walking_minutes": 4, "note": "Past the planet lawn"},
+    {"id": "e08", "from_zone_id": "food_west", "to_zone_id": "hydration_central", "walking_minutes": 2, "note": null},
+    {"id": "e09", "from_zone_id": "food_west", "to_zone_id": "trap_stage", "walking_minutes": 3, "note": "North stall row"},
+    {"id": "e10", "from_zone_id": "food_east", "to_zone_id": "food_west", "walking_minutes": 4, "note": null},
+    {"id": "e11", "from_zone_id": "food_east", "to_zone_id": "hydration_central", "walking_minutes": 4, "note": null},
+    {"id": "e12", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "walking_minutes": 2, "note": "Crowd-slowed approach"},
+    {"id": "e13", "from_zone_id": "food_east", "to_zone_id": "trap_stage", "walking_minutes": 3, "note": null},
     {"id": "e14", "from_zone_id": "food_east", "to_zone_id": "main_stage", "walking_minutes": 4, "note": null},
-    {"id": "e15", "from_zone_id": "electronic_tent", "to_zone_id": "food_east", "walking_minutes": 4, "note": null},
-    {"id": "e16", "from_zone_id": "electronic_tent", "to_zone_id": "main_stage", "walking_minutes": 7, "note": "Beach promenade"}
+    {"id": "e15", "from_zone_id": "gate_b", "to_zone_id": "main_stage", "walking_minutes": 5, "note": null},
+    {"id": "e16", "from_zone_id": "gate_b", "to_zone_id": "trap_stage", "walking_minutes": 5, "note": "Beach promenade along Strada Emil Costinescu"}
   ],
   "pois": [
-    {"id": "water_central", "zone_id": "hydration_central", "name": "Hydration Central Taps", "category": "water", "x": 480, "y": 380},
-    {"id": "water_main", "zone_id": "main_stage", "name": "Water Point Main Stage", "category": "water", "x": 760, "y": 270},
-    {"id": "water_trap", "zone_id": "trap_stage", "name": "Water Point Trap Stage", "category": "water", "x": 290, "y": 206},
-    {"id": "toilets_west", "zone_id": "food_west", "name": "Toilets West", "category": "toilets", "x": 236, "y": 566},
-    {"id": "toilets_east", "zone_id": "food_east", "name": "Toilets East", "category": "toilets", "x": 700, "y": 530},
-    {"id": "toilets_north", "zone_id": "first_aid_north", "name": "Toilets North", "category": "toilets", "x": 420, "y": 150},
-    {"id": "toilets_gate", "zone_id": "main_entrance", "name": "Toilets Main Gate", "category": "toilets", "x": 140, "y": 790},
-    {"id": "fa_north_tent", "zone_id": "first_aid_north", "name": "First Aid North Tent", "category": "first_aid", "x": 480, "y": 140},
-    {"id": "fa_south_post", "zone_id": "electronic_tent", "name": "First Aid South Post", "category": "first_aid", "x": 716, "y": 716},
-    {"id": "sec_main_gate", "zone_id": "main_entrance", "name": "Security Post Main Gate", "category": "security", "x": 206, "y": 866},
-    {"id": "sec_main_stage", "zone_id": "main_stage", "name": "Security Post Main Stage", "category": "security", "x": 676, "y": 196},
-    {"id": "stop_shuttles", "zone_id": "shuttle_hub", "name": "Shuttle Bays S1 / S2", "category": "shuttle_stop", "x": 330, "y": 930},
-    {"id": "stop_local_bus", "zone_id": "shuttle_hub", "name": "Local Bus Stop", "category": "shuttle_stop", "x": 284, "y": 956},
-    {"id": "rideshare_gate_b", "zone_id": "gate_b", "name": "Rideshare Pickup Gate B", "category": "rideshare", "x": 640, "y": 900}
+    {"id": "water_central", "zone_id": "hydration_central", "name": "Water Point Central Plaza", "category": "water", "x": 471, "y": 519},
+    {"id": "water_main", "zone_id": "main_stage", "name": "Water Point Nibiru Arena", "category": "water", "x": 494, "y": 640},
+    {"id": "water_trap", "zone_id": "trap_stage", "name": "Water Point Central Stage", "category": "water", "x": 722, "y": 416},
+    {"id": "toilets_west", "zone_id": "first_aid_north", "name": "Toilets North-West", "category": "toilets", "x": 209, "y": 405},
+    {"id": "toilets_east", "zone_id": "main_stage", "name": "Toilets South-East (Arena / VIP)", "category": "toilets", "x": 585, "y": 647},
+    {"id": "toilets_north", "zone_id": "trap_stage", "name": "Toilets North-East (Central Stage)", "category": "toilets", "x": 664, "y": 369},
+    {"id": "toilets_gate", "zone_id": "main_entrance", "name": "Toilets Main Entrance", "category": "toilets", "x": 209, "y": 417},
+    {"id": "fa_north_tent", "zone_id": "first_aid_north", "name": "Medical Tent North-West", "category": "first_aid", "x": 196, "y": 479},
+    {"id": "fa_south_post", "zone_id": "gate_b", "name": "Medical Post South-East", "category": "first_aid", "x": 737, "y": 671},
+    {"id": "sec_main_gate", "zone_id": "main_entrance", "name": "Police / Security Main Entrance", "category": "security", "x": 277, "y": 372},
+    {"id": "sec_main_stage", "zone_id": "gate_b", "name": "Police / Security South-East", "category": "security", "x": 745, "y": 691},
+    {"id": "stop_shuttles", "zone_id": "shuttle_hub", "name": "Bus Station Bays S1 / S2", "category": "shuttle_stop", "x": 23, "y": 262},
+    {"id": "stop_local_bus", "zone_id": "shuttle_hub", "name": "Local Bus Stop", "category": "shuttle_stop", "x": 37, "y": 279},
+    {"id": "rideshare_gate_b", "zone_id": "gate_b", "name": "Rideshare Pickup Gate B", "category": "rideshare", "x": 796, "y": 746}
   ],
   "artists": [
     {"id": "tomis_wave", "name": "Tomis Wave", "genre": "indie pop"},
@@ -1232,18 +1284,18 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     {"id": "p_elec_3", "artist_id": "ecou_modular", "stage_zone_id": "electronic_tent", "starts_at": "2027-07-09T23:00:00Z", "ends_at": "2027-07-10T01:00:00Z"}
   ],
   "vendors": [
-    {"id": "street_burger_west", "zone_id": "food_west", "name": "Street Burger West", "category": "food", "kind": "burger_grill", "description": "Smash burgers and hot dogs off the grill.", "x": 262, "y": 498, "throughput_people_per_10min": 30, "baseline_queue_minutes": 4, "prep_minutes": 5, "is_open": true},
-    {"id": "wrap_roll_west", "zone_id": "food_west", "name": "Wrap & Roll West", "category": "food", "kind": "wrap_stand", "description": "Fast wraps and one gluten-free bowl.", "x": 300, "y": 562, "throughput_people_per_10min": 45, "baseline_queue_minutes": 3, "prep_minutes": 4, "is_open": true},
-    {"id": "covrig_co_west", "zone_id": "food_west", "name": "Covrig & Co West", "category": "food", "kind": "snack_kiosk", "description": "Warm covrigi, grab and go.", "x": 340, "y": 498, "throughput_people_per_10min": 60, "baseline_queue_minutes": 2, "prep_minutes": 1, "is_open": true},
-    {"id": "bar_litoral_west", "zone_id": "food_west", "name": "Bar Litoral West", "category": "drinks", "kind": "drinks_bar", "description": "Draft beer, lemonade, water.", "x": 344, "y": 552, "throughput_people_per_10min": 80, "baseline_queue_minutes": 5, "prep_minutes": 1, "is_open": true},
-    {"id": "veggie_lab_east", "zone_id": "food_east", "name": "Veggie Lab East", "category": "food", "kind": "veggie_kitchen", "description": "Vegan and vegetarian bowls and toasts.", "x": 584, "y": 436, "throughput_people_per_10min": 40, "baseline_queue_minutes": 2, "prep_minutes": 4, "is_open": true},
-    {"id": "langos_mare_east", "zone_id": "food_east", "name": "Langoș de la Mare East", "category": "food", "kind": "langos_stand", "description": "Fried langoș, savory and sweet.", "x": 622, "y": 502, "throughput_people_per_10min": 35, "baseline_queue_minutes": 9, "prep_minutes": 3, "is_open": true},
-    {"id": "mici_grill_east", "zone_id": "food_east", "name": "Mici & Grill East", "category": "food", "kind": "grill", "description": "Mici, pork neck and sausages.", "x": 660, "y": 436, "throughput_people_per_10min": 30, "baseline_queue_minutes": 11, "prep_minutes": 6, "is_open": true},
-    {"id": "pizza_felie_east", "zone_id": "food_east", "name": "Pizza la Felie East", "category": "food", "kind": "pizza_slice", "description": "Pizza by the slice.", "x": 664, "y": 490, "throughput_people_per_10min": 50, "baseline_queue_minutes": 6, "prep_minutes": 2, "is_open": true},
-    {"id": "bar_val_east", "zone_id": "food_east", "name": "Bar Val East", "category": "drinks", "kind": "drinks_bar", "description": "Draft beer, spritz, water.", "x": 580, "y": 490, "throughput_people_per_10min": 80, "baseline_queue_minutes": 4, "prep_minutes": 1, "is_open": true},
-    {"id": "gelato_tent", "zone_id": "electronic_tent", "name": "Gelato & Clătite Tent", "category": "food", "kind": "dessert", "description": "Gelato, sorbet and crêpes.", "x": 800, "y": 704, "throughput_people_per_10min": 40, "baseline_queue_minutes": 3, "prep_minutes": 2, "is_open": true},
-    {"id": "espresso_poarta", "zone_id": "main_entrance", "name": "Espresso la Poartă", "category": "drinks", "kind": "coffee", "description": "Coffee and croissants at the gate.", "x": 216, "y": 806, "throughput_people_per_10min": 50, "baseline_queue_minutes": 2, "prep_minutes": 2, "is_open": true},
-    {"id": "bar_trap", "zone_id": "trap_stage", "name": "Bar Trap", "category": "drinks", "kind": "drinks_bar", "description": "Beer, energy drinks, water.", "x": 212, "y": 286, "throughput_people_per_10min": 80, "baseline_queue_minutes": 7, "prep_minutes": 1, "is_open": true}
+    {"id": "street_burger_west", "zone_id": "food_west", "name": "Street Burger West", "category": "food", "kind": "burger_grill", "description": "Smash burgers and hot dogs off the grill.", "x": 493, "y": 363, "throughput_people_per_10min": 30, "baseline_queue_minutes": 4, "prep_minutes": 5, "is_open": true},
+    {"id": "wrap_roll_west", "zone_id": "food_west", "name": "Wrap & Roll West", "category": "food", "kind": "wrap_stand", "description": "Fast wraps and one gluten-free bowl.", "x": 478, "y": 362, "throughput_people_per_10min": 45, "baseline_queue_minutes": 3, "prep_minutes": 4, "is_open": true},
+    {"id": "covrig_co_west", "zone_id": "food_west", "name": "Covrig & Co West", "category": "food", "kind": "snack_kiosk", "description": "Warm covrigi, grab and go.", "x": 522, "y": 406, "throughput_people_per_10min": 60, "baseline_queue_minutes": 2, "prep_minutes": 1, "is_open": true},
+    {"id": "bar_litoral_west", "zone_id": "food_west", "name": "Bar Litoral West", "category": "drinks", "kind": "drinks_bar", "description": "Draft beer, lemonade, water.", "x": 520, "y": 416, "throughput_people_per_10min": 80, "baseline_queue_minutes": 5, "prep_minutes": 1, "is_open": true},
+    {"id": "veggie_lab_east", "zone_id": "food_east", "name": "Veggie Lab East", "category": "food", "kind": "veggie_kitchen", "description": "Vegan and vegetarian bowls and toasts.", "x": 671, "y": 500, "throughput_people_per_10min": 40, "baseline_queue_minutes": 2, "prep_minutes": 4, "is_open": true},
+    {"id": "langos_mare_east", "zone_id": "food_east", "name": "Langoș de la Mare East", "category": "food", "kind": "langos_stand", "description": "Fried langoș, savory and sweet.", "x": 663, "y": 567, "throughput_people_per_10min": 35, "baseline_queue_minutes": 9, "prep_minutes": 3, "is_open": true},
+    {"id": "mici_grill_east", "zone_id": "food_east", "name": "Mici & Grill East", "category": "food", "kind": "grill", "description": "Mici, pork neck and sausages.", "x": 685, "y": 481, "throughput_people_per_10min": 30, "baseline_queue_minutes": 11, "prep_minutes": 6, "is_open": true},
+    {"id": "pizza_felie_east", "zone_id": "food_east", "name": "Pizza la Felie East", "category": "food", "kind": "pizza_slice", "description": "Pizza by the slice.", "x": 640, "y": 439, "throughput_people_per_10min": 50, "baseline_queue_minutes": 6, "prep_minutes": 2, "is_open": true},
+    {"id": "bar_val_east", "zone_id": "food_east", "name": "Bar Val East", "category": "drinks", "kind": "drinks_bar", "description": "Draft beer, spritz, water.", "x": 692, "y": 541, "throughput_people_per_10min": 80, "baseline_queue_minutes": 4, "prep_minutes": 1, "is_open": true},
+    {"id": "gelato_tent", "zone_id": "electronic_tent", "name": "Gelato & Clătite Tent", "category": "food", "kind": "dessert", "description": "Gelato, sorbet and crêpes.", "x": 393, "y": 403, "throughput_people_per_10min": 40, "baseline_queue_minutes": 3, "prep_minutes": 2, "is_open": true},
+    {"id": "espresso_poarta", "zone_id": "main_entrance", "name": "Espresso la Poartă", "category": "drinks", "kind": "coffee", "description": "Coffee and croissants at the gate.", "x": 229, "y": 412, "throughput_people_per_10min": 50, "baseline_queue_minutes": 2, "prep_minutes": 2, "is_open": true},
+    {"id": "bar_trap", "zone_id": "trap_stage", "name": "Bar Trap", "category": "drinks", "kind": "drinks_bar", "description": "Beer, energy drinks, water.", "x": 689, "y": 399, "throughput_people_per_10min": 80, "baseline_queue_minutes": 7, "prep_minutes": 1, "is_open": true}
   ],
   "menu_items": [
     {"id": "sbw_hot_dog", "vendor_id": "street_burger_west", "name": "Hot Dog Clasic", "category": "main", "price_bani": 1200, "dietary_tags": [], "allergens": ["gluten", "mustard"], "is_available": true, "sort_order": 1},
@@ -1334,7 +1386,7 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     {"id": "call_112", "topic": "medical", "title_en": "Life-threatening emergency", "body_en": "Call 112 now. Say the festival name, your nearest zone and what happened. Stay with the person until help arrives.", "title_ro": "Urgență gravă", "body_ro": "Sună acum la 112. Spune numele festivalului, zona cea mai apropiată și ce s-a întâmplat. Rămâi lângă persoană până sosește ajutorul.", "source": "general_guidance"},
     {"id": "first_aid", "topic": "general", "title_en": "Not sure how serious it is?", "body_en": "Walk to the nearest First Aid point or stop any staff member. First Aid is free and open all night.", "title_ro": "Nu știi cât de grav e?", "body_ro": "Mergi la cel mai apropiat punct de prim ajutor sau oprește orice membru al staffului. Primul ajutor e gratuit și deschis toată noaptea.", "source": "general_guidance"},
     {"id": "heat", "topic": "heat", "title_en": "Dizzy, overheated or faint", "body_en": "Move out of the crowd, sit down somewhere cooler and sip water. Ask for First Aid, and call 112 if the person does not respond normally.", "title_ro": "Amețeală, căldură sau leșin", "body_ro": "Ieși din mulțime, așază-te într-un loc mai răcoros și bea apă cu înghițituri mici. Cere prim ajutor și sună la 112 dacă persoana nu răspunde normal.", "source": "general_guidance"},
-    {"id": "lost_person", "topic": "lost_person", "title_en": "Lost your group", "body_en": "Meet at Hydration Central, the default meeting point in the middle of the grounds. If a child or vulnerable person is missing, tell Security immediately.", "title_ro": "Ți-ai pierdut grupul", "body_ro": "Întâlniți-vă la Hydration Central, punctul de întâlnire din mijlocul festivalului. Dacă lipsește un copil sau o persoană vulnerabilă, anunță imediat Security.", "source": "general_guidance"},
+    {"id": "lost_person", "topic": "lost_person", "title_en": "Lost your group", "body_en": "Meet at Central Plaza, the default meeting point in the middle of the grounds. If a child or vulnerable person is missing, tell Security immediately.", "title_ro": "Ți-ai pierdut grupul", "body_ro": "Întâlniți-vă la Central Plaza, punctul de întâlnire din mijlocul festivalului. Dacă lipsește un copil sau o persoană vulnerabilă, anunță imediat Security.", "source": "general_guidance"},
     {"id": "security", "topic": "security", "title_en": "Feeling unsafe or harassed", "body_en": "Go to the nearest Security Post or any bar and ask staff for help. In immediate danger, call 112.", "title_ro": "Te simți în nesiguranță", "body_ro": "Mergi la cel mai apropiat Security Post sau la orice bar și cere ajutorul staffului. În pericol imediat, sună la 112.", "source": "general_guidance"}
   ],
   "demo_prompts": [
@@ -1364,7 +1416,7 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     "voice_enabled": true
   },
   "news": [
-    {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Hydration Central, Main Stage and Trap Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
+    {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
     {"id": "e0000000-0000-4000-8000-000000000001", "kind": "announcement", "title": "Welcome to LITORAL NIGHTS (demo)", "body": "Synthetic demo festival. Lineup, prices and queues are simulated.", "vendor_id": null, "created_at": "2026-12-12T08:00:00Z", "is_demo": true}
   ],
   "live": {
@@ -1387,7 +1439,7 @@ Request: header `X-Demo-Persona`. No parameters. Response `200` — this is the 
     ],
     "offers": [],
     "news": [
-      {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Hydration Central, Main Stage and Trap Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
+      {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
       {"id": "e0000000-0000-4000-8000-000000000001", "kind": "announcement", "title": "Welcome to LITORAL NIGHTS (demo)", "body": "Synthetic demo festival. Lineup, prices and queues are simulated.", "vendor_id": null, "created_at": "2026-12-12T08:00:00Z", "is_demo": true}
     ]
   }
@@ -1426,7 +1478,7 @@ Response `200` — the state 40 seconds into the demo: one solo request was rout
   ],
   "news": [
     {"id": "e0000000-0000-4000-8000-000000000003", "kind": "flash_offer", "title": "⚡ -20% at Veggie Lab East", "body": "Valid for the next 30 minutes.", "vendor_id": "veggie_lab_east", "created_at": "2026-12-13T10:00:30Z", "is_demo": true},
-    {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Hydration Central, Main Stage and Trap Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
+    {"id": "e0000000-0000-4000-8000-000000000002", "kind": "safety", "title": "Free water at 3 points", "body": "Refill at Central Plaza, Nibiru Arena and Nibiru Central Stage.", "vendor_id": null, "created_at": "2026-12-12T08:00:01Z", "is_demo": true},
     {"id": "e0000000-0000-4000-8000-000000000001", "kind": "announcement", "title": "Welcome to LITORAL NIGHTS (demo)", "body": "Synthetic demo festival. Lineup, prices and queues are simulated.", "vendor_id": null, "created_at": "2026-12-12T08:00:00Z", "is_demo": true}
   ]
 }
@@ -1485,7 +1537,7 @@ Example: `GET /api/v1/food/search?zone_id=hydration_central&group_size=4&special
       "vendor_id": "veggie_lab_east",
       "vendor_name": "Veggie Lab East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "vle_halloumi_toast", "name": "Toast cu Halloumi", "quantity": 3, "unit_price_bani": 1400, "unit_price_final_bani": 1120, "dietary_tags": ["vegetarian"], "allergens": ["gluten", "milk"]},
         {"menu_item_id": "vle_falafel_bowl", "name": "Bowl Hummus & Falafel", "quantity": 1, "unit_price_bani": 1600, "unit_price_final_bani": 1280, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["sesame"]}
@@ -1501,10 +1553,52 @@ Example: `GET /api/v1/food/search?zone_id=hydration_central&group_size=4&special
         "discount_percent": 20,
         "ends_at": "2026-12-13T10:30:30Z"
       },
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 2,
       "queue_minutes_projected": 2,
+      "queue_level": "short",
+      "queue_source": "baseline",
+      "prep_minutes": 4,
+      "time_to_food_minutes": 10,
+      "deadline": {
+        "deadline_minutes": 25,
+        "destination_zone_id": "main_stage",
+        "eat_mode": "sit",
+        "eat_minutes": 10,
+        "return_walking_minutes": 4,
+        "total_minutes": 24,
+        "slack_minutes": 1
+      },
+      "routed_people_10min": 0,
+      "load_level": "low",
+      "allergens_unverified": false,
+      "warnings": [],
+      "actions": [
+        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
+        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
+      ]
+    },
+    {
+      "type": "food_option",
+      "rank": 2,
+      "vendor_id": "wrap_roll_west",
+      "vendor_name": "Wrap & Roll West",
+      "zone_id": "food_west",
+      "zone_name": "Food Corner North",
+      "picks": [
+        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
+      ],
+      "subtotal_bani": 5600,
+      "discount_bani": 0,
+      "total_bani": 5600,
+      "budget_bani": 6000,
+      "budget_left_bani": 400,
+      "offer": null,
+      "walking_minutes": 2,
+      "path_zone_ids": ["hydration_central", "food_west"],
+      "queue_minutes_now": 3,
+      "queue_minutes_projected": 3,
       "queue_level": "short",
       "queue_source": "baseline",
       "prep_minutes": 4,
@@ -1523,48 +1617,6 @@ Example: `GET /api/v1/food/search?zone_id=hydration_central&group_size=4&special
       "allergens_unverified": false,
       "warnings": [],
       "actions": [
-        {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"},
-        {"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}
-      ]
-    },
-    {
-      "type": "food_option",
-      "rank": 2,
-      "vendor_id": "wrap_roll_west",
-      "vendor_name": "Wrap & Roll West",
-      "zone_id": "food_west",
-      "zone_name": "Food Court West",
-      "picks": [
-        {"menu_item_id": "wrw_falafel_wrap", "name": "Wrap Falafel", "quantity": 4, "unit_price_bani": 1400, "unit_price_final_bani": 1400, "dietary_tags": ["vegan", "vegetarian"], "allergens": ["gluten", "sesame"]}
-      ],
-      "subtotal_bani": 5600,
-      "discount_bani": 0,
-      "total_bani": 5600,
-      "budget_bani": 6000,
-      "budget_left_bani": 400,
-      "offer": null,
-      "walking_minutes": 3,
-      "path_zone_ids": ["hydration_central", "food_west"],
-      "queue_minutes_now": 3,
-      "queue_minutes_projected": 3,
-      "queue_level": "short",
-      "queue_source": "baseline",
-      "prep_minutes": 4,
-      "time_to_food_minutes": 10,
-      "deadline": {
-        "deadline_minutes": 25,
-        "destination_zone_id": "main_stage",
-        "eat_mode": "walk",
-        "eat_minutes": 0,
-        "return_walking_minutes": 8,
-        "total_minutes": 18,
-        "slack_minutes": 7
-      },
-      "routed_people_10min": 0,
-      "load_level": "low",
-      "allergens_unverified": false,
-      "warnings": ["eat_on_the_way"],
-      "actions": [
         {"type": "view_on_map", "label": "View on Map", "vendor_id": "wrap_roll_west"},
         {"type": "open_menu", "label": "Open Menu", "vendor_id": "wrap_roll_west"}
       ]
@@ -1575,7 +1627,7 @@ Example: `GET /api/v1/food/search?zone_id=hydration_central&group_size=4&special
       "vendor_id": "langos_mare_east",
       "vendor_name": "Langoș de la Mare East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "lme_langos_simplu", "name": "Langoș Simplu cu Usturoi", "quantity": 4, "unit_price_bani": 1000, "unit_price_final_bani": 1000, "dietary_tags": ["vegan", "vegetarian"], "allergens": null}
       ],
@@ -1585,22 +1637,22 @@ Example: `GET /api/v1/food/search?zone_id=hydration_central&group_size=4&special
       "budget_bani": 6000,
       "budget_left_bani": 2000,
       "offer": null,
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 9,
       "queue_minutes_projected": 9,
       "queue_level": "moderate",
       "queue_source": "baseline",
       "prep_minutes": 3,
-      "time_to_food_minutes": 15,
+      "time_to_food_minutes": 16,
       "deadline": {
         "deadline_minutes": 25,
         "destination_zone_id": "main_stage",
         "eat_mode": "walk",
         "eat_minutes": 0,
         "return_walking_minutes": 4,
-        "total_minutes": 19,
-        "slack_minutes": 6
+        "total_minutes": 20,
+        "slack_minutes": 5
       },
       "routed_people_10min": 0,
       "load_level": "low",
@@ -1675,7 +1727,7 @@ The endpoint is stateless (no conversation history). Response `200` (also `share
   "language": "ro",
   "intent": "food_search",
   "transcript": null,
-  "reply": "Mergeți la Veggie Lab East: 3 × Toast cu Halloumi și 1 × Bowl Hummus & Falafel, 46,40 lei cu oferta de −20%. Mâncarea e gata în 9 min, e timp de mâncat pe loc și de ajuns la Main Stage cu 2 min în rezervă.",
+  "reply": "Mergeți la Veggie Lab East: 3 × Toast cu Halloumi și 1 × Bowl Hummus & Falafel, 46,40 lei cu oferta de −20%. Mâncarea e gata în 10 min, e timp de mâncat pe loc și de ajuns la Nibiru Arena cu 1 min în rezervă.",
   "constraints": {
     "zone_id": "hydration_central",
     "group_size": 4,
@@ -1832,7 +1884,7 @@ The backend sends the bytes inline to Gemini labelled with `GEMINI_AUDIO_MIME` a
   "language": "ro",
   "intent": "food_search",
   "transcript": "Am 12 lei, ce pot mânca?",
-  "reply": "Cu 12 lei: Toast cu Halloumi la Veggie Lab East, 11,20 lei cu oferta de −20%. Coada e de 2 min, iar mâncarea e gata în 9 min. Am sărit Street Burger West: are acum coadă de 25 min.",
+  "reply": "Cu 12 lei: Toast cu Halloumi la Veggie Lab East, 11,20 lei cu oferta de −20%. Coada e de 2 min, iar mâncarea e gata în 10 min. Am sărit Street Burger West: are acum coadă de 25 min.",
   "constraints": {
     "zone_id": "hydration_central",
     "group_size": 1,
@@ -1853,7 +1905,7 @@ The backend sends the bytes inline to Gemini labelled with `GEMINI_AUDIO_MIME` a
       "vendor_id": "veggie_lab_east",
       "vendor_name": "Veggie Lab East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "vle_halloumi_toast", "name": "Toast cu Halloumi", "quantity": 1, "unit_price_bani": 1400, "unit_price_final_bani": 1120, "dietary_tags": ["vegetarian"], "allergens": ["gluten", "milk"]}
       ],
@@ -1868,14 +1920,14 @@ The backend sends the bytes inline to Gemini labelled with `GEMINI_AUDIO_MIME` a
         "discount_percent": 20,
         "ends_at": "2026-12-13T10:30:30Z"
       },
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 2,
       "queue_minutes_projected": 2,
       "queue_level": "short",
       "queue_source": "baseline",
       "prep_minutes": 4,
-      "time_to_food_minutes": 9,
+      "time_to_food_minutes": 10,
       "deadline": null,
       "routed_people_10min": 0,
       "load_level": "low",
@@ -1892,7 +1944,7 @@ The backend sends the bytes inline to Gemini labelled with `GEMINI_AUDIO_MIME` a
       "vendor_id": "langos_mare_east",
       "vendor_name": "Langoș de la Mare East",
       "zone_id": "food_east",
-      "zone_name": "Food Court East",
+      "zone_name": "Food Corner East",
       "picks": [
         {"menu_item_id": "lme_langos_simplu", "name": "Langoș Simplu cu Usturoi", "quantity": 1, "unit_price_bani": 1000, "unit_price_final_bani": 1000, "dietary_tags": ["vegan", "vegetarian"], "allergens": null}
       ],
@@ -1902,14 +1954,14 @@ The backend sends the bytes inline to Gemini labelled with `GEMINI_AUDIO_MIME` a
       "budget_bani": 1200,
       "budget_left_bani": 200,
       "offer": null,
-      "walking_minutes": 3,
+      "walking_minutes": 4,
       "path_zone_ids": ["hydration_central", "food_east"],
       "queue_minutes_now": 9,
       "queue_minutes_projected": 9,
       "queue_level": "moderate",
       "queue_source": "baseline",
       "prep_minutes": 3,
-      "time_to_food_minutes": 15,
+      "time_to_food_minutes": 16,
       "deadline": null,
       "routed_people_10min": 0,
       "load_level": "low",
@@ -2044,7 +2096,7 @@ Every non-2xx response from every endpoint (also `shared/fixtures/error_envelope
 **`GET /locations/route?from_zone_id=shuttle_hub&to_zone_id=main_stage`** → `200`
 
 ```json
-{"is_demo": true, "from_zone_id": "shuttle_hub", "to_zone_id": "main_stage", "walking_minutes": 16, "path_zone_ids": ["shuttle_hub", "gate_b", "electronic_tent", "main_stage"]}
+{"is_demo": true, "from_zone_id": "shuttle_hub", "to_zone_id": "main_stage", "walking_minutes": 11, "path_zone_ids": ["shuttle_hub", "main_entrance", "food_west", "hydration_central", "main_stage"]}
 ```
 
 **`GET /wallet`** → `200` (also `shared/fixtures/wallet_demo.json`; Andrei right after a reset, with the demo offer active)
@@ -2101,10 +2153,10 @@ One plan per persona; saving again replaces it. **`GET /plans/current`** → the
 
 In `live` mode the festival clock is the real date, so before July 2027 the app honestly shows `Festival starts in N days` and empty now-playing strips. `pinned_festival_time` defaults to the demo pin when omitted in `pinned` mode.
 
-**`POST /organizer/broadcast`** request `{"kind": "schedule_change", "title": "Main Stage set moved +15 min", "body": "KRONOS 808 now starts at 02:00."}` → `201`
+**`POST /organizer/broadcast`** request `{"kind": "schedule_change", "title": "Nibiru Arena set moved +15 min", "body": "KRONOS 808 now starts at 02:00."}` → `201`
 
 ```json
-{"is_demo": true, "news_item": {"id": "e0000000-0000-4000-8000-000000000004", "kind": "schedule_change", "title": "Main Stage set moved +15 min", "body": "KRONOS 808 now starts at 02:00.", "vendor_id": null, "created_at": "2026-12-13T10:05:00Z", "is_demo": true}, "state_version": 7}
+{"is_demo": true, "news_item": {"id": "e0000000-0000-4000-8000-000000000004", "kind": "schedule_change", "title": "Nibiru Arena set moved +15 min", "body": "KRONOS 808 now starts at 02:00.", "vendor_id": null, "created_at": "2026-12-13T10:05:00Z", "is_demo": true}, "state_version": 7}
 ```
 
 A broadcast is text only; it does not change `performances`. `kind` is `announcement`, `schedule_change` or `safety`; `title` 1..80 chars; `body` 0..240 chars.
@@ -2258,12 +2310,12 @@ load_ratio               = routed_people_10min / throughput_people_per_10min    
 
 | # | Scenario | Inputs | Expected |
 |---|---|---|---|
-| 1 | Normal spread | Deadline 25 min to `main_stage`. Routed: `veggie_lab_east` 40 people, others 0. | Veggie Lab: projected `2 + ceil(20×10/40) = 7`, time-to-food 14, walk-mode total 18. Wrap & Roll: projected 3, time-to-food 10, walk-mode total 18. Langoș: projected 9, time-to-food 15, walk-mode total 19. Order: `wrap_roll_west`, `veggie_lab_east`, `langos_mare_east`; all carry `eat_on_the_way`; Veggie Lab `load_level = high`. (With zero load Veggie Lab would win at 9 min and sit: load moved the recommendation.) Rejected: `street_burger_west` and `mici_grill_east` (`no_item_for_dietary`), `pizza_felie_east` (`over_budget`, 6400). |
-| 2a | Near-tie, load decides | No deadline. Routed: `veggie_lab_east` 4, others 0. | Veggie Lab projected `2 + ceil(2×10/40) = 3`, time-to-food 10; Wrap & Roll time-to-food 10. Tie set = both; load ratios 4/40 vs 0/45 → rank 1 `wrap_roll_west` (5600 bani), rank 2 `veggie_lab_east` (5800), rank 3 `langos_mare_east` (4000, `allergens_unverified`). |
-| 2b | Near-tie, hash decides | No deadline. No routed load. `now = 2026-12-12T12:00:30Z`. | Time-to-food 9 (Veggie Lab) vs 10 (Wrap & Roll): tie set = both, ratios equal. Sorted ids `[veggie_lab_east, wrap_roll_west]`. Persona `a1111111-1111-4111-8111-111111111111` → index 1 → `wrap_roll_west`. Persona `c3333333-3333-4333-8333-333333333333` → index 0 → `veggie_lab_east`. Two users, two equally good stands. |
-| 3 | Only option is surging | Solo diner `[vegan, gluten_free]`, budget 2500, no deadline. Organizer override on `veggie_lab_east` = 18 min. | The only matching main is Buddha Bowl Quinoa (2200). Projected 18 ≥ 15, pool falls back to surging: rank 1 `veggie_lab_east`, time-to-food `3 + 18 + 4 = 25`, warnings `["surging_only_option"]`, `load_level = high`. |
+| 1 | Normal spread | Deadline 25 min to `main_stage`. Routed: `veggie_lab_east` 40 people, others 0. | Veggie Lab: projected `2 + ceil(20×10/40) = 7`, time-to-food 15, walk-mode total 19. Wrap & Roll: projected 3, time-to-food 9, sit-mode total 23. Langoș: projected 9, time-to-food 16, walk-mode total 20. Order: `wrap_roll_west`, `veggie_lab_east`, `langos_mare_east`; Veggie Lab and Langoș carry `eat_on_the_way` (Wrap & Roll fits sit-mode); Veggie Lab `load_level = high`. (With zero load both Veggie Lab at 10 min and Wrap & Roll at 9 min fit sit-mode and near-tie; load drops Veggie Lab to walk-mode so Wrap & Roll wins outright.) Rejected: `street_burger_west` and `mici_grill_east` (`no_item_for_dietary`), `pizza_felie_east` (`over_budget`, 6400). |
+| 2a | Near-tie, load decides | No deadline. Routed: `veggie_lab_east` 4, others 0. | Veggie Lab projected `2 + ceil(2×10/40) = 3`, time-to-food 11; Wrap & Roll time-to-food 9. Tie set = both; load ratios 4/40 vs 0/45 → rank 1 `wrap_roll_west` (5600 bani), rank 2 `veggie_lab_east` (5800), rank 3 `langos_mare_east` (4000, `allergens_unverified`). |
+| 2b | Near-tie, hash decides | No deadline. No routed load. `now = 2026-12-12T12:00:30Z`. | Time-to-food 9 (Wrap & Roll) vs 10 (Veggie Lab): tie set = both, ratios equal. Sorted ids `[veggie_lab_east, wrap_roll_west]`. Persona `a1111111-1111-4111-8111-111111111111` → index 1 → `wrap_roll_west`. Persona `c3333333-3333-4333-8333-333333333333` → index 0 → `veggie_lab_east`. Two users, two equally good stands. |
+| 3 | Only option is surging | Solo diner `[vegan, gluten_free]`, budget 2500, no deadline. Organizer override on `veggie_lab_east` = 18 min. | The only matching main is Buddha Bowl Quinoa (2200). Projected 18 ≥ 15, pool falls back to surging: rank 1 `veggie_lab_east`, time-to-food `4 + 18 + 4 = 26`, warnings `["surging_only_option"]`, `load_level = high`. |
 
-Additional required tests: discount rounding (`1400 → 1120`, `1600 → 1280` at 20%); the four demo steps of §8.5 return exactly the vendors listed there; own events are excluded; the simulation from a reset baseline sends no more than 35% of people to any one vendor and leaves every chosen vendor's projected queue below 15 (reference run: `pizza_felie_east` 11 groups / 38 people (projected 10 min); `wrap_roll_west` 11 groups / 34 people (projected 7 min); `veggie_lab_east` 11 groups / 30 people (projected 6 min); `street_burger_west` 6 groups / 21 people (projected 8 min); `langos_mare_east` 1 groups / 2 people (projected 10 min)).
+Additional required tests: discount rounding (`1400 → 1120`, `1600 → 1280` at 20%); the four demo steps of §8.5 (at the fixture timestamps of §5.3–§5.6) return exactly the vendors listed there; own events are excluded; the simulation from a reset baseline sends no more than 35% of people to any one vendor and leaves every chosen vendor's projected queue below 15 (reference run: `pizza_felie_east` 11 groups / 38 people (projected 10 min); `wrap_roll_west` 11 groups / 34 people (projected 7 min); `veggie_lab_east` 11 groups / 30 people (projected 6 min); `street_burger_west` 6 groups / 21 people (projected 8 min); `langos_mare_east` 1 groups / 2 people (projected 10 min)).
 
 ### 6.5 Intent object, LLM switching and the 6-second budget
 
@@ -2343,30 +2395,30 @@ A startup flag `voice_enabled` (from the smoke test, exposed in `/health` and `b
 
 ```json
 [
-  {"type": "route", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "to_name": "Main Stage", "walking_minutes": 5, "path_zone_ids": ["hydration_central", "main_stage"], "actions": [{"type": "show_path", "label": "Show Walking Path", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "path_zone_ids": ["hydration_central", "main_stage"]}]},
+  {"type": "route", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "to_name": "Nibiru Arena", "walking_minutes": 2, "path_zone_ids": ["hydration_central", "main_stage"], "actions": [{"type": "show_path", "label": "Show Walking Path", "from_zone_id": "hydration_central", "to_zone_id": "main_stage", "path_zone_ids": ["hydration_central", "main_stage"]}]},
   {"type": "now_playing", "stages": [
-    {"stage_zone_id": "main_stage", "stage_name": "Main Stage", "current": {"performance_id": "p_main_3", "artist_id": "vlad_ardeal", "artist_name": "Vlad Ardeal", "starts_at": "2027-07-09T21:45:00Z", "ends_at": "2027-07-09T22:30:00Z", "progress_percent": 78}, "next": {"performance_id": "p_main_4", "artist_id": "kronos_808", "artist_name": "KRONOS 808", "starts_at": "2027-07-09T22:45:00Z", "starts_in_minutes": 25}},
-    {"stage_zone_id": "trap_stage", "stage_name": "Trap Stage", "current": {"performance_id": "p_trap_3", "artist_id": "mara_lux", "artist_name": "Mara Lux", "starts_at": "2027-07-09T22:00:00Z", "ends_at": "2027-07-09T22:50:00Z", "progress_percent": 40}, "next": {"performance_id": "p_trap_4", "artist_id": "sapte_valuri", "artist_name": "Șapte Valuri", "starts_at": "2027-07-09T23:00:00Z", "starts_in_minutes": 40}},
-    {"stage_zone_id": "electronic_tent", "stage_name": "Electronic Tent", "current": {"performance_id": "p_elec_2", "artist_id": "dj_sirena", "artist_name": "DJ Sirena", "starts_at": "2027-07-09T21:15:00Z", "ends_at": "2027-07-09T23:00:00Z", "progress_percent": 62}, "next": {"performance_id": "p_elec_3", "artist_id": "ecou_modular", "artist_name": "Ecou Modular", "starts_at": "2027-07-09T23:00:00Z", "starts_in_minutes": 40}}
+    {"stage_zone_id": "main_stage", "stage_name": "Nibiru Arena", "current": {"performance_id": "p_main_3", "artist_id": "vlad_ardeal", "artist_name": "Vlad Ardeal", "starts_at": "2027-07-09T21:45:00Z", "ends_at": "2027-07-09T22:30:00Z", "progress_percent": 78}, "next": {"performance_id": "p_main_4", "artist_id": "kronos_808", "artist_name": "KRONOS 808", "starts_at": "2027-07-09T22:45:00Z", "starts_in_minutes": 25}},
+    {"stage_zone_id": "trap_stage", "stage_name": "Nibiru Central Stage", "current": {"performance_id": "p_trap_3", "artist_id": "mara_lux", "artist_name": "Mara Lux", "starts_at": "2027-07-09T22:00:00Z", "ends_at": "2027-07-09T22:50:00Z", "progress_percent": 40}, "next": {"performance_id": "p_trap_4", "artist_id": "sapte_valuri", "artist_name": "Șapte Valuri", "starts_at": "2027-07-09T23:00:00Z", "starts_in_minutes": 40}},
+    {"stage_zone_id": "electronic_tent", "stage_name": "The Bus Music Spot", "current": {"performance_id": "p_elec_2", "artist_id": "dj_sirena", "artist_name": "DJ Sirena", "starts_at": "2027-07-09T21:15:00Z", "ends_at": "2027-07-09T23:00:00Z", "progress_percent": 62}, "next": {"performance_id": "p_elec_3", "artist_id": "ecou_modular", "artist_name": "Ecou Modular", "starts_at": "2027-07-09T23:00:00Z", "starts_in_minutes": 40}}
   ], "actions": []},
-  {"type": "performance", "performance_id": "p_main_4", "artist_id": "kronos_808", "artist_name": "KRONOS 808", "stage_zone_id": "main_stage", "stage_name": "Main Stage", "starts_at": "2027-07-09T22:45:00Z", "ends_at": "2027-07-10T00:00:00Z", "status": "upcoming", "starts_in_minutes": 25, "walking_minutes": 5, "is_favorite": true, "actions": [{"type": "view_on_map", "label": "View on Map", "zone_id": "main_stage"}]},
-  {"type": "transport_departures", "route_id": "s1_constanta", "route_name": "Shuttle S1 → Constanța Gară", "kind": "shuttle", "destination": "Constanța Gară", "fare_bani": 2500, "provenance": "static_schedule", "pickup_zone_id": "shuttle_hub", "pickup_poi_id": "stop_shuttles", "walking_minutes": 11, "departures": [
-    {"departure_id": "dep_s1_constanta_0130", "departs_at": "2027-07-09T22:30:00Z", "departs_in_minutes": 10, "is_last_of_night": false, "catchable": false},
+  {"type": "performance", "performance_id": "p_main_4", "artist_id": "kronos_808", "artist_name": "KRONOS 808", "stage_zone_id": "main_stage", "stage_name": "Nibiru Arena", "starts_at": "2027-07-09T22:45:00Z", "ends_at": "2027-07-10T00:00:00Z", "status": "upcoming", "starts_in_minutes": 25, "walking_minutes": 2, "is_favorite": true, "actions": [{"type": "view_on_map", "label": "View on Map", "zone_id": "main_stage"}]},
+  {"type": "transport_departures", "route_id": "s1_constanta", "route_name": "Shuttle S1 → Constanța Gară", "kind": "shuttle", "destination": "Constanța Gară", "fare_bani": 2500, "provenance": "static_schedule", "pickup_zone_id": "shuttle_hub", "pickup_poi_id": "stop_shuttles", "walking_minutes": 9, "departures": [
+    {"departure_id": "dep_s1_constanta_0130", "departs_at": "2027-07-09T22:30:00Z", "departs_in_minutes": 10, "is_last_of_night": false, "catchable": true},
     {"departure_id": "dep_s1_constanta_0200", "departs_at": "2027-07-09T23:00:00Z", "departs_in_minutes": 40, "is_last_of_night": false, "catchable": true},
     {"departure_id": "dep_s1_constanta_0230", "departs_at": "2027-07-09T23:30:00Z", "departs_in_minutes": 70, "is_last_of_night": false, "catchable": true}
   ], "actions": [{"type": "open_transport", "label": "View Next Departures", "route_id": "s1_constanta"}]},
-  {"type": "offer", "offer_id": "f0000000-0000-4000-8000-000000000001", "vendor_id": "veggie_lab_east", "vendor_name": "Veggie Lab East", "title": "-20% at Veggie Lab East", "discount_percent": 20, "ends_at": "2026-12-13T10:30:30Z", "ends_in_minutes": 29, "queue_minutes_projected": 2, "walking_minutes": 3, "is_simulated": true, "actions": [{"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}, {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"}]},
-  {"type": "queue_status", "vendor_id": "street_burger_west", "vendor_name": "Street Burger West", "estimated_minutes": 25, "level": "surge", "source": "organizer_override", "sample_size": 0, "confidence": "high", "updated_at": "2026-12-13T10:00:20Z", "queue_minutes_projected": 25, "load_level": "high", "walking_minutes": 3, "actions": [{"type": "report_queue", "label": "Report Queue", "vendor_id": "street_burger_west"}, {"type": "view_on_map", "label": "View on Map", "vendor_id": "street_burger_west"}]},
-  {"type": "poi", "poi_id": "fa_north_tent", "name": "First Aid North Tent", "category": "first_aid", "zone_id": "first_aid_north", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "first_aid_north"], "actions": [{"type": "show_path", "label": "Show Walking Path", "from_zone_id": "hydration_central", "to_zone_id": "first_aid_north", "path_zone_ids": ["hydration_central", "first_aid_north"]}]},
-  {"type": "safety", "guidance_id": "heat", "title": "Dizzy, overheated or faint", "body": "Move out of the crowd, sit down somewhere cooler and sip water. Ask for First Aid, and call 112 if the person does not respond normally.", "source": "general_guidance", "disclaimer": "General guidance, not medical advice. StageFlow does not contact emergency services for you.", "nearest_first_aid": {"poi_id": "fa_north_tent", "name": "First Aid North Tent", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "first_aid_north"]}, "actions": [{"type": "call_112", "label": "Call 112"}, {"type": "open_emergency", "label": "Emergency Guidance"}]},
+  {"type": "offer", "offer_id": "f0000000-0000-4000-8000-000000000001", "vendor_id": "veggie_lab_east", "vendor_name": "Veggie Lab East", "title": "-20% at Veggie Lab East", "discount_percent": 20, "ends_at": "2026-12-13T10:30:30Z", "ends_in_minutes": 29, "queue_minutes_projected": 2, "walking_minutes": 4, "is_simulated": true, "actions": [{"type": "open_menu", "label": "Open Menu", "vendor_id": "veggie_lab_east"}, {"type": "view_on_map", "label": "View on Map", "vendor_id": "veggie_lab_east"}]},
+  {"type": "queue_status", "vendor_id": "street_burger_west", "vendor_name": "Street Burger West", "estimated_minutes": 25, "level": "surge", "source": "organizer_override", "sample_size": 0, "confidence": "high", "updated_at": "2026-12-13T10:00:20Z", "queue_minutes_projected": 25, "load_level": "high", "walking_minutes": 2, "actions": [{"type": "report_queue", "label": "Report Queue", "vendor_id": "street_burger_west"}, {"type": "view_on_map", "label": "View on Map", "vendor_id": "street_burger_west"}]},
+  {"type": "poi", "poi_id": "fa_north_tent", "name": "Medical Tent North-West", "category": "first_aid", "zone_id": "first_aid_north", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"], "actions": [{"type": "show_path", "label": "Show Walking Path", "from_zone_id": "hydration_central", "to_zone_id": "first_aid_north", "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"]}]},
+  {"type": "safety", "guidance_id": "heat", "title": "Dizzy, overheated or faint", "body": "Move out of the crowd, sit down somewhere cooler and sip water. Ask for First Aid, and call 112 if the person does not respond normally.", "source": "general_guidance", "disclaimer": "General guidance, not medical advice. StageFlow does not contact emergency services for you.", "nearest_first_aid": {"poi_id": "fa_north_tent", "name": "Medical Tent North-West", "walking_minutes": 4, "path_zone_ids": ["hydration_central", "electronic_tent", "first_aid_north"]}, "actions": [{"type": "call_112", "label": "Call 112"}, {"type": "open_emergency", "label": "Emergency Guidance"}]},
   {"type": "wallet_summary", "initial_budget_bani": 15000, "spent_bani": 4000, "remaining_bani": 11000, "actions": [{"type": "open_wallet", "label": "Open Wallet"}]},
   {"type": "notice", "tone": "info", "title": "Try one of these", "body": "Tap a suggestion below or type your question.", "actions": []},
   {"type": "plan", "title": "Andrei's night", "estimated_spend_bani": 1400, "items": [
-    {"kind": "meal", "starts_at": "2027-07-09T22:20:00Z", "ends_at": "2027-07-09T22:29:00Z", "title": "Toast cu Halloumi at Veggie Lab East", "zone_id": "food_east", "ref_id": "veggie_lab_east", "note": "14 RON · eat on the way"},
-    {"kind": "walk", "starts_at": "2027-07-09T22:29:00Z", "ends_at": "2027-07-09T22:33:00Z", "title": "Walk to Main Stage", "zone_id": "main_stage", "ref_id": null, "note": "4 min"},
+    {"kind": "meal", "starts_at": "2027-07-09T22:20:00Z", "ends_at": "2027-07-09T22:30:00Z", "title": "Toast cu Halloumi at Veggie Lab East", "zone_id": "food_east", "ref_id": "veggie_lab_east", "note": "14 RON · eat on the way"},
+    {"kind": "walk", "starts_at": "2027-07-09T22:30:00Z", "ends_at": "2027-07-09T22:34:00Z", "title": "Walk to Nibiru Arena", "zone_id": "main_stage", "ref_id": null, "note": "4 min"},
     {"kind": "performance", "starts_at": "2027-07-09T22:45:00Z", "ends_at": "2027-07-10T00:00:00Z", "title": "KRONOS 808", "zone_id": "main_stage", "ref_id": "p_main_4", "note": null},
-    {"kind": "walk", "starts_at": "2027-07-10T00:00:00Z", "ends_at": "2027-07-10T00:07:00Z", "title": "Walk to Electronic Tent", "zone_id": "electronic_tent", "ref_id": null, "note": "7 min"},
-    {"kind": "performance", "starts_at": "2027-07-10T00:07:00Z", "ends_at": "2027-07-10T01:00:00Z", "title": "Ecou Modular", "zone_id": "electronic_tent", "ref_id": "p_elec_3", "note": "Joining late · ends after the last shuttle (03:40)"},
+    {"kind": "walk", "starts_at": "2027-07-10T00:00:00Z", "ends_at": "2027-07-10T00:04:00Z", "title": "Walk to The Bus Music Spot", "zone_id": "electronic_tent", "ref_id": null, "note": "4 min"},
+    {"kind": "performance", "starts_at": "2027-07-10T00:04:00Z", "ends_at": "2027-07-10T01:00:00Z", "title": "Ecou Modular", "zone_id": "electronic_tent", "ref_id": "p_elec_3", "note": "Joining late · ends after the last shuttle (03:40)"},
     {"kind": "note", "starts_at": "2027-07-10T00:25:00Z", "ends_at": "2027-07-10T00:40:00Z", "title": "Last departures: Local 03:25 · S1 03:30 · S2 03:40", "zone_id": "shuttle_hub", "ref_id": null, "note": "Static schedule"}
   ], "skipped": [{"performance_id": "p_trap_4", "artist_name": "Șapte Valuri", "reason": "overlaps_higher_priority", "conflicts_with_performance_id": "p_main_4"}], "warnings": ["ends_after_last_shuttle"], "actions": [{"type": "save_plan", "label": "Save to My Plan"}]}
 ]
@@ -2650,15 +2702,15 @@ A branch is merged only if its fence check prints nothing, its local smoke passe
 
 ### 8.5 The 3-minute live stage demo runbook
 
-**Setup (T − 10 min).** Laptop: Organizer panel open. Phone A: StageFlow in Expo Go, persona Andrei, zone Hydration Central, mirrored to the projector. Phone B: identical, spare. Both on the team hotspot, not venue Wi-Fi. Press **Reset Demo State**; confirm the clock reads Sat 01:20 and all queues are baseline. Backup video ready on the laptop.
+**Setup (T − 10 min).** Laptop: Organizer panel open. Phone A: StageFlow in Expo Go, persona Andrei, zone Central Plaza, mirrored to the projector. Phone B: identical, spare. Both on the team hotspot, not venue Wi-Fi. Press **Reset Demo State**; confirm the clock reads Sat 01:20 and all queues are baseline. Backup video ready on the laptop.
 
 | Time | Who | Action | What the audience sees |
 |---|---|---|---|
-| 0:00–0:20 | Speaker | "It's 01:20 on festival night. The network is choking, you have 12 lei and KRONOS 808 starts in 25 minutes." | Live tab: Now Playing strip, hero countdown `25 min` to KRONOS 808, 5 min walk. |
-| 0:20–0:45 | Phone | AI tab → tap chip `Am 12 lei, ce pot mânca?` → tap `View on Map`. | Card: Street Burger West, Hot Dog Clasic, `12 RON`, queue `4m`, `3 min walk`, `12 min total`. Lime path on the map. |
+| 0:00–0:20 | Speaker | "It's 01:20 on festival night. The network is choking, you have 12 lei and KRONOS 808 starts in 25 minutes." | Live tab: Now Playing strip, hero countdown `25 min` to KRONOS 808, 2 min walk. |
+| 0:20–0:45 | Phone | AI tab → tap chip `Am 12 lei, ce pot mânca?` → tap `View on Map`. | Card: Street Burger West, Hot Dog Clasic, `12 RON`, queue `4m`, `2 min walk`, `11 min total`. Lime path on the map. |
 | 0:45–1:15 | Organizer | Toggle **Surge** on Street Burger West (25 min). Then **Flash −20%** on Veggie Lab East. | Within about 5 s: the burger pin turns crimson `25m`; a ⚡ badge appears on Veggie Lab; Live tab banner shows the offer. |
-| 1:15–1:45 | Phone | Hold the mic and say `Am 12 lei, ce pot mânca?` (if the transcript is wrong after 4 s, tap the chip). | Card: Veggie Lab East, Toast cu Halloumi, `11.20 RON` struck from `14 RON`, queue `2m`, `9 min total`; reply says it skipped Street Burger West. Second card: Langoș Simplu with the amber `Allergens unverified` badge. |
-| 1:45–2:15 | Phone | Tap chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card: 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, `46.40 RON`, `9 min total`, at Main Stage with 2 min to spare. Speaker: "Every number here is computed in Python. The model only understood the sentence." |
+| 1:15–1:45 | Phone | Hold the mic and say `Am 12 lei, ce pot mânca?` (if the transcript is wrong after 4 s, tap the chip). | Card: Veggie Lab East, Toast cu Halloumi, `11.20 RON` struck from `14 RON`, queue `2m`, `10 min total`; reply says it skipped Street Burger West. Second card: Langoș Simplu with the amber `Allergens unverified` badge. |
+| 1:45–2:15 | Phone | Tap chip `Suntem 4, un vegan, avem 60 lei și 25 minute până la concert, unde mâncăm?` | Card: 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, `46.40 RON`, `10 min total`, at Nibiru Arena with 1 min to spare. Speaker: "Every number here is computed in Python. The model only understood the sentence." |
 | 2:15–2:35 | Organizer | Press **Simulate 40 groups asking**. | Load bars fill across Wrap & Roll West, Pizza la Felie East and Veggie Lab East; no stand passes 11 min; Street Burger West gets none. Speaker: "We spread the crowd instead of moving the queue." |
 | 2:35–2:50 | Phone | Flip the header **Offline** pill; open Map → path to First Aid; open Emergency. | Amber offline banner; path still draws; menu still opens; `Call 112` card is there. |
 | 2:50–3:00 | Speaker | "StageFlow. Own the night. Skip the chaos." | Live tab. |
