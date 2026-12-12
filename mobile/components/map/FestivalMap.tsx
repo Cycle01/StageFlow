@@ -11,6 +11,7 @@ import type { EmergencyVM, MapRoute, OfficialPlace, selectMap } from '../../sele
 import { brandForPlace } from '../../services/foodDirectory';
 import { gridToPx, type ImagePoint } from '../../services/offline/walkRoute';
 import type { MapTarget } from '../../stores/session';
+import { heatTint, type HeatPoint } from '../../services/crowdModel';
 import type { Point } from '../../types/api';
 import { color, queueColor, radius } from '../../theme/tokens';
 import { Glass, Icon, Label, LiquidFill } from '../ui/primitives';
@@ -186,6 +187,26 @@ function YouMarker({ at, u }: { at: ImagePoint; u: number }) {
   </G>;
 }
 
+/** Crowd heat in image space: one radial pool per hotspot, sized and coloured by how packed it is. */
+function HeatLayer({ heat }: { heat: HeatPoint[] }) {
+  const spots = [...heat].filter((spot) => spot.heat > 0.12).sort((a, b) => a.heat - b.heat);
+  return <G pointerEvents="none">
+    <Rect width={IW} height={IH} fill="#1A0508" opacity={0.18} />
+    <Defs>
+      {spots.map((spot) => <RadialGradient key={spot.id} id={`mapheat-${spot.id}`} cx="50%" cy="50%" r="50%">
+        <Stop offset="0" stopColor={spot.heat > 0.6 ? '#FFD9B0' : heatTint(spot.heat)} stopOpacity={0.45 + spot.heat * 0.45} />
+        <Stop offset="0.3" stopColor={heatTint(spot.heat)} stopOpacity={0.35 + spot.heat * 0.4} />
+        <Stop offset="0.65" stopColor={heatTint(spot.heat)} stopOpacity={0.12 + spot.heat * 0.18} />
+        <Stop offset="1" stopColor={heatTint(spot.heat)} stopOpacity={0} />
+      </RadialGradient>)}
+    </Defs>
+    {spots.map((spot) => {
+      const r = spot.spread * (0.3 + spot.heat * 0.4);
+      return <Circle key={spot.id} cx={spot.px} cy={spot.py} r={r} fill={`url(#mapheat-${spot.id})`} />;
+    })}
+  </G>;
+}
+
 export interface FestivalMapProps {
   data: MapData;
   zoneId: string;
@@ -205,11 +226,13 @@ export interface FestivalMapProps {
   /** When true, the next tap pins the user's spot. A long-press always does. */
   placing?: boolean;
   onPlace?: (at: ImagePoint) => void;
+  /** Crowd heat to draw under the pins (red where packed). */
+  heat?: HeatPoint[] | null;
 }
 
 export function FestivalMap({
   data, zoneId, highlightStages, route, emergency, showOfficial, selected, onSelect, focus, fill, onFullscreen, fullscreenIcon = 'maximize-2',
-  myPosition, placing, onPlace,
+  myPosition, placing, onPlace, heat,
 }: FestivalMapProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setView] = useState<View3>({ s: 1, tx: 0, ty: 0 });
@@ -376,6 +399,9 @@ export function FestivalMap({
           <Svg width={IW * k0} height={IH * k0} viewBox={`0 0 ${IW} ${IH}`} style={styles.abs}>
             {/* Calm the busy base map so our live layer reads first; darker in emergency mode */}
             {emergency ? <Rect width={IW} height={IH} fill="#05030A" opacity={0.5} /> : <Rect width={IW} height={IH} fill="#FFFFFF" opacity={0.28} />}
+
+            {/* Crowd heat: soft red pools where people gather, cooler spots underneath */}
+            {!emergency && heat && <HeatLayer heat={heat} />}
 
             {/* Official NIBIRU places layer (stalls, partners, facilities) */}
             {officialList.map((item) => {

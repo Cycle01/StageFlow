@@ -11,6 +11,10 @@ interface MapUiStore {
   focus: Point | null;
   viewMode: '2d' | '3d';
   showOfficial: boolean;
+  /** Red crowd-heat layer on the 2D map (services/crowdModel.ts). */
+  showHeat: boolean;
+  /** Preview the heat at this local hour tonight instead of now (null = now). */
+  heatHour: number | null;
   /** Vendor whose Report Queue sheet is open. */
   reportId: string | null;
   /** Real NIBIRU brand whose crowd queue sheet is open. */
@@ -25,6 +29,8 @@ export const useMapUi = create<MapUiStore>((set) => ({
   focus: null,
   viewMode: '2d',
   showOfficial: true,
+  showHeat: false,
+  heatHour: null,
   reportId: null,
   crowdId: null,
   set: (patch) => set(patch),

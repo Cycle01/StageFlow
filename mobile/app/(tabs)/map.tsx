@@ -10,7 +10,9 @@ import { useMapModel } from '../../components/map/useMapModel';
 import { LazyFestivalMap3D as FestivalMap3D } from '../../components/map3d/LazyMap3D';
 import { CrowdQueueSheet } from '../../components/sheets/CrowdQueueSheet';
 import { ReportQueueSheet } from '../../components/sheets/ReportQueueSheet';
-import { brandById } from '../../services/foodDirectory';
+import { brandById, useCrowdQueue } from '../../services/foodDirectory';
+import { atHour, crowdModel } from '../../services/crowdModel';
+import { useClock } from '../../stores/live';
 import { OfflineBanner } from '../../components/ui/Header';
 import { Action, Chip, HScroll, Label, Panel, Pill, RoundButton, Screen, Segments, TitleBar, ui } from '../../components/ui/primitives';
 import { MAP_FILTER_ICON, MAP_FILTERS, selectRoute } from '../../selectors/map';
@@ -22,6 +24,10 @@ export default function MapScreen() {
   const { pack, live, data, zoneId, route, emergency, ui: mapUi, pin, here } = model;
   const { showToast, setEmergency } = useSession();
   const { position, start } = model;
+  const { festivalNow } = useClock();
+  const crowdReports = useCrowdQueue((state) => state.reports);
+  const crowdRemote = useCrowdQueue((state) => state.remote);
+  const heat = mapUi.showHeat ? crowdModel(pack, atHour(festivalNow, mapUi.heatHour), crowdReports, crowdRemote) : null;
   const myPx = start ? { ...gridToPx(start.x, start.y), source: start.source } : null;
 
   // GPS only while the map is on screen (battery). The pinned spot is used whenever there is no good fix.
@@ -91,13 +97,15 @@ export default function MapScreen() {
       <Chip title={mapUi.showOfficial ? 'NIBIRU places ✓' : 'NIBIRU places'} selected={mapUi.showOfficial}
         onPress={() => mapUi.set({ showOfficial: !mapUi.showOfficial })} />
     </View>
+    {mapUi.viewMode === '2d' && <Chip icon="thermometer" selected={mapUi.showHeat} onPress={() => mapUi.set({ showHeat: !mapUi.showHeat })}
+      title={mapUi.showHeat ? `Crowd heat · ${mapUi.heatHour == null ? 'now' : `${String(mapUi.heatHour).padStart(2, '0')}:00`}` : 'Show crowd heat'} />}
     {mapUi.viewMode === '3d'
       ? <FestivalMap3D data={data} zoneId={zoneId} highlightStages={mapUi.filter === 'Stages'} route={route}
         emergency={emergency} onSelect={model.select} focus={mapUi.focus} onFallback={handle3DFallback}
         onFullscreen={() => router.push('/map-fullscreen')} />
       : <FestivalMap data={data} zoneId={zoneId} highlightStages={mapUi.filter === 'Stages'} route={route} emergency={emergency}
         showOfficial={mapUi.showOfficial} selected={pin} onSelect={model.select} focus={mapUi.focus}
-        myPosition={myPx} placing={position.placing} onPlace={onPlace}
+        myPosition={myPx} placing={position.placing} onPlace={onPlace} heat={mapUi.showHeat ? heat : null}
         onFullscreen={() => router.push('/map-fullscreen')} />}
     <EmergencyPanel model={model} />
     <RouteCard model={model} />

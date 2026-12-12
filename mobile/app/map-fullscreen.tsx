@@ -14,6 +14,9 @@ import { LazyFestivalMap3D as FestivalMap3D } from '../components/map3d/LazyMap3
 import { Chip, Glass, HScroll, Icon, Label, LiquidFill } from '../components/ui/primitives';
 import { MAP_FILTER_ICON, MAP_FILTERS } from '../selectors/map';
 import { useSession } from '../stores/session';
+import { useClock } from '../stores/live';
+import { useCrowdQueue } from '../services/foodDirectory';
+import { atHour, crowdModel } from '../services/crowdModel';
 import { color, radius } from '../theme/tokens';
 
 async function enterLandscape() {
@@ -41,6 +44,10 @@ async function leaveLandscape() {
 export default function MapFullscreen() {
   const model = useMapModel();
   const { data, zoneId, route, emergency, ui: mapUi, pin } = model;
+  const { festivalNow } = useClock();
+  const crowdReports = useCrowdQueue((state) => state.reports);
+  const crowdRemote = useCrowdQueue((state) => state.remote);
+  const heat = mapUi.showHeat ? crowdModel(model.pack, atHour(festivalNow, mapUi.heatHour), crowdReports, crowdRemote) : null;
   const { showToast, setEmergency } = useSession();
   const insets = useSafeAreaInsets();
 
@@ -63,7 +70,7 @@ export default function MapFullscreen() {
       : <FestivalMap fill data={data} zoneId={zoneId} highlightStages={mapUi.filter === 'Stages'} route={route} emergency={emergency}
         showOfficial={mapUi.showOfficial} selected={pin} onSelect={model.select} focus={mapUi.focus}
         myPosition={model.start ? { ...gridToPx(model.start.x, model.start.y), source: model.start.source } : null}
-        placing={model.position.placing}
+        placing={model.position.placing} heat={heat}
         onPlace={(at) => { pinMySpot(at, model.pack); showToast('Spot pinned · routes start here until GPS takes over'); }}
         onFullscreen={close} fullscreenIcon="minimize-2" />}
 
