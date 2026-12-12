@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ResetIcon } from "./ui";
 
 export function ResetButton({ busy, onReset }: { busy: boolean; onReset: () => void }) {
   const [armed, setArmed] = useState(false);
@@ -15,9 +16,10 @@ export function ResetButton({ busy, onReset }: { busy: boolean; onReset: () => v
           setTimeout(() => setArmed(false), 3000);
         }
       }}
-      className={`h-12 px-5 rounded-full border display text-lg ${armed ? "tint-crimson" : "border-hairline hover:bg-raised"}`}
+      className={`ghost${armed ? " armed" : ""}`}
     >
-      {armed ? "Tap again to reset" : "Reset demo state"}
+      <ResetIcon />
+      {armed ? "Tap again to reset" : "Reset demo"}
     </button>
   );
 }

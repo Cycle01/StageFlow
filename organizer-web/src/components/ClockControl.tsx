@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { festivalTime } from "../format";
-import type { FestivalClock } from "../types";
+import { festivalClock } from "../format";
+import type { ClockMode, FestivalClock } from "../types";
+import { Roll, Segmented } from "./ui";
 
 const DEMO_PIN = "2027-07-09T22:20:00Z";
 
@@ -16,45 +17,38 @@ export function ClockControl({
 }: {
   clock: FestivalClock | undefined;
   busy: boolean;
-  onSet: (mode: "live" | "pinned", pinned: string | null) => void;
+  onSet: (mode: ClockMode, pinned: string | null) => void;
 }) {
   const [custom, setCustom] = useState("2027-07-10T01:20");
+  const now = clock ? festivalClock(clock.festival_now) : null;
   return (
-    <section className="bg-surface border border-hairline rounded-xl p-5 flex flex-col gap-4">
-      <div className="flex items-baseline justify-between">
-        <h2 className="display text-xl">Festival clock</h2>
-        <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-1 rounded-lg border ${clock?.mode === "live" ? "tint-cyan" : "tint-amber"}`}>
-          {clock?.mode ?? "…"}
-        </span>
+    <section className="surface card">
+      <h2>
+        Festival clock <span className={`chip${clock?.mode === "live" ? " cyan" : ""}`}>{clock?.mode ?? "…"}</span>
+      </h2>
+      <div className="flex items-baseline gap-3">
+        <span className="clock num">{now ? <Roll value={now.time} /> : "--:--:--"}</span>
+        {now && <span className="label">{now.day}</span>}
       </div>
-      <div className="num text-4xl font-extrabold">{clock ? festivalTime(clock.festival_now) : "--:--:--"}</div>
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => onSet("pinned", DEMO_PIN)}
-          className="h-12 rounded-full bg-accent text-on-accent display text-lg"
-        >
-          Pin 01:20 Sat
-        </button>
-        <button type="button" disabled={busy} onClick={() => onSet("live", null)} className="h-12 rounded-full border border-hairline display text-lg hover:bg-raised">
-          Live time
-        </button>
-      </div>
-      <div className="flex gap-3">
+      <Segmented<ClockMode>
+        label="Clock mode"
+        value={clock?.mode}
+        disabled={busy}
+        options={[
+          { value: "pinned", label: "Pin 01:20 Sat" },
+          { value: "live", label: "Live time" },
+        ]}
+        onChange={(mode) => onSet(mode, mode === "pinned" ? DEMO_PIN : null)}
+      />
+      <div className="flex gap-2">
         <input
           type="datetime-local"
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
-          className="num flex-1 h-12 px-3 rounded-xl bg-raised border border-hairline text-text"
+          className="input num flex-1 min-w-0"
           aria-label="Custom festival time (Bucharest)"
         />
-        <button
-          type="button"
-          disabled={busy || !custom}
-          onClick={() => onSet("pinned", localToUtc(custom))}
-          className="h-12 px-4 rounded-full border border-hairline display text-lg hover:bg-raised"
-        >
+        <button type="button" disabled={busy || !custom} onClick={() => onSet("pinned", localToUtc(custom))} className="btn-outline">
           Pin
         </button>
       </div>

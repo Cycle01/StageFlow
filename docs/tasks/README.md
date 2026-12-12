@@ -2,7 +2,14 @@
 
 > Contract: [`MAP.md`](../../MAP.md) (frozen, wins every disagreement). Overview: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
 
-> **12 Dec 2026:** Darius was offline. Bogdan built the whole backend core (Wave 0, `core/`, `main.py`, `live`, `locations`, routed load, fixtures, G3) and owns the deploy. Darius restarts from zero on the food engine + AI copilot only: [DARIUS_backend_core.md](DARIUS_backend_core.md). Pana's per-tab page specs are in [`docs/frontend/`](../frontend/).
+> **12 Dec 2026 — read before you continue:**
+> - Bogdan built the whole backend core and deployed it: **`https://stageflow-production-82afcae4.up.railway.app`** (auto-deploys `main`).
+> - The venue is now the **real NIBIRU park in Costinești** (`MAP.md` §4): names, coordinates and walking times changed, **ids did not**. The fixtures were regenerated and the live DB is waiting for David's re-seed.
+> - Darius: food engine + AI only, on `feat/ai-engine` ([DARIUS_backend_core.md](DARIUS_backend_core.md)).
+> - Pana: page specs in [`docs/frontend/`](../frontend/), updated for the new venue.
+> - David: re-seed + QA ([DAVID_infra_data.md](DAVID_infra_data.md), top box).
+> - Open asks per person: [`NEED.md`](../../NEED.md).
+> - Commands: `npm run setup`, `npm test`, `npm run smoke:api -- <url>`, `npm run fixtures:regen`.
 
 ## Who is who
 

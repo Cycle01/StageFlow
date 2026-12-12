@@ -3,6 +3,7 @@
 > Tab 1 of 4 · Route `mobile/app/(tabs)/live.tsx` · Also covers the stack screens opened from it: **Transport** (`app/transport.tsx`) and **News** (`app/news.tsx`).
 > Contract: `MAP.md` wins on any disagreement. This file covers data, structure and spacing only. Fonts, colours and the visual style come from your existing mockup.
 > Shared rules (header, tab bar, data layer, offline banner, modular pattern) are in [PANA_frontend.md → "How every page is built"](../tasks/PANA_frontend.md#how-every-page-is-built).
+> Updated 12 Dec 2026 for the real NIBIRU venue layout (MAP.md §4): names, coordinates, walking times and demo numbers changed; ids did not.
 
 ## 1. Purpose
 
@@ -112,7 +113,7 @@ Computed locally from `pack.transport_routes` + `pack.transport_departures` + `f
 | One section per route | `name`, `destination`, `kind`, `fare_bani` (null → "no fixed fare"), `provenance` label "Static schedule" |
 | Walk to pickup | `route(session.zone_id, route.pickup_zone_id).walking_minutes` |
 | Next 3 departures | `departs_at > festivalNow`, ascending. Per row: local `HH:MM`, `departs_in_minutes`, `catchable = departs_in_minutes ≥ walking_minutes`, last-of-night warning when `is_last_of_night` |
-| Rideshare | Route without departures: "Pickup at Gate B · N min walk · order from your own app" |
+| Rideshare | Route without departures: "Pickup at {pickup zone name} · N min walk · order from your own app" (the zone is `gate_b`, Gate B · Beach Entrance (Acces Rapid South-East)) |
 | Deep link | `open_transport` action passes `route_id` → scroll to that section |
 | Refresh | every 15 s with the festival clock |
 
@@ -158,12 +159,12 @@ No screen-specific endpoint. The tab is live as soon as `ENDPOINT_SOURCE.bootstr
 
 ## 8. Acceptance at the demo pin
 
-Persona Andrei, zone Hydration Central, clock pinned to Sat 01:20 (`2027-07-09T22:20:00Z`), after **Reset**:
+Persona Andrei, zone Central Plaza, clock pinned to Sat 01:20 (`2027-07-09T22:20:00Z`), after **Reset**:
 
-- [ ] Hero: **KRONOS 808**, Main Stage, **25 min**, **5 min walk**.
-- [ ] Strip: Main Stage Vlad Ardeal **78 %** → KRONOS 808 in 25 · Trap Stage Mara Lux **40 %** → Șapte Valuri in 40 · Electronic Tent DJ Sirena **62 %** → Ecou Modular in 40.
+- [ ] Hero: **KRONOS 808**, Nibiru Arena, **25 min**, **2 min walk**.
+- [ ] Strip: Nibiru Arena Vlad Ardeal **78 %** → KRONOS 808 in 25 · Nibiru Central Stage Mara Lux **40 %** → Șapte Valuri in 40 · The Bus Music Spot DJ Sirena **62 %** → Ecou Modular in 40.
 - [ ] No offer banner. After the organizer's flash offer (or the surge fixture): `-20% at Veggie Lab East`, about 30 min left.
-- [ ] Emergency tile: First Aid North Tent, **4 min**.
-- [ ] Transport tile: the walk to Shuttle Hub is 11 min, so Local 01:25 (in 5) and S1 01:30 (in 10) are **not** catchable. The tile shows **S2 → Mamaia · 01:40**.
-- [ ] Switch persona to Sam (Settings), zone Main Entrance: hero becomes **DJ Sirena · Live now · until 02:00**, Electronic Tent, **10 min walk**. A live favourite beats an upcoming one.
+- [ ] Emergency tile: Medical Tent North-West, **4 min**.
+- [ ] Transport tile: the walk to the Bus Station (Statie Autobuz) is 9 min, so Local 01:25 (in 5) is **not** catchable and S1 01:30 (in 10) is. The tile shows **S1 → Constanța · 01:30**.
+- [ ] Switch persona to Sam (Settings), zone Main Entrance (Acces Rapid North-West): hero becomes **DJ Sirena · Live now · until 02:00**, The Bus Music Spot, **5 min walk**. A live favourite beats an upcoming one.
 - [ ] Flip Offline: banner shows, every value above stays.

@@ -45,7 +45,7 @@
     {"id": "e13", "from_zone_id": "food_east", "to_zone_id": "trap_stage", "walking_minutes": 3, "note": null},
     {"id": "e14", "from_zone_id": "food_east", "to_zone_id": "main_stage", "walking_minutes": 4, "note": null},
     {"id": "e15", "from_zone_id": "gate_b", "to_zone_id": "main_stage", "walking_minutes": 5, "note": null},
-    {"id": "e16", "from_zone_id": "gate_b", "to_zone_id": "trap_stage", "walking_minutes": 5, "note": "Beach promenade along Strada Emil Costinescu"}
+    {"id": "e16", "from_zone_id": "gate_b", "to_zone_id": "trap_stage", "walking_minutes": 5, "note": "Along Strada Emil Costinescu, east side of the park"}
   ],
   "pois": [
     {"id": "water_central", "zone_id": "hydration_central", "name": "Water Point Central Plaza", "category": "water", "x": 471, "y": 519},

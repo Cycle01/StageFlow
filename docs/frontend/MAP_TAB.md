@@ -3,6 +3,7 @@
 > Tab 2 of 4 · Route `mobile/app/(tabs)/map.tsx` · Also covers the screens and sheets about places and food: **Food Court Directory** (`app/food/index.tsx`), **Vendor Menu** (`app/food/[vendorId].tsx`), **PinSheet**, **ZoneSheet**, **ReportQueueSheet**.
 > Contract: `MAP.md` wins on any disagreement (§4.2 coordinates, §4.3 graph, §7.3 engines). This file covers data, structure and spacing only. Fonts, colours and the visual style come from your existing mockup.
 > Shared rules are in [PANA_frontend.md → "How every page is built"](../tasks/PANA_frontend.md#how-every-page-is-built).
+> Updated 12 Dec 2026 for the real NIBIRU venue layout (MAP.md §4): names, coordinates, walking times and demo numbers changed; ids did not.
 
 ## 1. Purpose
 
@@ -22,15 +23,21 @@ Routing, filtering and pins are **computed on the phone** (works offline). The o
 
 | # | Layer | Geometry / data | Component |
 |---|---|---|---|
-| 1 | Sea (decorative) | rect `x 900..1000`, `y 0..1000` | `map/DecorLayers.tsx` |
-| 2 | Beach strip (decorative) | rect `x 850..900`, `y 0..1000` | same |
-| 3 | Perimeter fence (decorative) | polyline `(70,70) → (850,70) → (850,800) → (70,800) → (70,70)`, line width `3`, gaps on the bottom side at `x 150..210` (Main Entrance) and `x 610..670` (Gate B lane) | same |
-| 4 | Walkways | one line per `pack.zone_edges` row, between the two zone anchors, line width `6`, round caps | `map/Walkways.tsx` |
-| 5 | Route highlight | polyline through the zone anchors of `path_zone_ids`, line width `8`, round joins | `map/RoutePolyline.tsx` |
-| 6 | Zone nodes | circle at each zone anchor, radius `26`, stages radius `34`, label = `zone.name` | `map/ZoneNode.tsx` |
-| 7 | Current-zone beacon | pulsing ring radius `26 → 46` at `session.zone_id` | inside `ZoneNode` |
-| 8 | POI pins | `pack.pois` at their `x, y`, icon by `category` | `map/PoiPin.tsx` |
-| 9 | Vendor pins | `pack.vendors` at their `x, y` + **queue ring** + **offer badge** | `map/VendorPin.tsx` |
+| 1 | Sea (decorative) | polygon `sea` | `map/DecorLayers.tsx` |
+| 2 | Beach (decorative) | the two polygons of `beach` | same |
+| 3 | Camping (decorative) | polygon `camping` (north of the venue) | same |
+| 4 | Venue outline (decorative) | closed polyline `venue_outline` (the real festival park boundary, replaces the old rectangular fence), line width `3`. The entrances are the zone anchors `main_entrance` (north-west) and `gate_b` (south-east). | same |
+| 5 | Walkways (decorative) | one polyline per entry of `walkways` (25 entries: the real footpaths, not straight lines between zone anchors), line width `6`, round caps | `map/Walkways.tsx` |
+| 6 | Railway (decorative) | polylines of `railway`, line width `2` (between the Bus Station and the Main Entrance) | `map/DecorLayers.tsx` |
+| 7 | Route highlight | polyline through the zone anchors of `path_zone_ids`, line width `8`, round joins, above walkways and below pins | `map/RoutePolyline.tsx` |
+| 8 | Zone nodes | circle at each zone anchor, radius `26`, stages radius `34`, label = `zone.name` | `map/ZoneNode.tsx` |
+| 9 | Current-zone beacon | pulsing ring radius `26 → 46` at `session.zone_id` | inside `ZoneNode` |
+| 10 | POI pins | `pack.pois` at their `x, y`, icon by `category` | `map/PoiPin.tsx` |
+| 11 | Vendor pins | `pack.vendors` at their `x, y` + **queue ring** + **offer badge** | `map/VendorPin.tsx` |
+
+Layers 1–6 are static geometry on the same grid, not data. The exact coordinates are the decorative JSON block in `MAP.md` §4.2 (identical to `decorative` in `map3d/data/mapmd_spec.json`): copy those arrays verbatim, never retype or simplify them. `pack.zone_edges` is used only for routing (§4), not drawn.
+
+**Border rule (known data issue, until the geometry is re-clipped).** Some of the sea, beach, railway and walkway points were clamped onto the grid edge (`x` or `y` equal to `0` or `1000`) instead of being clipped. When drawing layers 1, 2, 5 and 6: **skip every segment whose two points both lie on the grid edge**, and for the polygons, clip the drawing to the 0..1000 viewBox. Without this rule, stray lines appear along the map border. The venue outline and camping polygon are clean.
 
 Pin hit areas stay at least `48 × 48` in screen pixels at every zoom level. Scale the hit box inversely to the zoom.
 
@@ -103,7 +110,7 @@ Name · category · zone name · `N min walk` · action `Route here`. First Aid 
 - `route(from, to)` → `{ walking_minutes, path_zone_ids }` over `pack.zone_edges` (undirected).
 - Tie-break, identical to the backend: equal cost → **fewer hops** → path ids joined with `>` that sort first lexicographically.
 - Walking time to a vendor or POI = walking time to its `zone_id` (0 extra inside a zone).
-- **Parity test (required):** all 100 pairs equal `mocks/walking_matrix.json`, and the 4 reference paths match: `trap_stage > first_aid_north > main_stage` (8), `shuttle_hub > gate_b > electronic_tent > main_stage` (16), `hydration_central > food_east > electronic_tent > gate_b` (11), `main_entrance > food_west > hydration_central > main_stage` (13).
+- **Parity test (required):** all 100 pairs equal `mocks/walking_matrix.json`, and the 4 reference paths match: `trap_stage > food_east > main_stage` (7), `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` (11), `hydration_central > main_stage > gate_b` (7), `main_entrance > food_west > hydration_central > main_stage` (8).
 - Map route state: `{ fromZoneId, toZoneId, pathZoneIds, walkingMinutes } | null`, set by `Route here`, by the `show_path` action, or by `view_on_map` (route from current zone to the target). A small route bar above the tab bar shows `N min walk to X` with a close button.
 
 ## 5. Food Court Directory — `app/food/index.tsx`
@@ -181,26 +188,26 @@ export interface MenuItemVM { id: string; name: string; category: string; priceF
 
 Reads only `pack` and `live`: live as soon as `bootstrap` and `liveState` are `live`. Write: `queuesReport`. Fixtures: `bootstrap.json`, `live_state.json`, `live_state_surge.json` (long-press the logo), `walking_matrix.json` (parity test), `error_envelope.json` (429 handling).
 
-## 10. Acceptance at the demo pin (Andrei, Hydration Central, after Reset)
+## 10. Acceptance at the demo pin (Andrei, Central Plaza, after Reset)
 
-- [ ] 10 zone nodes, 16 walkways, 12 vendor pins, 14 POI pins, all at their `pack` coordinates. Beacon on Hydration Central.
+- [ ] 10 zone nodes, 25 walkway polylines, 12 vendor pins, 14 POI pins, all at their `pack` coordinates. Beacon on Central Plaza.
 - [ ] Baseline levels: Langoș `9m` moderate, Mici `11m` moderate, Pizza `6m` moderate, Bar Trap `7m` moderate, everything else short.
 - [ ] Surge fixture / organizer surge: Street Burger West shows `25m` surge, ⚡ on Veggie Lab East.
-- [ ] `Route here` on Main Stage from Hydration Central draws `hydration_central > main_stage`, **5 min**.
-- [ ] From Shuttle Hub to Main Stage: `shuttle_hub > gate_b > electronic_tent > main_stage`, **16 min**.
+- [ ] `Route here` on Nibiru Arena from Central Plaza draws `hydration_central > main_stage`, **2 min**.
+- [ ] From Bus Station (Statie Autobuz) to Nibiru Arena: `shuttle_hub > main_entrance > food_west > hydration_central > main_stage`, **11 min**.
 - [ ] Langoș de la Mare menu: all three items show `Allergens unverified — confirm at stand.`. Cartofi Prăjiți (Street Burger) shows `No declared allergens`.
 - [ ] With the −20 % offer: Toast cu Halloumi shows `11.20 RON` with `14 RON` struck.
 - [ ] Report `20+` on Street Burger West → 201, then reopening the sheet shows the cooldown. A second report within 10 min is blocked.
-- [ ] Offline: path to First Aid North still draws (4 min), menus open, report disabled with the offline toast.
+- [ ] Offline: path to Medical Tent North-West still draws (`hydration_central > electronic_tent > first_aid_north`, 4 min), menus open, report disabled with the offline toast.
 
 ## 11. Optional 3D map `[P1]` (`map3d/beach_map.glb`)
 
-A low-poly 3D model of the same grounds is being generated from `map3d/GEMINI_PROMPT.md` (Blender → GLB). It is an **optional skin over the same data**. The 2D SVG map above stays the P0 version and the offline fallback.
+A low-poly 3D model of the same grounds now exists, built for the NIBIRU layout from `map3d/GEMINI_PROMPT.md` (Blender → GLB): `map3d/beach_map.glb` (full) and `map3d/beach_map_lite.glb` (lighter, no people, fewer trees and props: use this one on phones). It is an **optional skin over the same data**. The 2D SVG map above stays the P0 version and the offline fallback.
 
 | Rule | Detail |
 |---|---|
-| Coordinates | Same 0..1000 grid. In the GLB (Y-up), a grid point `(x, y)` sits at `(x / 10, height, y / 10)`. Convert pins, rings and the route with this one function. |
-| Tappable objects | Named nodes `zone_<id>`, `vendor_<id>`, `poi_<id>`. A tap resolves the id from the node name and opens the same PinSheet / ZoneSheet. |
+| Coordinates | The GLB is in metres (Y-up), not grid units: 1 grid unit = 0.84 m (§4.2), grid origin at `(-400, -460)` m. A grid point `(x, y)` sits at `(0.84 · x − 400, height, 0.84 · y − 460)`. Example: Nibiru Arena `(517, 669)` → `(34.3, height, 102.0)`. Convert pins, rings and the route with this one function. |
+| Tappable objects | Named nodes `zone_<id>`, `vendor_<id>`, `poi_<id>`. A tap resolves the id from the node name and opens the same PinSheet / ZoneSheet. The current GLB files do not contain these nodes yet (their nodes are scenery: `v_*`, `stall_*`, `pin_*`), so until they are added make the app-drawn pins and zone markers at the converted coordinates the tap targets. |
 | Live overlays | Queue rings, offer badges, beacon and route are drawn **by the app from `live` + `pack`**, never baked into the model, so surge and offers update exactly as in 2D. |
 | Toggle | A `2D / 3D` switch on the Map tab, default 2D. Fall back to 2D if the GLB fails to load or the device is slow. |
-| Budget | under 40k triangles, Draco-compressed. Load it once and keep it in memory. |
+| Budget | under 120k rendered triangles (instances included) and 50k unique, Draco-compressed, full GLB under 3 MB and lite under 1 MB (`GEMINI_PROMPT.md` phone limits). Load it once and keep it in memory. |

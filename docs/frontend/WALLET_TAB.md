@@ -3,6 +3,7 @@
 > Tab 4 of 4 · Route `mobile/app/(tabs)/wallet.tsx` with a **Budget / My Plan** segmented control · Also covers **AddExpenseSheet** (`components/sheets/AddExpenseSheet.tsx`) and the **Settings** screen (`app/settings.tsx`), because the wallet-access permission and the persona switcher live there.
 > Contract: `MAP.md` wins on any disagreement (§5.9 wallet and plans payloads, §7.1 storage keys). This file covers data, structure and spacing only. Fonts, colours and the visual style come from your existing mockup.
 > Shared rules are in [PANA_frontend.md → "How every page is built"](../tasks/PANA_frontend.md#how-every-page-is-built).
+> Updated 12 Dec 2026 for the real NIBIRU venue layout (MAP.md §4): names, coordinates, walking times and demo numbers changed; ids did not.
 
 ## 1. Purpose
 

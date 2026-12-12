@@ -1,67 +1,85 @@
-# NEED.md — what Bogdan needs from each person (12 Dec 2026)
+# NEED.md — what each person needs to know and do (12 Dec 2026, evening)
 
-Bogdan (Lead) has pushed the whole backend core to `main`. See "What's on `main` now" at the bottom. To finish the demo, these are the open asks, most urgent first. Reply in team chat when one is done and tick it here in your next push.
+**Start here after `git pull` on `main`.** Most urgent first. Tick an item in your next push and say it in team chat.
 
-## David — database, prompts, QA
+## What changed today (everyone)
 
-- [x] **Push your Supabase work** (`supabase/migrations/0001_schema.sql`, `supabase/seed/0002_seed_static.sql`, `supabase/seed/0003_reset_baseline.sql`). **Pull first** (`git pull --rebase origin main`): `main` now has `shared/`, `backend/` and root files, and you touch none of them, so there are no conflicts.
-- [x] **Don't rename anything in the schema.** The backend now reads these exact names, verbatim from MAP §4.1:
-  - every static table, including `festival_meta` and `persona_favorite_artists.priority`
-  - `demo_clock` row `id = 1`
-  - `queue_reports.reporter_key`
-  - `organizer_overrides.cleared_at`
-  - `flash_offers.deactivated_at`
-  - `news_items.is_seed`
-  - `ai_recommendation_events.actor_key`
-  - `plans.persona_id` (unique)
-  
-  Any change goes through the contract process, as a new migration `0004_…`.
-- [x] **Keep the seed ids** of MAP §4.4: vendor, zone and POI ids, and the 3 persona UUIDs. Auth accepts only the persona ids found in the DB.
-- [ ] **Tell the team before you re-run the schema or seed** on the shared project. The live DB is already seeded (12 vendors, 3 personas, 2 news, 1 clock row, 6 wallet rows) and the backend is reading it.
-- [ ] **Fixtures are already done.** Bogdan generated all 9 from MAP.md into `shared/fixtures/` (Track 2). Don't recreate them: review them, and if one disagrees with your seed, fix it in place and say so in chat.
-- [x] **Prompts, still yours** (`backend/app/ai/prompts/`): `intent_system.md`, `intent_schema.json`, `phrasing_ro.json`, `phrasing_en.json`. Darius needs them for the AI. `demo_prompts.json` (9 chips + pre-parsed intents) and `safety_guidance.json` already exist: review them, and edit if needed.
-- [ ] **QA with one command (new):** `npm run smoke:api -- <backend URL>` runs your curl checklist (§2 of `QA_CHECKLIST.md`): health, bootstrap counts, live-state, wallet, news, plans, route and the error envelopes. Add `--write` for reset → report → cooldown → surge → offer → voucher → reset. Only use `--write` when nobody is rehearsing, because it changes the shared DB. Use it for QA pass 1 as soon as Bogdan shares the Railway URL. Until then, run it against `http://127.0.0.1:8000` with `npm run dev:backend`.
-- [ ] **Record G6** in `docs/DECISIONS.md`: PASSED 12 Dec 2026, `https://stageflow-production-82afcae4.up.railway.app` (Railway EU West), smoke test 11/11. Add `npm run smoke:api` to `QA_CHECKLIST.md` §2 as the quick version of the curl list.
-- [x] **G5 numbers** in `docs/DECISIONS.md` (D-03). Also add the Gemini result: G3 passed (G3 row added by Bogdan). Primary `gemini-3.5-flash-lite` takes about 1 s; fallback `gemini-3.8-flash` takes about 31 s with default thinking.
+1. **Backend is live:** `https://stageflow-production-82afcae4.up.railway.app` (Railway, EU West). Every push to `main` redeploys it. Health: `/api/v1/health`.
+2. **Real venue:** `MAP.md` §4 now uses the **NIBIRU festival park in Costinești**: new zone/POI names, coordinates, edges, walking minutes and demo numbers. **Ids are unchanged**, so code keyed by id keeps working. The old names live on only as aliases for people's speech:
 
-## Pana — mobile
+   | id | New name |
+   |---|---|
+   | `main_stage` | Nibiru Arena |
+   | `trap_stage` | Nibiru Central Stage |
+   | `electronic_tent` | The Bus Music Spot |
+   | `hydration_central` | Central Plaza |
+   | `food_west` | Food Corner North |
+   | `food_east` | Food Corner East |
+   | `first_aid_north` | Medical Tent North-West |
+   | `main_entrance` | Main Entrance (Acces Rapid North-West) |
+   | `shuttle_hub` | Bus Station (Statie Autobuz) |
+   | `gate_b` | Gate B · Beach Entrance (Acces Rapid South-East) |
+3. **Fixtures regenerated** from the new `MAP.md` (`shared/fixtures/`). Never hand-edit them: `npm run fixtures:regen` rebuilds them.
+4. **The live DB still has the OLD layout** until David's re-seed. Until then the live `/bootstrap` has old names/coordinates while the fixtures have the new ones. `npm run smoke:api` prints a `WARN` line about it.
+5. **Organizer panel redesigned** (Nibiru palette, on-every-phone ticker, daylight theme). Same API.
+6. **3D map** exists: `map3d/beach_map.glb` / `map3d/beach_map_lite.glb` (optional skin, see `docs/frontend/MAP_TAB.md` §11).
+7. **Commands** (repo root, after `npm run setup` once):
 
-- [ ] **A 3–5 s `.m4a` voice clip recorded on the phone** (G2), sent to Bogdan. That unlocks the Gemini audio test (G4). Without it, voice gets cut.
-- [ ] **Read the new specs**: `docs/tasks/PANA_frontend.md` (top section) and `docs/frontend/{LIVE,MAP,AI,WALLET}_TAB.md`.
-- [ ] Copy `shared/fixtures/*.json` into `mobile/mocks/` with `mobile/scripts/sync-fixtures.mjs` (§3), and build on mocks.
-- [ ] **Tell Bogdan when you're ready for the real URL.** These endpoints are ready on the real DB, so you can switch them to `live` straight away:
-  - `bootstrap`, `liveState`, `queuesReport`
-  - `wallet`, `walletExpenses`, `plans`, `news`
-  
-  Keep `aiChat` and `aiVoice` on mocks.
-- [ ] Report any field that differs from the mock (endpoint, field, expected vs. got). The API must match the fixtures exactly, so any difference is a backend bug.
+   | Command | Use |
+   |---|---|
+   | `npm test` | backend tests |
+   | `npm run dev:backend` | local backend on :8000 |
+   | `npm run smoke:api -- <url>` | check any backend |
+   | `npm run fixtures:regen` | rebuild the fixtures from `MAP.md` |
+   | `npm run smoke:gemini` | Gemini check |
+8. **Branches:**
+   - Bogdan → `feat/organizer`
+   - Darius → `feat/ai-engine`
+   - Pana → `feat/mobile`
+   - David → `feat/data`
+   
+   Branch from `main`, run `git fetch && git rebase origin/main` before each push, and Bogdan merges.
 
-## Darius — food engine + AI
+## David — database, prompts, QA → full steps in the top box of `docs/tasks/DAVID_infra_data.md`
 
-- [ ] **Read your rewritten file**: `docs/tasks/DARIUS_backend_core.md`. You start from zero on a smaller scope: solver, ranker, `/food/search`, the AI pipeline, planner, simulation.
-- [ ] **Get the repo from GitHub**: `git clone https://github.com/Cycle01/StageFlow.git` (or `git fetch origin && git reset --hard origin/main` in an old clone). Then `git checkout -b feat/ai-engine`, `npm run setup`, `npm test`.
-- [ ] **Don't send any `main.py` or `core/`**, unless it has something the pushed core lacks. Say what it is in chat.
-- [ ] **Push `feat/ai-engine` at every checkpoint** (rebase on `origin/main` first) and tell Bogdan in chat.
-- [ ] **First deliverable**: `test_core_solver.py` + `test_core_ranker.py` passing against `shared/fixtures/food_search_demo.json`.
+- [ ] **Re-seed with the NIBIRU layout:** update `supabase/seed/0002_seed_static.sql` and add `supabase/seed/0004_nibiru_layout.sql` (updates for the live DB). Run `0004` and check zones/edges against `MAP.md`. Then tell Bogdan **"re-seeded, restart Railway"**.
+- [ ] After the restart: `npm run smoke:api -- https://stageflow-production-82afcae4.up.railway.app` shows 11/11 and **no WARN**.
+- [ ] Prompts: `transport.rideshare` "Gate B" → `Gate B · Beach Entrance`. Replace any old zone names. Add the alias line to `intent_system.md`.
+- [ ] `QA_CHECKLIST.md` §3 + `DEMO_RUNBOOK.md`: new numbers from `MAP.md` §8.5 (Central Plaza; 2 min walk / 11 min total; 10 min total; near-tie Veggie Lab or Wrap & Roll).
+- [ ] `DECISIONS.md`: G6 PASSED (URL above, smoke 11/11), D-04 venue switch. G4 stays pending.
+- [ ] **Tell the team before you run anything that writes to the shared DB.**
 
-## Whole team
+## Pana — mobile → `docs/tasks/PANA_frontend.md` + `docs/frontend/*.md` (updated for NIBIRU)
 
-- [x] **Hosting (G6)**: live at `https://stageflow-production-82afcae4.up.railway.app` (Railway, EU West).
-- [ ] Pull `main` before you start working: `git pull --rebase origin main`.
+- [ ] **Switch to live now:** `EXPO_PUBLIC_API_URL=https://stageflow-production-82afcae4.up.railway.app`, with `ENDPOINT_SOURCE` set to live for `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`. Keep `aiChat` / `aiVoice` on mocks.
+- [ ] Re-copy `shared/fixtures/*.json` into `mobile/mocks/` (they changed today). Your Dijkstra parity test must pass against the new `walking_matrix.json` (new reference paths, e.g. `shuttle_hub > main_entrance > food_west > hydration_central > main_stage` = 11 min).
+- [ ] Map: draw the new decorative layers from `MAP.md` §4.2 (sea, beach, camping, venue outline, real walkways, railway). The old rectangle fence is gone.
+- [ ] **Send Bogdan a 3–5 s `.m4a` clip recorded on the phone** (gate G4). Without it, voice gets cut.
+- [ ] Report any field where live differs from the mock (endpoint, field, expected vs got). Exception: names/coordinates until David's re-seed.
 
-## What's on `main` now (by Bogdan)
+## Darius — food engine + AI → `docs/tasks/DARIUS_backend_core.md` (two boxes at the top)
+
+- [ ] `git clone https://github.com/Cycle01/StageFlow.git` (or `git fetch && git checkout main && git pull`), then `git checkout -b feat/ai-engine`, `npm run setup`, `npm test` (48 pass).
+- [ ] First deliverable: `test_core_solver.py` + `test_core_ranker.py` against the **current** `shared/fixtures/food_search_demo.json` (numbers changed today).
+- [ ] Zone **alias table** in `ai/tools.py` (old/generic names → ids, see your file).
+- [ ] `ai/llm.py` with the lowest thinking setting (the fallback model takes about 31 s otherwise).
+- [ ] Push `feat/ai-engine` at every checkpoint and tell Bogdan.
+
+## Bogdan — Lead
+
+- [ ] Restart Railway after David's re-seed (Railway → StageFlow → Deployments → ⋮ → Restart), then run `npm run smoke:api`.
+- [ ] Deploy the organizer panel on Vercel (`organizer-web/README.md`).
+- [ ] G4 audio once Pana's clip arrives: `npm run smoke:gemini -- clip.m4a`.
+- [ ] Review and merge `feat/ai-engine`, `feat/mobile` and `feat/data` at checkpoints. Tell Pana when AI is live.
+
+## What's on `main` now
 
 | Area | Status |
 |---|---|
-| Root: `package.json` (`npm run setup`, `dev`, `dev:backend`, `dev:organizer`, `test`, `smoke:gemini`), `scripts/`, `.gitignore` | ✅ |
-| Backend core: contracts, config, auth, errors, db, pack, clock, cache, `main.py` | ✅ runs on the real Supabase |
-| `GET /health`, `/bootstrap`, `/live-state`, `/locations/route` | ✅ `/bootstrap` matches `bootstrap.json` field for field |
-| Queues, wallet, news, plans, organizer endpoints (all of Bogdan's module) | ✅ tested live: report, cooldown, surge, offer, broadcast, voucher, expense, plan, clock, reset |
-| Routed load (AI-routed people in `/live-state`) | ✅ (simulation waits for Darius) |
-| `/food/search`, `/ai/chat`, `/ai/voice` | ⏳ answer `503` until Darius's code lands |
-| Organizer panel (`organizer-web/`, `npm run dev:organizer`) | ✅ |
-| `shared/fixtures/` (9 files) + `walking_matrix.json` | ✅ |
-| Page specs for mobile (`docs/frontend/`) | ✅ |
-| Tests | ✅ 48 passing (`npm test`) |
-
-Run it locally: `npm run setup`, then `npm run dev`. The backend serves on `:8000` and the organizer panel on `:5173`. The Android emulator reaches the backend at `http://10.0.2.2:8000`.
+| Backend core + live/locations/queues/wallet/news/plans/organizer | ✅ deployed, 48 tests |
+| `/food/search`, `/ai/chat`, `/ai/voice` | ⏳ `503` until Darius |
+| `MAP.md` NIBIRU venue + regenerated fixtures | ✅ |
+| Live DB layout | ⏳ old until David's re-seed |
+| Organizer panel (Nibiru redesign) | ✅ local, Vercel pending |
+| 3D map (`map3d/`) | ✅ GLB models + data |
+| Mobile page specs (`docs/frontend/`) | ✅ updated for NIBIRU |

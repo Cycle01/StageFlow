@@ -3,6 +3,7 @@
 > Tab 3 of 4 (centre button) · Route `mobile/app/(tabs)/ai.tsx` · Also covers the **Emergency** screen (`app/emergency.tsx`), the **Offline Smart Finder** form, every **result card** component (`components/cards/`) and the **VoiceRecorder** (`components/voice/VoiceRecorder.tsx`).
 > Contract: `MAP.md` wins on any disagreement (§2.9 voice, §5.5 / §5.6 chat and voice, §6.6 cards and actions, §6.8 allergen and emergency rules, §7.3 Smart Finder). This file covers data, structure and spacing only. Fonts, colours and the visual style come from your existing mockup.
 > Shared rules are in [PANA_frontend.md → "How every page is built"](../tasks/PANA_frontend.md#how-every-page-is-built).
+> Updated 12 Dec 2026 for the real NIBIRU venue layout (MAP.md §4): names, coordinates, walking times and demo numbers changed; ids did not.
 
 ## 1. Purpose
 
@@ -59,7 +60,7 @@ Multipart: `audio` (file `clip.m4a`, type `audio/mp4`), `mode`, `zone_id`, `wall
 |---|---|
 | `reply` | reply text (already in the right language, ≤ 3 sentences) |
 | `transcript` | voice only: the user bubble text. `null` + `meta.fallback_reason = "stt_failed"` → bubble "(couldn't hear that)" |
-| `constraints` | small chips under the reply so the user can spot a misparse: `4 people` · `1 vegan` · `60 RON` (+ `from wallet` when `budget_source = "wallet"`) · `25 min` · `→ Main Stage` (from `destination_zone_id`). `null` for non-food intents → no chips. |
+| `constraints` | small chips under the reply so the user can spot a misparse: `4 people` · `1 vegan` · `60 RON` (+ `from wallet` when `budget_source = "wallet"`) · `25 min` · `→ Nibiru Arena` (from `destination_zone_id`). `null` for non-food intents → no chips. |
 | `results[]` | cards, rendered by `type` (4.2), in array order |
 | `skipped_surging[]` | one muted line: `Skipped Street Burger West — 25 min queue` |
 | `actions[]` | response-level buttons under the cards (same whitelist) |
@@ -74,7 +75,7 @@ All cards share the anatomy of §2.6: **row 1** title left + key number right ·
 
 | `type` | File | Row 1 | Row 2 pills | Rows 3–4 |
 |---|---|---|---|---|
-| `food_option` | `FoodOptionCard.tsx` | `vendor_name` · price badge `total_bani` (struck `subtotal_bani` when `discount_bani > 0`) | queue (`queue_minutes_projected`, `now {queue_minutes_now}m` caption when different) · walk (`walking_minutes`) · total (`time_to_food_minutes` → `N min total`) · offer (`⚡ -{offer.discount_percent}%`) | picks: `3 × Toast cu Halloumi` + dietary tags · deadline line when `deadline` set: `Eat there · 2 min spare` / `Eat on the way · 7 min spare` · warnings below |
+| `food_option` | `FoodOptionCard.tsx` | `vendor_name` · price badge `total_bani` (struck `subtotal_bani` when `discount_bani > 0`) | queue (`queue_minutes_projected`, `now {queue_minutes_now}m` caption when different) · walk (`walking_minutes`) · total (`time_to_food_minutes` → `N min total`) · offer (`⚡ -{offer.discount_percent}%`) | picks: `3 × Toast cu Halloumi` + dietary tags · deadline line when `deadline` set: `Eat there · 1 min spare` / `Eat on the way · 7 min spare` · warnings below |
 | `route` | `RouteCard.tsx` | `to_name` · `walking_minutes` | — | path as zone names joined with `→` |
 | `now_playing` | `NowPlayingCard.tsx` | "Now playing" | — | one line per stage (same component as the Live strip) |
 | `performance` | `PerformanceCard.tsx` | `artist_name` · `starts_in_minutes` | stage · walk · status | favourite marker when `is_favorite` |
@@ -185,11 +186,11 @@ Endpoint keys `aiChat`, `aiVoice`, `plans`. Fixtures: `ai_chat_demo.json` (group
 ## 9. Acceptance (demo script §8.5)
 
 - [ ] Copilot chips show the 3 copilot texts from the pack. Switching mode swaps the chips.
-- [ ] Chip `Am 12 lei, ce pot mânca?` at baseline → card **Street Burger West**, Hot Dog Clasic, **12 RON**, queue `4m`, `3 min walk`, `12 min total`, `View on Map` draws the path.
-- [ ] After surge + offer (fixture `ai_voice_demo.json`) → card 1 **Veggie Lab East**, `11.20 RON` with `14 RON` struck, queue `2m`, `9 min total`. Card 2 Langoș Simplu with the `Allergens unverified` warning. The skipped line mentions Street Burger West at 25 min.
-- [ ] Group chip (`ai_chat_demo.json`) → 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, **46.40 RON**, `9 min total`, `Eat there · 2 min spare`. Constraint chips `4 people · 1 vegan · 60 RON · 25 min · → Main Stage`.
+- [ ] Chip `Am 12 lei, ce pot mânca?` at baseline → card **Street Burger West**, Hot Dog Clasic, **12 RON**, queue `4m`, `2 min walk`, `11 min total`, `View on Map` draws the path.
+- [ ] After surge + offer (fixture `ai_voice_demo.json`) → card 1 **Veggie Lab East**, `11.20 RON` with `14 RON` struck, queue `2m`, `10 min total`. Card 2 Langoș Simplu with the `Allergens unverified` warning. The skipped line mentions Street Burger West at 25 min.
+- [ ] Group chip (`ai_chat_demo.json`) → 3 × Toast cu Halloumi + 1 × Bowl Hummus & Falafel, **46.40 RON**, `10 min total`, `Eat there · 1 min spare`. Constraint chips `4 people · 1 vegan · 60 RON · 25 min · → Nibiru Arena`. Live (not the fixture) this is a near-tie with Wrap & Roll West (4 × Wrap Falafel, `56 RON`, `9 min total`, `2 min spare`), so either card may come first (§8.5).
 - [ ] Never more than 2 food cards. No horizontal scroll.
 - [ ] Mic: hold → record → release → transcript bubble. Tapping < 600 ms does nothing. Leaving the tab mid-recording discards the clip without a crash.
-- [ ] Emergency mode: pinned card shows **First Aid North Tent · 4 min** from Hydration Central, `Call 112` asks for confirmation, mic hidden. Works with Offline on.
+- [ ] Emergency mode: pinned card shows **Medical Tent North-West · 4 min** from Central Plaza, `Call 112` asks for confirmation, mic hidden. Works with Offline on.
 - [ ] Offline Copilot shows the Smart Finder form. Results carry `Queue data from HH:MM — load balancing paused offline.`
 - [ ] `save_plan` on a plan card → toast. Wallet → My Plan shows it.

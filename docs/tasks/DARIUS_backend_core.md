@@ -4,6 +4,22 @@
 >
 > While you were offline, **Bogdan built and tested the whole backend core** to unblock the team. Everything below the "Done by Bogdan" table already exists and runs against the real Supabase. **Throw away any local `main.py` / `core/` you wrote** (or send it to Bogdan if it contains something the canonical core lacks). Your job is now only the food engine and the AI copilot, which are pure Python and testable against the fixtures.
 
+> ## 🆕 Also new before you start (12 Dec 2026, afternoon)
+>
+> - **Real venue:** `MAP.md` now uses the real **NIBIRU festival park, Costinești**.
+>   - Zone and POI names, coordinates, the 16 edges, walking minutes, the matrix, the reference paths and every §5 example number changed.
+>   - **Ids did not.**
+>   - `shared/fixtures/*.json` were regenerated from the new `MAP.md`, so your targets are the **current** `food_search_demo.json`, `ai_chat_demo.json` and `ai_voice_demo.json`. Old numbers you may remember (e.g. "9 min total") are wrong now: always read the fixture.
+> - **Zone aliases (needed for the AI):**
+>   - Display names are now e.g. `Nibiru Arena` (main_stage), `Central Plaza` (hydration_central), `Nibiru Central Stage` (trap_stage), `The Bus Music Spot` (electronic_tent).
+>   - People will still say "main stage", "trap stage", "the tent", "food court", "first aid", "bus station" or "gate b".
+>   - Your entity resolver must match the `zone_query` / `vendor_query` / `artist_query` text, after lowercasing and stripping diacritics, against: the new name, the zone id with `_` → space, and a small alias list (`main stage → main_stage`, `trap stage → trap_stage`, `electronic tent / the tent / bus → electronic_tent`, `hydration / water / plaza → hydration_central`, `food court west/north → food_west`, `food court east → food_east`, `first aid / medical → first_aid_north`, `entrance / main gate → main_entrance`, `bus station / shuttle → shuttle_hub`, `gate b / beach entrance / rideshare → gate_b`).
+>   - Put the alias table in `ai/tools.py` (yours), not in `core/`.
+> - **Demo step 3 is a near-tie** (`MAP.md` §8.5): the group request can rank **Veggie Lab East or Wrap & Roll West** first. The fixture shows one of them. Your ranker's tie-break rule (§6.4) decides, and both are accepted on stage.
+> - **Simulation reference runs** in `MAP.md` §5.9 are marked pre-NIBIRU. Re-measure them once `ai/simulation.py` works and tell Bogdan the new numbers.
+> - **The backend is deployed:** `https://stageflow-production-82afcae4.up.railway.app`. Your `/food/search`, `/ai/chat` and `/ai/voice` answer `503` there until Bogdan merges `feat/ai-engine`. Check any running backend with `npm run smoke:api -- <url>`.
+> - The live DB still has the old layout until David re-seeds. Your tests don't use the DB (fixtures only), so this doesn't block you.
+
 **MAP.md role:** Agent 2 (reduced) · **Branch:** `feat/ai-engine` (new name, created from `main` after the core commit)
 **Read first:** `MAP.md` §3.4 (contracts), §4.3 (graph), §5.4–§5.6 (food search, chat, voice), §6 (constants, tools, solver, ranker, intent, cards, planner, phrasing), boot prompt §9.2. Overview: [ARCHITECTURE.md §3](../ARCHITECTURE.md#3-backend-architecture).
 

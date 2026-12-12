@@ -1,8 +1,17 @@
 import { useState, type FormEvent } from "react";
+import { ArrowIcon, Segmented } from "./ui";
 
 type Kind = "announcement" | "schedule_change" | "safety";
 
-export function BroadcastForm({ busy, onSend }: { busy: boolean; onSend: (kind: Kind, title: string, body: string) => Promise<boolean> }) {
+export function BroadcastForm({
+  busy,
+  sending,
+  onSend,
+}: {
+  busy: boolean;
+  sending: boolean;
+  onSend: (kind: Kind, title: string, body: string) => Promise<boolean>;
+}) {
   const [kind, setKind] = useState<Kind>("announcement");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -16,30 +25,38 @@ export function BroadcastForm({ busy, onSend }: { busy: boolean; onSend: (kind: 
   }
 
   return (
-    <form onSubmit={submit} className="bg-surface border border-hairline rounded-xl p-5 flex flex-col gap-3">
-      <h2 className="display text-xl">Broadcast</h2>
-      <select value={kind} onChange={(e) => setKind(e.target.value as Kind)} className="h-12 px-3 rounded-xl bg-raised border border-hairline text-text">
-        <option value="announcement">Announcement</option>
-        <option value="schedule_change">Schedule change</option>
-        <option value="safety">Safety</option>
-      </select>
-      <input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        maxLength={80}
-        placeholder="Main Stage set moved +15 min"
-        className="h-12 px-3 rounded-xl bg-raised border border-hairline text-text placeholder:text-muted"
+    <form onSubmit={submit} className="surface card">
+      <h2>Broadcast</h2>
+      <Segmented<Kind>
+        label="Broadcast type"
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: "announcement", label: "Announce" },
+          { value: "schedule_change", label: "Schedule" },
+          { value: "safety", label: "Safety" },
+        ]}
       />
-      <textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        maxLength={240}
-        rows={2}
-        placeholder="KRONOS 808 now starts at 02:00."
-        className="px-3 py-2 rounded-xl bg-raised border border-hairline text-text placeholder:text-muted resize-none"
-      />
-      <button type="submit" disabled={busy || !title.trim()} className="h-12 rounded-full bg-accent text-on-accent display text-lg">
-        Send to every phone
+      <div className="field">
+        <label htmlFor="bc-title">Title</label>
+        <input id="bc-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Main Stage set moved +15 min" className="input" />
+      </div>
+      <div className="field">
+        <label htmlFor="bc-body">Message</label>
+        <textarea
+          id="bc-body"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          maxLength={240}
+          rows={2}
+          placeholder="KRONOS 808 now starts at 02:00."
+          className="input"
+        />
+        <span className="num text-xs text-muted text-right">{body.length} / 240</span>
+      </div>
+      <button type="submit" disabled={busy || !title.trim()} className={`btn-pink${sending ? " running" : ""}`}>
+        {sending ? "Sending" : "Send to every phone"}
+        <ArrowIcon />
       </button>
     </form>
   );
