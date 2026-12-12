@@ -1,0 +1,11 @@
+{
+  "is_demo": true,
+  "error": {
+    "code": "rate_limited",
+    "message": "You already reported this queue. Try again in 7 minutes.",
+    "http_status": 429,
+    "field": null,
+    "retry_after_seconds": 412,
+    "request_id": "7c000000-0000-4000-8000-000000000009"
+  }
+}

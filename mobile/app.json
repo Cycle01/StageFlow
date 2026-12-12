@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "StageFlow",
+    "slug": "stageflow",
+    "scheme": "stageflow",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#15121D",
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}
