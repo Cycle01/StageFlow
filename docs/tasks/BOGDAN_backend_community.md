@@ -17,10 +17,10 @@ Darius was offline, so you built the core. He now works only on the food engine 
 - [x] Shared fixtures (`shared/fixtures/*.json` from MAP.md) + `ai/prompts/demo_prompts.json` (9 pre-parsed intents) and `safety_guidance.json`.
 - [x] G3: `backend/scripts/smoke_gemini.py` passes on both models (fallback slow: ~31 s with default thinking).
 - [x] 48 backend tests pass (`npm test`).
-- [ ] Commit the core to `main` (the one allowed direct commit), then send Darius `git bundle create stageflow.bundle main`.
+- [x] Commit the core to `main` (the one allowed direct commit) and push it (`ee8c902`).
 - [ ] G6: deploy to Railway (root `backend/`, start command from `Procfile`, env vars from `backend/.env`), share `https://…/api/v1/health` with Pana. Set it as your panel's `VITE_API_URL`.
 - [ ] G4: run `npm run smoke:gemini -- clip.m4a` once Pana sends the clip; set `GEMINI_AUDIO_MIME`, or `VOICE_ENABLED=false`.
-- [ ] Receive Darius's handovers (hotspot push / bundle / zip), review, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
+- [ ] Review Darius's `feat/ai-engine` pushes, merge, deploy, then tell Pana to flip `aiChat` / `aiVoice` to live.
 
 Extended fence (now permanent unless the team decides otherwise): `backend/app/main.py`, `backend/app/core/**`, `backend/app/modules/{live,locations}/**`, `backend/app/ai/load.py`, `backend/scripts/**`, `backend/tests/{conftest,test_core_dijkstra,test_core_clock}.py`, root `package.json` / `scripts/` / `.gitignore`, `backend/requirements.txt`, `backend/Procfile`, `backend/.env.example`. Contract changes and new dependencies now come to you.
 

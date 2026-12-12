@@ -5,7 +5,7 @@
 
 ## ⚠️ Update — 12 Dec 2026: page specs + backend status
 
-**Darius has no internet.** Bogdan built the whole backend core and now owns the deploy. Darius works only on the AI (see [DARIUS_backend_core.md](DARIUS_backend_core.md)). For you this means:
+**Darius was offline.** Bogdan built the whole backend core and now owns the deploy. Darius works only on the AI (see [DARIUS_backend_core.md](DARIUS_backend_core.md)). For you this means:
 
 - **The backend URL comes from Bogdan.** Until he shares the deployed one, use mocks (`EXPO_PUBLIC_USE_MOCKS=true`) or his local backend: `npm run dev:backend` on the same machine, reached from the Android emulator at `http://10.0.2.2:8000` (§8.1.1).
 - **Ready now, tested on the real database:** `bootstrap`, `liveState`, `queuesReport`, `wallet`, `walletExpenses`, `plans`, `news`, plus `GET /locations/route` (parity check for your Dijkstra). Flip these to `live` as soon as you have a URL.
@@ -78,7 +78,7 @@ The same five rules apply to all four tabs, so that a page built on mocks switch
 |---|---|---|---|
 | `shared/fixtures/bootstrap.json`, `live_state.json` | David | ~H1 | Build shell, tokens, fonts, components |
 | `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json`, `walking_matrix.json`, `live_state_surge.json`, `wallet_demo.json`, `error_envelope.json` | David | H1–H6 | Shapes are printed in MAP §5.2–§5.9 |
-| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | **Bogdan** (taking over from Darius, who is offline) | as soon as the bootstrap is deployed | `EXPO_PUBLIC_USE_MOCKS=true`, or a local backend at `http://10.0.2.2:8000` from the emulator (§8.1.1) |
+| Deployed backend URL (`EXPO_PUBLIC_API_URL`) | **Bogdan** (took over from Darius) | as soon as the bootstrap is deployed | `EXPO_PUBLIC_USE_MOCKS=true`, or a local backend at `http://10.0.2.2:8000` from the emulator (§8.1.1) |
 | `/ai/chat`, `/ai/voice` live | Darius (via Bogdan's handover) | later | stay on `ai_chat_demo.json` / `ai_voice_demo.json` mocks |
 
 ## Wave 0 — H0–H1 `[P0]`

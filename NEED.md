@@ -34,12 +34,12 @@ Bogdan (Lead) has pushed the whole backend core to `main`. See "What's on `main`
   Keep `aiChat` and `aiVoice` on mocks.
 - [ ] Report any field that differs from the mock (endpoint, field, expected vs. got). The API must match the fixtures exactly, so any difference is a backend bug.
 
-## Darius — food engine + AI (offline)
+## Darius — food engine + AI
 
 - [ ] **Read your rewritten file**: `docs/tasks/DARIUS_backend_core.md`. You start from zero on a smaller scope: solver, ranker, `/food/search`, the AI pipeline, planner, simulation.
-- [ ] **Get the repo**: Bogdan sends you `stageflow.bundle` (USB, Bluetooth or WhatsApp). Run `git clone stageflow.bundle stageflow`, then create branch `feat/ai-engine`.
+- [ ] **Get the repo from GitHub**: `git clone https://github.com/Cycle01/StageFlow.git` (or `git fetch origin && git reset --hard origin/main` in an old clone). Then `git checkout -b feat/ai-engine`, `npm run setup`, `npm test`.
 - [ ] **Don't send any `main.py` or `core/`**, unless it has something the pushed core lacks. Say what it is in chat.
-- [ ] **Hand over at every checkpoint**: phone hotspot push, otherwise `git bundle create darius.bundle main..feat/ai-engine` sent to Bogdan.
+- [ ] **Push `feat/ai-engine` at every checkpoint** (rebase on `origin/main` first) and tell Bogdan in chat.
 - [ ] **First deliverable**: `test_core_solver.py` + `test_core_ranker.py` passing against `shared/fixtures/food_search_demo.json`.
 
 ## Whole team

@@ -24,3 +24,6 @@ Thumbs.db
 
 # 3D map working files
 map3d/*.blend1
+
+# raw downloads for the 3D map (large, regenerated)
+map3d/data/

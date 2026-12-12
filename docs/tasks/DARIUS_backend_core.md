@@ -2,7 +2,7 @@
 
 > ## ⚠️ Rewritten 12 Dec 2026: you start from zero on a smaller scope
 >
-> You have had no internet, so **Bogdan built and tested the whole backend core** to unblock the team. Everything below the "Done by Bogdan" table already exists and runs against the real Supabase. **Throw away any local `main.py` / `core/` you wrote** (or send it to Bogdan if it contains something the canonical core lacks). Your job is now only the food engine and the AI copilot, which are pure Python and can be written and tested **fully offline**.
+> While you were offline, **Bogdan built and tested the whole backend core** to unblock the team. Everything below the "Done by Bogdan" table already exists and runs against the real Supabase. **Throw away any local `main.py` / `core/` you wrote** (or send it to Bogdan if it contains something the canonical core lacks). Your job is now only the food engine and the AI copilot, which are pure Python and testable against the fixtures.
 
 **MAP.md role:** Agent 2 (reduced) · **Branch:** `feat/ai-engine` (new name, created from `main` after the core commit)
 **Read first:** `MAP.md` §3.4 (contracts), §4.3 (graph), §5.4–§5.6 (food search, chat, voice), §6 (constants, tools, solver, ranker, intent, cards, planner, phrasing), boot prompt §9.2. Overview: [ARCHITECTURE.md §3](../ARCHITECTURE.md#3-backend-architecture).
@@ -37,17 +37,19 @@
   git diff --name-only origin/main...HEAD | grep -E '^backend/app/ai/(load\.py|prompts/)'
   ```
 
-## Working offline: how to start
+## How to start (at home, online)
 
-1. **Get the repo from Bogdan without internet.** He runs `git bundle create stageflow.bundle main` and sends you the file (USB, Bluetooth, WhatsApp). You run:
+1. **Get the code from GitHub:**
    ```bash
-   git clone stageflow.bundle stageflow && cd stageflow && git checkout -b feat/ai-engine
+   git clone https://github.com/Cycle01/StageFlow.git && cd StageFlow    # or, in an existing clone: git fetch origin && git checkout main && git reset --hard origin/main
+   git checkout -b feat/ai-engine
    ```
-   (If you already have a clone: `git fetch ../stageflow.bundle main:refs/remotes/bundle/main && git rebase bundle/main`.)
-2. **Python env (needs no DB):** `npm run setup`, or `py -3.12 -m venv backend/.venv` and `backend/.venv/Scripts/pip install -r backend/requirements.txt` (pip needs internet once; ask Bogdan for a wheel folder if you have none: `pip download -r requirements.txt -d wheels`).
-3. **Everything you need is in the fixtures**, no Supabase required: `shared/fixtures/bootstrap.json` holds every static table (vendors, menu, zones, edges, lineup, transport), `live_state.json` / `live_state_surge.json` the two queue states, `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json` the exact outputs you must reproduce.
-4. Write pure functions that take plain data (`pack`-shaped dicts, `EffectiveQueue`, `RoutedLoad`) and test them against the fixtures. Wiring them to the live services is one thin layer.
-5. **Gemini needs internet.** Write `ai/llm.py` offline. Bogdan runs it against the real models when you hand it over. Until then the orchestrator must work end to end with `GEMINI_API_KEY` empty: chips use the pre-parsed intents, free text uses `intent_rules.py`.
+   If you have a local `main.py` / `core/` from before, don't merge it. Keep it in a separate folder, and tell Bogdan if it has something the pushed core lacks.
+2. **Install and run:** `npm run setup` (creates `backend/.venv`, installs requirements, organizer-web deps), then `npm test` (48 tests should pass), then `npm run dev:backend` (port 8000, real Supabase from the committed `backend/.env`).
+3. **Check it works:** `curl -H "X-Demo-Persona: a1111111-1111-4111-8111-111111111111" localhost:8000/api/v1/bootstrap`. `/ai/chat` answers `503` until you replace `ai/router.py`.
+4. **Gemini check:** `npm run smoke:gemini`. Both models pass G3. The fallback takes about 31 s with default thinking, so set the lowest thinking setting in `llm.py`.
+5. **Test against the fixtures first**, no DB needed: `shared/fixtures/bootstrap.json` (every static table), `live_state.json` / `live_state_surge.json`, and `food_search_demo.json`, `ai_chat_demo.json`, `ai_voice_demo.json` (the exact outputs you must reproduce). Write pure functions over plain data, then wire them to the live services in one thin layer.
+6. **Keep the AI working without Gemini:** with `GEMINI_API_KEY` empty, chips use the pre-parsed intents and free text uses `intent_rules.py`.
 
 ## The APIs you build on (already exist)
 
@@ -92,13 +94,11 @@ from app.ai.load import project_queue, load_level   # §6.4 formula, already tes
 - [ ] `[P1]` `ai/planner.py` (`build_plan`, `plan` card, §6.7).
 - [ ] `[P1]` `ai/simulation.py` with `run(groups: int, service) -> SimulationSummary`: fire synthetic groups through your ranker and `service.record_recommendation(..., source="simulation")`. `ai/load.py` already imports it, and the organizer's Simulate button starts working the moment the file exists.
 
-## Handover (every checkpoint, even if only tests pass)
+## Pushing your work
 
-1. **Phone hotspot** → `git push origin feat/ai-engine`. Best.
-2. **Git bundle:** `git bundle create darius.bundle main..feat/ai-engine`, send it to Bogdan, who runs `git fetch darius.bundle feat/ai-engine:feat/ai-engine` and pushes it.
-3. **Zip** of `backend/app/ai/`, `backend/app/modules/{food,lineup,transport}/` and your test files, as a last resort.
-
-Bogdan reviews, runs the live Gemini check, merges, deploys. Then he tells Pana to switch `aiChat` / `aiVoice` to live.
+- Commit often on `feat/ai-engine` and `git push -u origin feat/ai-engine` at every checkpoint, even if only tests pass.
+- Before each push: `git fetch origin && git rebase origin/main`, `npm test`, and the fence check above must print nothing.
+- Tell Bogdan in chat. He reviews, merges to `main`, deploys, then tells Pana to switch `aiChat` / `aiVoice` to live.
 
 ## Must-not-break rules
 
