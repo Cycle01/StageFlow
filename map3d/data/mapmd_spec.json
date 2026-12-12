@@ -1,0 +1,1937 @@
+{
+ "generated_from": "map3d/data/nibiru_venue.json (OSM + site stand coordinates + official map image)",
+ "grid": {
+  "U0": -400,
+  "V0": -460,
+  "metres_per_unit": 0.84,
+  "formula": "x = round((u - U0) / S), y = round((v - V0) / S)"
+ },
+ "metres_per_minute": 70,
+ "zones": [
+  {
+   "id": "main_stage",
+   "name": "Nibiru Arena",
+   "kind": "stage",
+   "u": 34.6,
+   "v": 102.2,
+   "grid": [
+    517,
+    669
+   ],
+   "sort_order": 1
+  },
+  {
+   "id": "trap_stage",
+   "name": "Nibiru Central Stage",
+   "kind": "stage",
+   "u": 226.5,
+   "v": -130.3,
+   "grid": [
+    746,
+    393
+   ],
+   "sort_order": 2
+  },
+  {
+   "id": "electronic_tent",
+   "name": "The Bus Music Spot",
+   "kind": "stage",
+   "u": -93.6,
+   "v": -42,
+   "grid": [
+    365,
+    498
+   ],
+   "sort_order": 3
+  },
+  {
+   "id": "food_west",
+   "name": "Food Corner North",
+   "kind": "food_court",
+   "u": 35.416666666666664,
+   "v": -141.13333333333335,
+   "grid": [
+    518,
+    380
+   ],
+   "sort_order": 4
+  },
+  {
+   "id": "food_east",
+   "name": "Food Corner East",
+   "kind": "food_court",
+   "u": 154.62500000000003,
+   "v": -38.2125,
+   "grid": [
+    660,
+    502
+   ],
+   "sort_order": 5
+  },
+  {
+   "id": "hydration_central",
+   "name": "Central Plaza",
+   "kind": "hydration",
+   "u": -4,
+   "v": -24,
+   "grid": [
+    471,
+    519
+   ],
+   "sort_order": 6
+  },
+  {
+   "id": "first_aid_north",
+   "name": "Medical Tent North-West",
+   "kind": "first_aid",
+   "u": -235.6,
+   "v": -56.9,
+   "grid": [
+    196,
+    480
+   ],
+   "sort_order": 7
+  },
+  {
+   "id": "main_entrance",
+   "name": "Main Entrance (Acces Rapid North-West)",
+   "kind": "entrance",
+   "u": -232.1,
+   "v": -196.2,
+   "grid": [
+    200,
+    314
+   ],
+   "sort_order": 8
+  },
+  {
+   "id": "shuttle_hub",
+   "name": "Bus Station (Statie Autobuz)",
+   "kind": "transport",
+   "u": -380.71844863987303,
+   "v": -239.61445566151656,
+   "grid": [
+    23,
+    262
+   ],
+   "sort_order": 9
+  },
+  {
+   "id": "gate_b",
+   "name": "Gate B · Beach Entrance (Acces Rapid South-East)",
+   "kind": "transport",
+   "u": 254.9,
+   "v": 160.3,
+   "grid": [
+    780,
+    738
+   ],
+   "sort_order": 10
+  }
+ ],
+ "edges": [
+  {
+   "id": "e01",
+   "from_zone_id": "main_entrance",
+   "to_zone_id": "shuttle_hub",
+   "walking_minutes": 3,
+   "metres": 218,
+   "note": "Outside the fence, across the railway crossing"
+  },
+  {
+   "id": "e02",
+   "from_zone_id": "food_west",
+   "to_zone_id": "main_entrance",
+   "walking_minutes": 4,
+   "metres": 294,
+   "note": "Through the north-west gate"
+  },
+  {
+   "id": "e03",
+   "from_zone_id": "first_aid_north",
+   "to_zone_id": "main_entrance",
+   "walking_minutes": 3,
+   "metres": 223,
+   "note": null
+  },
+  {
+   "id": "e04",
+   "from_zone_id": "electronic_tent",
+   "to_zone_id": "first_aid_north",
+   "walking_minutes": 2,
+   "metres": 156,
+   "note": null
+  },
+  {
+   "id": "e05",
+   "from_zone_id": "electronic_tent",
+   "to_zone_id": "food_west",
+   "walking_minutes": 4,
+   "metres": 260,
+   "note": null
+  },
+  {
+   "id": "e06",
+   "from_zone_id": "electronic_tent",
+   "to_zone_id": "hydration_central",
+   "walking_minutes": 2,
+   "metres": 146,
+   "note": null
+  },
+  {
+   "id": "e07",
+   "from_zone_id": "electronic_tent",
+   "to_zone_id": "main_stage",
+   "walking_minutes": 4,
+   "metres": 309,
+   "note": "Past the planet lawn"
+  },
+  {
+   "id": "e08",
+   "from_zone_id": "food_west",
+   "to_zone_id": "hydration_central",
+   "walking_minutes": 2,
+   "metres": 164,
+   "note": null
+  },
+  {
+   "id": "e09",
+   "from_zone_id": "food_west",
+   "to_zone_id": "trap_stage",
+   "walking_minutes": 3,
+   "metres": 234,
+   "note": "North stall row"
+  },
+  {
+   "id": "e10",
+   "from_zone_id": "food_east",
+   "to_zone_id": "food_west",
+   "walking_minutes": 4,
+   "metres": 252,
+   "note": null
+  },
+  {
+   "id": "e11",
+   "from_zone_id": "food_east",
+   "to_zone_id": "hydration_central",
+   "walking_minutes": 4,
+   "metres": 255,
+   "note": null
+  },
+  {
+   "id": "e12",
+   "from_zone_id": "hydration_central",
+   "to_zone_id": "main_stage",
+   "walking_minutes": 2,
+   "metres": 172,
+   "note": "Crowd-slowed approach"
+  },
+  {
+   "id": "e13",
+   "from_zone_id": "food_east",
+   "to_zone_id": "trap_stage",
+   "walking_minutes": 3,
+   "metres": 187,
+   "note": null
+  },
+  {
+   "id": "e14",
+   "from_zone_id": "food_east",
+   "to_zone_id": "main_stage",
+   "walking_minutes": 4,
+   "metres": 296,
+   "note": null
+  },
+  {
+   "id": "e15",
+   "from_zone_id": "gate_b",
+   "to_zone_id": "main_stage",
+   "walking_minutes": 5,
+   "metres": 365,
+   "note": null
+  },
+  {
+   "id": "e16",
+   "from_zone_id": "gate_b",
+   "to_zone_id": "trap_stage",
+   "walking_minutes": 5,
+   "metres": 366,
+   "note": "Beach promenade along Strada Emil Costinescu"
+  }
+ ],
+ "matrix_order": [
+  "main_stage",
+  "trap_stage",
+  "electronic_tent",
+  "food_west",
+  "food_east",
+  "main_entrance",
+  "shuttle_hub",
+  "first_aid_north",
+  "hydration_central",
+  "gate_b"
+ ],
+ "matrix": [
+  [
+   0,
+   7,
+   4,
+   4,
+   4,
+   8,
+   11,
+   6,
+   2,
+   5
+  ],
+  [
+   7,
+   0,
+   7,
+   3,
+   3,
+   7,
+   10,
+   9,
+   5,
+   5
+  ],
+  [
+   4,
+   7,
+   0,
+   4,
+   6,
+   5,
+   8,
+   2,
+   2,
+   9
+  ],
+  [
+   4,
+   3,
+   4,
+   0,
+   4,
+   4,
+   7,
+   6,
+   2,
+   8
+  ],
+  [
+   4,
+   3,
+   6,
+   4,
+   0,
+   8,
+   11,
+   8,
+   4,
+   8
+  ],
+  [
+   8,
+   7,
+   5,
+   4,
+   8,
+   0,
+   3,
+   3,
+   6,
+   12
+  ],
+  [
+   11,
+   10,
+   8,
+   7,
+   11,
+   3,
+   0,
+   6,
+   9,
+   15
+  ],
+  [
+   6,
+   9,
+   2,
+   6,
+   8,
+   3,
+   6,
+   0,
+   4,
+   11
+  ],
+  [
+   2,
+   5,
+   2,
+   2,
+   4,
+   6,
+   9,
+   4,
+   0,
+   7
+  ],
+  [
+   5,
+   5,
+   9,
+   8,
+   8,
+   12,
+   15,
+   11,
+   7,
+   0
+  ]
+ ],
+ "reference_paths": [
+  {
+   "from": "trap_stage",
+   "to": "main_stage",
+   "minutes": 7,
+   "path": [
+    "trap_stage",
+    "food_east",
+    "main_stage"
+   ]
+  },
+  {
+   "from": "shuttle_hub",
+   "to": "main_stage",
+   "minutes": 11,
+   "path": [
+    "shuttle_hub",
+    "main_entrance",
+    "food_west",
+    "hydration_central",
+    "main_stage"
+   ]
+  },
+  {
+   "from": "hydration_central",
+   "to": "gate_b",
+   "minutes": 7,
+   "path": [
+    "hydration_central",
+    "main_stage",
+    "gate_b"
+   ]
+  },
+  {
+   "from": "main_entrance",
+   "to": "main_stage",
+   "minutes": 8,
+   "path": [
+    "main_entrance",
+    "food_west",
+    "hydration_central",
+    "main_stage"
+   ]
+  }
+ ],
+ "pois": [
+  {
+   "id": "water_central",
+   "name": "Water Point Central Plaza",
+   "category": "water",
+   "zone_id": "hydration_central",
+   "grid": [
+    471,
+    519
+   ],
+   "source": "no public water-point data; placed at the zone anchor"
+  },
+  {
+   "id": "water_main",
+   "name": "Water Point Nibiru Arena",
+   "category": "water",
+   "zone_id": "main_stage",
+   "grid": [
+    494,
+    640
+   ],
+   "source": "no public water-point data; placed beside the Arena"
+  },
+  {
+   "id": "water_trap",
+   "name": "Water Point Central Stage",
+   "category": "water",
+   "zone_id": "trap_stage",
+   "grid": [
+    722,
+    416
+   ],
+   "source": "no public water-point data; placed beside the Central Stage"
+  },
+  {
+   "id": "toilets_west",
+   "name": "Toilets North-West",
+   "category": "toilets",
+   "zone_id": "first_aid_north",
+   "grid": [
+    209,
+    405
+   ],
+   "source": "official map toilet icon"
+  },
+  {
+   "id": "toilets_north",
+   "name": "Toilets North-East (Central Stage)",
+   "category": "toilets",
+   "zone_id": "trap_stage",
+   "grid": [
+    664,
+    369
+   ],
+   "source": "official map toilet icon"
+  },
+  {
+   "id": "toilets_east",
+   "name": "Toilets South-East (Arena / VIP)",
+   "category": "toilets",
+   "zone_id": "main_stage",
+   "grid": [
+    585,
+    647
+   ],
+   "source": "official map toilet icon"
+  },
+  {
+   "id": "toilets_gate",
+   "name": "Toilets Main Entrance",
+   "category": "toilets",
+   "zone_id": "main_entrance",
+   "grid": [
+    209,
+    417
+   ],
+   "source": "official map shows 3 toilet blocks; this POI shares the north-west block"
+  },
+  {
+   "id": "fa_north_tent",
+   "name": "Medical Tent North-West",
+   "category": "first_aid",
+   "zone_id": "first_aid_north",
+   "grid": [
+    196,
+    479
+   ],
+   "source": "official map medical icon"
+  },
+  {
+   "id": "fa_south_post",
+   "name": "Medical Post South-East",
+   "category": "first_aid",
+   "zone_id": "gate_b",
+   "grid": [
+    737,
+    671
+   ],
+   "source": "official map medical icon"
+  },
+  {
+   "id": "sec_main_gate",
+   "name": "Police / Security Main Entrance",
+   "category": "security",
+   "zone_id": "main_entrance",
+   "grid": [
+    277,
+    372
+   ],
+   "source": "official map MAI icon"
+  },
+  {
+   "id": "sec_main_stage",
+   "name": "Police / Security South-East",
+   "category": "security",
+   "zone_id": "gate_b",
+   "grid": [
+    745,
+    691
+   ],
+   "source": "official map MAI icon"
+  },
+  {
+   "id": "stop_shuttles",
+   "name": "Bus Station Bays S1 / S2",
+   "category": "shuttle_stop",
+   "zone_id": "shuttle_hub",
+   "grid": [
+    23,
+    262
+   ],
+   "source": "official map STATIE AUTOBUZ"
+  },
+  {
+   "id": "stop_local_bus",
+   "name": "Local Bus Stop",
+   "category": "shuttle_stop",
+   "zone_id": "shuttle_hub",
+   "grid": [
+    37,
+    279
+   ],
+   "source": "beside the bus station"
+  },
+  {
+   "id": "rideshare_gate_b",
+   "name": "Rideshare Pickup Gate B",
+   "category": "rideshare",
+   "zone_id": "gate_b",
+   "grid": [
+    796,
+    746
+   ],
+   "source": "street side of the south-east entrance"
+  }
+ ],
+ "vendors": [
+  {
+   "id": "street_burger_west",
+   "zone_id": "food_west",
+   "grid": [
+    493,
+    363
+   ],
+   "real_position_of": "Burgr Factory",
+   "nearest_zone": "food_west"
+  },
+  {
+   "id": "wrap_roll_west",
+   "zone_id": "food_west",
+   "grid": [
+    478,
+    362
+   ],
+   "real_position_of": "Nikos Greek Taverna",
+   "nearest_zone": "food_west"
+  },
+  {
+   "id": "covrig_co_west",
+   "zone_id": "food_west",
+   "grid": [
+    522,
+    406
+   ],
+   "real_position_of": "Trenta Pizza",
+   "nearest_zone": "food_west"
+  },
+  {
+   "id": "bar_litoral_west",
+   "zone_id": "food_west",
+   "grid": [
+    520,
+    416
+   ],
+   "real_position_of": "Book Zone",
+   "nearest_zone": "food_west"
+  },
+  {
+   "id": "veggie_lab_east",
+   "zone_id": "food_east",
+   "grid": [
+    671,
+    500
+   ],
+   "real_position_of": "Vafe Obraznice",
+   "nearest_zone": "food_east"
+  },
+  {
+   "id": "langos_mare_east",
+   "zone_id": "food_east",
+   "grid": [
+    663,
+    567
+   ],
+   "real_position_of": "La Balci",
+   "nearest_zone": "food_east"
+  },
+  {
+   "id": "mici_grill_east",
+   "zone_id": "food_east",
+   "grid": [
+    685,
+    481
+   ],
+   "real_position_of": "Meat Inc",
+   "nearest_zone": "food_east"
+  },
+  {
+   "id": "pizza_felie_east",
+   "zone_id": "food_east",
+   "grid": [
+    640,
+    439
+   ],
+   "real_position_of": "Macaroni",
+   "nearest_zone": "food_east"
+  },
+  {
+   "id": "bar_val_east",
+   "zone_id": "food_east",
+   "grid": [
+    692,
+    541
+   ],
+   "real_position_of": "Ursus Beer Station",
+   "nearest_zone": "food_east"
+  },
+  {
+   "id": "gelato_tent",
+   "zone_id": "electronic_tent",
+   "grid": [
+    393,
+    403
+   ],
+   "real_position_of": "American Ice Cream",
+   "nearest_zone": "electronic_tent"
+  },
+  {
+   "id": "espresso_poarta",
+   "zone_id": "main_entrance",
+   "grid": [
+    229,
+    412
+   ],
+   "real_position_of": "official map bar icon",
+   "nearest_zone": "first_aid_north"
+  },
+  {
+   "id": "bar_trap",
+   "zone_id": "trap_stage",
+   "grid": [
+    689,
+    399
+   ],
+   "real_position_of": "official map bar icon",
+   "nearest_zone": "trap_stage"
+  }
+ ],
+ "decorative": {
+  "venue_outline": [
+   [
+    [
+     809,
+     334
+    ],
+    [
+     865,
+     338
+    ],
+    [
+     862,
+     366
+    ],
+    [
+     806,
+     362
+    ],
+    [
+     801,
+     425
+    ],
+    [
+     856,
+     428
+    ],
+    [
+     853,
+     465
+    ],
+    [
+     799,
+     464
+    ],
+    [
+     769,
+     782
+    ],
+    [
+     831,
+     785
+    ],
+    [
+     827,
+     825
+    ],
+    [
+     747,
+     820
+    ],
+    [
+     749,
+     797
+    ],
+    [
+     724,
+     794
+    ],
+    [
+     726,
+     758
+    ],
+    [
+     642,
+     756
+    ],
+    [
+     652,
+     626
+    ],
+    [
+     615,
+     625
+    ],
+    [
+     615,
+     640
+    ],
+    [
+     598,
+     640
+    ],
+    [
+     589,
+     754
+    ],
+    [
+     533,
+     752
+    ],
+    [
+     524,
+     895
+    ],
+    [
+     454,
+     893
+    ],
+    [
+     463,
+     750
+    ],
+    [
+     439,
+     749
+    ],
+    [
+     426,
+     891
+    ],
+    [
+     399,
+     891
+    ],
+    [
+     412,
+     748
+    ],
+    [
+     386,
+     748
+    ],
+    [
+     376,
+     890
+    ],
+    [
+     325,
+     886
+    ],
+    [
+     336,
+     746
+    ],
+    [
+     235,
+     743
+    ],
+    [
+     231,
+     778
+    ],
+    [
+     208,
+     777
+    ],
+    [
+     198,
+     886
+    ],
+    [
+     150,
+     883
+    ],
+    [
+     213,
+     297
+    ],
+    [
+     450,
+     302
+    ],
+    [
+     449,
+     342
+    ],
+    [
+     743,
+     349
+    ],
+    [
+     748,
+     293
+    ],
+    [
+     810,
+     297
+    ],
+    [
+     809,
+     334
+    ]
+   ]
+  ],
+  "camping": [
+   [
+    [
+     243,
+     29
+    ],
+    [
+     239,
+     103
+    ],
+    [
+     879,
+     116
+    ],
+    [
+     885,
+     45
+    ],
+    [
+     243,
+     29
+    ]
+   ]
+  ],
+  "beach": [
+   [
+    [
+     1000,
+     519
+    ],
+    [
+     1000,
+     437
+    ],
+    [
+     1000,
+     441
+    ],
+    [
+     1000,
+     517
+    ],
+    [
+     1000,
+     591
+    ],
+    [
+     1000,
+     637
+    ],
+    [
+     1000,
+     671
+    ],
+    [
+     1000,
+     753
+    ],
+    [
+     1000,
+     798
+    ],
+    [
+     1000,
+     828
+    ],
+    [
+     950,
+     931
+    ],
+    [
+     931,
+     915
+    ],
+    [
+     956,
+     865
+    ],
+    [
+     1000,
+     777
+    ],
+    [
+     1000,
+     519
+    ]
+   ],
+   [
+    [
+     645,
+     1000
+    ],
+    [
+     633,
+     1000
+    ],
+    [
+     646,
+     1000
+    ],
+    [
+     675,
+     1000
+    ],
+    [
+     702,
+     1000
+    ],
+    [
+     712,
+     1000
+    ],
+    [
+     806,
+     1000
+    ],
+    [
+     838,
+     1000
+    ],
+    [
+     931,
+     915
+    ],
+    [
+     950,
+     931
+    ],
+    [
+     878,
+     1000
+    ],
+    [
+     849,
+     1000
+    ],
+    [
+     824,
+     1000
+    ],
+    [
+     773,
+     1000
+    ],
+    [
+     718,
+     1000
+    ],
+    [
+     693,
+     1000
+    ],
+    [
+     667,
+     1000
+    ],
+    [
+     651,
+     1000
+    ],
+    [
+     645,
+     1000
+    ]
+   ]
+  ],
+  "sea": [
+   [
+    1000,
+    300
+   ],
+   [
+    1000,
+    349
+   ],
+   [
+    1000,
+    423
+   ],
+   [
+    1000,
+    500
+   ],
+   [
+    1000,
+    538
+   ],
+   [
+    1000,
+    591
+   ],
+   [
+    1000,
+    637
+   ],
+   [
+    1000,
+    671
+   ],
+   [
+    1000,
+    753
+   ],
+   [
+    1000,
+    798
+   ],
+   [
+    1000,
+    828
+   ],
+   [
+    982,
+    888
+   ],
+   [
+    1000,
+    908
+   ],
+   [
+    965,
+    914
+   ],
+   [
+    915,
+    971
+   ],
+   [
+    1000,
+    975
+   ],
+   [
+    909,
+    979
+   ],
+   [
+    878,
+    1000
+   ],
+   [
+    849,
+    1000
+   ],
+   [
+    1000,
+    1000
+   ],
+   [
+    1000,
+    300
+   ]
+  ],
+  "walkways": [
+   [
+    [
+     624,
+     1000
+    ],
+    [
+     630,
+     1000
+    ],
+    [
+     644,
+     1000
+    ],
+    [
+     653,
+     1000
+    ],
+    [
+     672,
+     1000
+    ],
+    [
+     699,
+     1000
+    ],
+    [
+     711,
+     1000
+    ],
+    [
+     804,
+     1000
+    ],
+    [
+     836,
+     1000
+    ],
+    [
+     910,
+     944
+    ],
+    [
+     946,
+     882
+    ]
+   ],
+   [
+    [
+     946,
+     882
+    ],
+    [
+     1000,
+     776
+    ],
+    [
+     1000,
+     512
+    ],
+    [
+     1000,
+     442
+    ],
+    [
+     1000,
+     340
+    ],
+    [
+     1000,
+     304
+    ],
+    [
+     1000,
+     246
+    ],
+    [
+     1000,
+     206
+    ],
+    [
+     1000,
+     43
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ],
+    [
+     1000,
+     0
+    ]
+   ],
+   [
+    [
+     440,
+     1000
+    ],
+    [
+     458,
+     1000
+    ],
+    [
+     460,
+     1000
+    ]
+   ],
+   [
+    [
+     767,
+     0
+    ],
+    [
+     899,
+     0
+    ]
+   ],
+   [
+    [
+     1000,
+     788
+    ],
+    [
+     1000,
+     1000
+    ]
+   ],
+   [
+    [
+     122,
+     1000
+    ],
+    [
+     114,
+     1000
+    ],
+    [
+     109,
+     1000
+    ],
+    [
+     78,
+     1000
+    ]
+   ],
+   [
+    [
+     834,
+     805
+    ],
+    [
+     771,
+     801
+    ],
+    [
+     744,
+     780
+    ],
+    [
+     743,
+     756
+    ]
+   ],
+   [
+    [
+     732,
+     749
+    ],
+    [
+     741,
+     756
+    ],
+    [
+     750,
+     754
+    ],
+    [
+     755,
+     737
+    ],
+    [
+     746,
+     730
+    ],
+    [
+     736,
+     732
+    ],
+    [
+     732,
+     749
+    ]
+   ],
+   [
+    [
+     741,
+     730
+    ],
+    [
+     736,
+     504
+    ],
+    [
+     727,
+     465
+    ],
+    [
+     713,
+     442
+    ],
+    [
+     682,
+     417
+    ],
+    [
+     624,
+     401
+    ],
+    [
+     557,
+     424
+    ],
+    [
+     510,
+     456
+    ]
+   ],
+   [
+    [
+     676,
+     622
+    ],
+    [
+     717,
+     598
+    ],
+    [
+     746,
+     560
+    ],
+    [
+     787,
+     450
+    ],
+    [
+     786,
+     417
+    ],
+    [
+     767,
+     391
+    ],
+    [
+     736,
+     376
+    ],
+    [
+     682,
+     384
+    ],
+    [
+     624,
+     401
+    ]
+   ],
+   [
+    [
+     696,
+     425
+    ],
+    [
+     744,
+     378
+    ]
+   ],
+   [
+    [
+     788,
+     443
+    ],
+    [
+     713,
+     442
+    ]
+   ],
+   [
+    [
+     736,
+     504
+    ],
+    [
+     766,
+     488
+    ]
+   ],
+   [
+    [
+     768,
+     493
+    ],
+    [
+     741,
+     443
+    ]
+   ],
+   [
+    [
+     464,
+     388
+    ],
+    [
+     482,
+     398
+    ],
+    [
+     585,
+     398
+    ]
+   ],
+   [
+    [
+     737,
+     626
+    ],
+    [
+     505,
+     617
+    ]
+   ],
+   [
+    [
+     508,
+     492
+    ],
+    [
+     343,
+     403
+    ]
+   ],
+   [
+    [
+     351,
+     390
+    ],
+    [
+     324,
+     435
+    ],
+    [
+     313,
+     485
+    ],
+    [
+     315,
+     533
+    ],
+    [
+     331,
+     579
+    ],
+    [
+     355,
+     610
+    ],
+    [
+     404,
+     645
+    ],
+    [
+     443,
+     659
+    ],
+    [
+     504,
+     664
+    ]
+   ],
+   [
+    [
+     513,
+     348
+    ],
+    [
+     503,
+     730
+    ],
+    [
+     492,
+     819
+    ],
+    [
+     491,
+     901
+    ]
+   ],
+   [
+    [
+     460,
+     661
+    ],
+    [
+     467,
+     470
+    ]
+   ],
+   [
+    [
+     508,
+     505
+    ],
+    [
+     498,
+     501
+    ],
+    [
+     473,
+     505
+    ],
+    [
+     394,
+     561
+    ],
+    [
+     336,
+     585
+    ]
+   ],
+   [
+    [
+     467,
+     470
+    ],
+    [
+     242,
+     461
+    ]
+   ],
+   [
+    [
+     568,
+     387
+    ],
+    [
+     662,
+     390
+    ]
+   ],
+   [
+    [
+     512,
+     385
+    ],
+    [
+     351,
+     390
+    ],
+    [
+     315,
+     343
+    ],
+    [
+     295,
+     334
+    ],
+    [
+     165,
+     306
+    ],
+    [
+     0,
+     79
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     67
+    ]
+   ],
+   [
+    [
+     511,
+     398
+    ],
+    [
+     563,
+     383
+    ],
+    [
+     601,
+     408
+    ]
+   ]
+  ],
+  "railway": [
+   [
+    [
+     666,
+     1000
+    ],
+    [
+     544,
+     1000
+    ],
+    [
+     359,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     142,
+     1000
+    ],
+    [
+     203,
+     1000
+    ],
+    [
+     203,
+     1000
+    ],
+    [
+     181,
+     1000
+    ],
+    [
+     213,
+     1000
+    ],
+    [
+     220,
+     1000
+    ],
+    [
+     236,
+     1000
+    ],
+    [
+     278,
+     1000
+    ],
+    [
+     721,
+     1000
+    ],
+    [
+     745,
+     1000
+    ],
+    [
+     754,
+     1000
+    ],
+    [
+     754,
+     1000
+    ],
+    [
+     724,
+     1000
+    ],
+    [
+     725,
+     1000
+    ],
+    [
+     994,
+     1000
+    ],
+    [
+     1000,
+     1000
+    ],
+    [
+     1000,
+     1000
+    ],
+    [
+     1000,
+     1000
+    ],
+    [
+     575,
+     1000
+    ],
+    [
+     545,
+     1000
+    ],
+    [
+     356,
+     1000
+    ],
+    [
+     233,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     0,
+     1000
+    ],
+    [
+     105,
+     1000
+    ],
+    [
+     147,
+     584
+    ],
+    [
+     214,
+     0
+    ],
+    [
+     217,
+     0
+    ],
+    [
+     197,
+     0
+    ],
+    [
+     186,
+     0
+    ],
+    [
+     142,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     105,
+     1000
+    ],
+    [
+     102,
+     1000
+    ],
+    [
+     39,
+     1000
+    ],
+    [
+     29,
+     1000
+    ]
+   ],
+   [
+    [
+     106,
+     1000
+    ],
+    [
+     76,
+     1000
+    ],
+    [
+     25,
+     1000
+    ],
+    [
+     26,
+     1000
+    ]
+   ]
+  ]
+ }
+}

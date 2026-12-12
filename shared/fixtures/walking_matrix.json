@@ -14,122 +14,122 @@
   "minutes": {
     "main_stage": {
       "main_stage": 0,
-      "trap_stage": 8,
-      "electronic_tent": 7,
-      "food_west": 8,
-      "food_east": 4,
-      "main_entrance": 13,
-      "shuttle_hub": 16,
-      "first_aid_north": 4,
-      "hydration_central": 5,
-      "gate_b": 11
-    },
-    "trap_stage": {
-      "main_stage": 8,
-      "trap_stage": 0,
-      "electronic_tent": 11,
-      "food_west": 4,
-      "food_east": 7,
-      "main_entrance": 9,
-      "shuttle_hub": 12,
-      "first_aid_north": 4,
-      "hydration_central": 4,
-      "gate_b": 15
-    },
-    "electronic_tent": {
-      "main_stage": 7,
-      "trap_stage": 11,
-      "electronic_tent": 0,
-      "food_west": 10,
-      "food_east": 4,
-      "main_entrance": 10,
-      "shuttle_hub": 9,
-      "first_aid_north": 11,
-      "hydration_central": 7,
-      "gate_b": 4
-    },
-    "food_west": {
-      "main_stage": 8,
-      "trap_stage": 4,
-      "electronic_tent": 10,
-      "food_west": 0,
-      "food_east": 6,
-      "main_entrance": 5,
-      "shuttle_hub": 8,
-      "first_aid_north": 7,
-      "hydration_central": 3,
-      "gate_b": 11
-    },
-    "food_east": {
-      "main_stage": 4,
       "trap_stage": 7,
       "electronic_tent": 4,
-      "food_west": 6,
-      "food_east": 0,
-      "main_entrance": 11,
-      "shuttle_hub": 13,
-      "first_aid_north": 7,
-      "hydration_central": 3,
-      "gate_b": 8
-    },
-    "main_entrance": {
-      "main_stage": 13,
-      "trap_stage": 9,
-      "electronic_tent": 10,
-      "food_west": 5,
-      "food_east": 11,
-      "main_entrance": 0,
-      "shuttle_hub": 3,
-      "first_aid_north": 12,
-      "hydration_central": 8,
-      "gate_b": 6
-    },
-    "shuttle_hub": {
-      "main_stage": 16,
-      "trap_stage": 12,
-      "electronic_tent": 9,
-      "food_west": 8,
-      "food_east": 13,
-      "main_entrance": 3,
-      "shuttle_hub": 0,
-      "first_aid_north": 15,
-      "hydration_central": 11,
+      "food_west": 4,
+      "food_east": 4,
+      "main_entrance": 8,
+      "shuttle_hub": 11,
+      "first_aid_north": 6,
+      "hydration_central": 2,
       "gate_b": 5
     },
-    "first_aid_north": {
-      "main_stage": 4,
-      "trap_stage": 4,
-      "electronic_tent": 11,
-      "food_west": 7,
-      "food_east": 7,
-      "main_entrance": 12,
-      "shuttle_hub": 15,
-      "first_aid_north": 0,
-      "hydration_central": 4,
-      "gate_b": 15
-    },
-    "hydration_central": {
-      "main_stage": 5,
-      "trap_stage": 4,
+    "trap_stage": {
+      "main_stage": 7,
+      "trap_stage": 0,
       "electronic_tent": 7,
       "food_west": 3,
       "food_east": 3,
+      "main_entrance": 7,
+      "shuttle_hub": 10,
+      "first_aid_north": 9,
+      "hydration_central": 5,
+      "gate_b": 5
+    },
+    "electronic_tent": {
+      "main_stage": 4,
+      "trap_stage": 7,
+      "electronic_tent": 0,
+      "food_west": 4,
+      "food_east": 6,
+      "main_entrance": 5,
+      "shuttle_hub": 8,
+      "first_aid_north": 2,
+      "hydration_central": 2,
+      "gate_b": 9
+    },
+    "food_west": {
+      "main_stage": 4,
+      "trap_stage": 3,
+      "electronic_tent": 4,
+      "food_west": 0,
+      "food_east": 4,
+      "main_entrance": 4,
+      "shuttle_hub": 7,
+      "first_aid_north": 6,
+      "hydration_central": 2,
+      "gate_b": 8
+    },
+    "food_east": {
+      "main_stage": 4,
+      "trap_stage": 3,
+      "electronic_tent": 6,
+      "food_west": 4,
+      "food_east": 0,
       "main_entrance": 8,
       "shuttle_hub": 11,
-      "first_aid_north": 4,
-      "hydration_central": 0,
+      "first_aid_north": 8,
+      "hydration_central": 4,
+      "gate_b": 8
+    },
+    "main_entrance": {
+      "main_stage": 8,
+      "trap_stage": 7,
+      "electronic_tent": 5,
+      "food_west": 4,
+      "food_east": 8,
+      "main_entrance": 0,
+      "shuttle_hub": 3,
+      "first_aid_north": 3,
+      "hydration_central": 6,
+      "gate_b": 12
+    },
+    "shuttle_hub": {
+      "main_stage": 11,
+      "trap_stage": 10,
+      "electronic_tent": 8,
+      "food_west": 7,
+      "food_east": 11,
+      "main_entrance": 3,
+      "shuttle_hub": 0,
+      "first_aid_north": 6,
+      "hydration_central": 9,
+      "gate_b": 15
+    },
+    "first_aid_north": {
+      "main_stage": 6,
+      "trap_stage": 9,
+      "electronic_tent": 2,
+      "food_west": 6,
+      "food_east": 8,
+      "main_entrance": 3,
+      "shuttle_hub": 6,
+      "first_aid_north": 0,
+      "hydration_central": 4,
       "gate_b": 11
     },
-    "gate_b": {
-      "main_stage": 11,
-      "trap_stage": 15,
-      "electronic_tent": 4,
-      "food_west": 11,
-      "food_east": 8,
+    "hydration_central": {
+      "main_stage": 2,
+      "trap_stage": 5,
+      "electronic_tent": 2,
+      "food_west": 2,
+      "food_east": 4,
       "main_entrance": 6,
-      "shuttle_hub": 5,
-      "first_aid_north": 15,
-      "hydration_central": 11,
+      "shuttle_hub": 9,
+      "first_aid_north": 4,
+      "hydration_central": 0,
+      "gate_b": 7
+    },
+    "gate_b": {
+      "main_stage": 5,
+      "trap_stage": 5,
+      "electronic_tent": 9,
+      "food_west": 8,
+      "food_east": 8,
+      "main_entrance": 12,
+      "shuttle_hub": 15,
+      "first_aid_north": 11,
+      "hydration_central": 7,
       "gate_b": 0
     }
   },
@@ -139,32 +139,32 @@
       "to": "main_stage",
       "path_zone_ids": [
         "trap_stage",
-        "first_aid_north",
+        "food_east",
         "main_stage"
       ],
-      "walking_minutes": 8
+      "walking_minutes": 7
     },
     {
       "from": "shuttle_hub",
       "to": "main_stage",
       "path_zone_ids": [
         "shuttle_hub",
-        "gate_b",
-        "electronic_tent",
+        "main_entrance",
+        "food_west",
+        "hydration_central",
         "main_stage"
       ],
-      "walking_minutes": 16
+      "walking_minutes": 11
     },
     {
       "from": "hydration_central",
       "to": "gate_b",
       "path_zone_ids": [
         "hydration_central",
-        "food_east",
-        "electronic_tent",
+        "main_stage",
         "gate_b"
       ],
-      "walking_minutes": 11
+      "walking_minutes": 7
     },
     {
       "from": "main_entrance",
@@ -175,7 +175,7 @@
         "hydration_central",
         "main_stage"
       ],
-      "walking_minutes": 13
+      "walking_minutes": 8
     }
   ]
 }
