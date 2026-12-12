@@ -17,7 +17,7 @@
 | **G3** Gemini Text Intent | Bogdan (core takeover) | **PASSED** | `backend/scripts/smoke_gemini.py`: both chips return a valid intent JSON on both models. Primary takes about 1 s; fallback takes about 31 s with default thinking, so `llm.py` must use the lowest thinking setting. |
 | **G4** Gemini Audio STT + Intent | Bogdan (core takeover) | PENDING | Waiting for Pana's `.m4a` clip (G2). Winning `GEMINI_AUDIO_MIME` to be recorded here. |
 | **G5** Supabase Schema & Seed | Agent 4 (David) | **PASSED** | Applied `0001_schema.sql`, `0002_seed_static.sql`, and `0003_reset_baseline.sql` on `iklyjzqfnopygiasrril` (`eu-north-1`, Postgres 17). Publishable key confirmed `[]` on `/rest/v1/zones` (RLS blocking public reads). Secret key reads all 10 zones (verified by Bogdan, 12 Dec). |
-| **G6** Public Backend Deploy (`/health`) | Bogdan (core takeover) | PENDING | Railway deploy of `backend/` with the `Procfile`. |
+| **G6** Public Backend Deploy (`/health`) | Bogdan (core takeover) | **PASSED** | 12 Dec 2026: `https://stageflow-production-82afcae4.up.railway.app` (Railway, EU West, 1 replica, auto-deploys `main`). `npm run smoke:api` 11/11. |
 
 ### Gate G5 Verified Row Counts (`2026-12-12`)
 
@@ -43,3 +43,7 @@ Integrity checks (all returned **0** offending rows):
 - Vegan items missing `vegetarian` tag: `0`
 - Route departure count mismatches (`16 / 12 / 8`): `0`
 - Timetabled routes without exactly one `is_last_of_night = true`: `0`
+
+## D-04 — Real venue layout (NIBIRU, Costinești)
+- **Decision (12 Dec 2026):** `MAP.md` §4 uses the real NIBIRU festival park layout: zone/POI names, coordinates, the 16 edges and walking minutes come from `map3d/data/mapmd_spec.json` (OpenStreetMap, ODbL, plus the official 2D map). **All ids are unchanged**; menus, prices, lineup and transport times are unchanged.
+- **Consequences:** fixtures regenerated (`npm run fixtures:regen`); the DB needs `supabase/seed/0004_nibiru_layout.sql` (David); old names stay understood as aliases (Darius, `ai/tools.py`).

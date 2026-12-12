@@ -1,5 +1,7 @@
 # Task: update MAP.md to the real NIBIRU venue layout (map sections only)
 
+> **Done (12 Dec 2026), kept for history.** The result is in `MAP.md` §4 and `map3d/data/mapmd_spec.json` (grid scale 0.84 m per unit). Don't follow these steps again.
+
 Repository: C:\Users\Lus\Desktop\backend bogdan. You edit ONE file: MAP.md. Do not touch code, fixtures or any other file. Do not commit.
 
 The team decided to replace the synthetic venue layout with the real NIBIRU festival venue in Costinești. All new values were computed for you and are in:

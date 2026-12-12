@@ -26,7 +26,7 @@
   "lineup.artist_done": "{artist} already played tonight.",
   "transport.next": "{route}: next at {times}, {fare}. The stop is a {walk} min walk.",
   "transport.last_warning": "The {time} one is the last of the night.",
-  "transport.rideshare": "Rideshare pickup is at Gate B, a {walk} min walk. There is no timetable: order from your own app.",
+  "transport.rideshare": "Rideshare pickup is at Gate B (Beach Entrance), a {walk} min walk. There is no timetable: order from your own app.",
   "offers.active": "Live offers: {lines}.",
   "offers.line": "−{percent}% at {vendor} ({queue} min queue, {walk} min walk)",
   "offers.none": "No flash offers right now.",

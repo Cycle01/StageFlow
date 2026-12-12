@@ -1,5 +1,7 @@
 # Task: digitize every marker on the official festival map
 
+> **Done (12 Dec 2026), kept for history.** The result is in `MAP.md` §4 and `map3d/data/mapmd_spec.json` (grid scale 0.84 m per unit). Don't follow these steps again.
+
 You are reading a festival map image and writing down where every marker is, in pixels. Accuracy matters more than speed. Do not write any code that changes other files; your only output is one JSON file.
 
 ## Inputs (all in C:\Users\Lus\Desktop\backend bogdan\map3d\reference\)
