@@ -1,0 +1,3 @@
+node_modules/
+# Device keys created by `npm run lan -- --identity <file>`
+*.identity.json
