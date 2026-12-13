@@ -5,7 +5,7 @@
 import { useIsFocused } from 'expo-router';
 import { useVideoPlayer, VideoView, type VideoSource } from 'expo-video';
 import { memo, useEffect, useRef, useState } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image, Platform, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSession } from '../../stores/session';
 
@@ -66,10 +66,26 @@ function Clip({ onError }: { onError: () => void }) {
     try { if (focused) player.play(); else player.pause(); } catch { /* player already released */ }
   }, [focused, player]);
 
+  // Web on iPhone: Low Power Mode can still refuse a muted autoplay. Start the clip on the first touch instead,
+  // so the header never stays a still photo once the user interacts with the page.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined' || !focused) return;
+    const kick = () => {
+      try { if (!player.playing) player.play(); } catch { /* player already released */ }
+    };
+    document.addEventListener('touchstart', kick, { once: true, passive: true });
+    document.addEventListener('pointerdown', kick, { once: true });
+    return () => {
+      document.removeEventListener('touchstart', kick);
+      document.removeEventListener('pointerdown', kick);
+    };
+  }, [focused, player]);
+
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  // playsInline (web only): without it iPhone Safari blocks the muted autoplay and opens any playback full screen.
   return <Animated.View style={[styles.fill, style]} pointerEvents="none">
     <VideoView player={player} style={styles.fill} contentFit="cover" nativeControls={false}
-      allowsPictureInPicture={false} accessible={false} />
+      allowsPictureInPicture={false} accessible={false} playsInline />
   </Animated.View>;
 }
 
