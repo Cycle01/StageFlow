@@ -1,0 +1,22 @@
+{
+  "name": "stageflow-p2p",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StageFlow Mesh: offline phone-to-phone sync for queues, friends and safety alerts when festival Wi-Fi and mobile data are down.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "simulate": "tsx demo/simulate.ts",
+    "lan": "tsx demo/lan.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
